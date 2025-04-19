@@ -15,16 +15,16 @@ const AboutUs = () => {
       setDisplayedText(fullText.slice(0, currentIndex + 1));
       currentIndex++;
       if (currentIndex >= fullText.length) clearInterval(interval);
-    }, 20);
+    }, 10);
     return () => clearInterval(interval);
   }, []);
 
   return (
     <Layout>
-      <div className="h-full mt-16">
-        <h1 className="text-2xl mt-20 font-bold text-[#C40D2E] text-center">
-          WE ARE GLAD TO MEET!
-        </h1>
+      <div className="relative h-full  top-14">
+        {/* <h1 className="text-2xl mt-20 font-bold text-[#C40D2E] text-center">
+          About us
+        </h1> */}
 
         <section className="h-dvh relative flex items-center justify-between px-8 py-2 bg-gray-50 overflow-hidden">
        

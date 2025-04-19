@@ -7,6 +7,7 @@ const Stream_Message = ({ img }) => {
         <img
           className=" w-full h-full inset-0 object-cover object-center"
           src={img}
+          loading="lazy"
           alt=""
         />
       </div>

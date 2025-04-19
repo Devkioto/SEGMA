@@ -6,8 +6,8 @@ const Header_Link = ({ children, linkTo }) => {
   const isActive = location.pathname === linkTo;
 
   return (
-    <li className="relative">
-      <Link to={linkTo} className="relative inline-block px-1 text-base">
+    <li className="mainLink relative">
+      <Link to={linkTo} className="relative inline-block px-1 text-base ">
         {children}
         <motion.div
           className="absolute left-0 bottom-[-4px] h-[2px] w-full bg-current"

@@ -9,27 +9,25 @@ import NotFound from "./pages/NotFound";
 import AboutUs from "./pages/AboutUs";
 import Model from "./pages/Model";
 import Stream from "./pages/Stream";
+import Cart from "./pages/Cart";
 
 function App() {
-  
   return (
     <BrowserRouter>
       <ScrollToTop />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/community" element={<Community />} />
-        <Route path="/Auctions" element={<Auctions />} >
+        <Route path="/Auctions" element={<Auctions />}>
           <Route path=":id" element={<Stream />} />
         </Route>
-        <Route path="/model" element={<Model/>} />
+        <Route path="/model" element={<Model />} />
         {/* <Route path="/catalogue" element={<Catalogue/>} /> */}
-        <Route path="/about_us" element={<AboutUs/>} />
-
+        <Route path="/about_us" element={<AboutUs />} />
+        <Route path="/myCart" element={<Cart />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
-    
-
   );
 }
 

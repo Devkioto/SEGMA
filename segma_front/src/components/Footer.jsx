@@ -36,6 +36,7 @@ function Footer() {
             <img
               className="w-1/2 aspect-square object-contain"
               src={segma_logo}
+              loading="lazy"
               alt="segma_logo"
             />
             <span className="h-1/3 font-bold">SEGMA</span>

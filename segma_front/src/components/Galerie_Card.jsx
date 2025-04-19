@@ -23,6 +23,7 @@ const Galerie_Card = ({
       <img
         className="w-full h-[192px] rounded-t-lg object-cover"
         src={watchImg}
+        loading="lazy"
         alt="watch image"
       />
       <div className="h-[136px] ps-4 flex flex-col items-center justify-center gap-4">

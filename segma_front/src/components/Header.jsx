@@ -4,15 +4,16 @@ import {
   faBars,
   faTimes,
   faSearch,
-  faShoppingCart,
   faUser,
   faLanguage,
+  faShoppingCart,
 } from "@fortawesome/free-solid-svg-icons";
 import { motion, AnimatePresence } from "framer-motion";
 import "../components/Header.css";
 import segma_logo from "../assets/images/segma_logo.png";
 import Header_Link from "./Header_Link";
 import SideMenu_Link from "./SideMenu_Link";
+import Header_IconLink from "./Header_IconLink";
 
 function Header() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -144,12 +145,12 @@ function Header() {
               <FontAwesomeIcon icon={faSearch} />
             </span>
           </div>
-          <button className="text-[#C40D2E] cursor-pointer">
+          <Header_IconLink linkTo="/myCart">
             <FontAwesomeIcon icon={faShoppingCart} />
-          </button>
-          <button className="text-[#C40D2E] cursor-pointer">
+          </Header_IconLink>
+          <Header_IconLink linkTo="/myProfile">
             <FontAwesomeIcon icon={faUser} />
-          </button>
+          </Header_IconLink>
         </div>
       </motion.div>
 
@@ -194,17 +195,21 @@ function Header() {
               <nav className="space-y-8 text-sm">
                 <div className="space-y-2">
                   <h2 className="text-sm font-semibold tracking-widest uppercase text-gray-600 cursor-default">
-                  Segma spaces
+                    Segma spaces
                   </h2>
                   <div className="flex flex-col space-y-1">
                     {[
-                     [ "Home","/"],
-                      ["Catalogue","/ctalogue"],
-                      ["Auctions","/auctions"],
-                      ["Community","/community"],
-                      ["About Us","/about_us"],
+                      ["Home", "/"],
+                      ["Catalogue", "/ctalogue"],
+                      ["Auctions", "/auctions"],
+                      ["Community", "/community"],
+                      ["About Us", "/about_us"],
                     ].map((item, i) => (
-                      <SideMenu_Link linkKey={i} linkName={item[0]} linkTo={item[1]}/>
+                      <SideMenu_Link
+                        linkKey={i}
+                        linkName={item[0]}
+                        linkTo={item[1]}
+                      />
                     ))}
                   </div>
                 </div>

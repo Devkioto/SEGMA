@@ -15,12 +15,14 @@
     "@fortawesome/free-regular-svg-icons": "^6.7.2",
     "@fortawesome/free-solid-svg-icons": "^6.7.2",
     "@fortawesome/react-fontawesome": "^0.2.2",
+    "@reduxjs/toolkit": "^2.7.0",
     "@studio-freight/lenis": "^1.0.42",
     "@tailwindcss/vite": "^4.0.17",
     "gsap": "^3.12.7",
     "motion": "^12.6.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "react-redux": "^9.2.0",
     "react-router-dom": "^7.5.0",
     "tailwindcss": "^4.0.17"
   },
@@ -28,13 +30,13 @@
     "@eslint/js": "^9.21.0",
     "@types/react": "^19.0.10",
     "@types/react-dom": "^19.0.4",
+    "@types/webgi": "https://dist.pixotronics.com/webgi/runtime/bundle-types-0.10.4.tgz",
     "@vitejs/plugin-react": "^4.3.4",
     "eslint": "^9.21.0",
     "eslint-plugin-react-hooks": "^5.1.0",
     "eslint-plugin-react-refresh": "^0.4.19",
     "globals": "^15.15.0",
     "vite": "^6.2.0",
-    "webgi": "https://dist.pixotronics.com/webgi/runtime/bundle-0.10.4.tgz",
-    "@types/webgi": "https://dist.pixotronics.com/webgi/runtime/bundle-types-0.10.4.tgz"
-}
+    "webgi": "https://dist.pixotronics.com/webgi/runtime/bundle-0.10.4.tgz"
+  }
 }
