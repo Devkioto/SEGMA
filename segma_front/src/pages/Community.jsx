@@ -61,7 +61,7 @@ const Community = () => {
               Rejoindre la communauté
             </button>
           </div>
-          <div className="absolute inset-0 animate-pulse dark:bg-gray-700">
+          <div className="absolute inset-0 ">
             <img
               className="h-full w-full object-cover brightness-50  "
               src={img_community}
