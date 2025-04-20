@@ -1,0 +1,25 @@
+{
+  "cart": [
+    {
+      "id": 1,
+      "title": "Omega Aqua Terra",
+      "ref": "CH-2023-001",
+      "price": 4800,
+      "quantity": 1
+    },
+    {
+      "id": 2,
+      "title": "Rolex Submariner",
+      "ref": "CH-2023-001",
+      "price": 9500,
+      "quantity": 2
+    },
+    {
+      "id": 3,
+      "title": "Rolex Submariner",
+      "ref": "CH-2023-001",
+      "price": 500,
+      "quantity": 2
+    }
+  ]
+}
