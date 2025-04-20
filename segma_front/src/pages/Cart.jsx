@@ -1,0 +1,55 @@
+import React from "react";
+import Layout from "../components/Layout";
+import Cimg from "../assets/images/W11.png";
+import Cart_watch from "../components/Cart_watch";
+import { Link } from "react-router-dom";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
+import Cart_Summary from "../components/Cart_Summary";
+import { useCart } from "../hooks/useCart";
+
+const Cart = () => {
+  const { items, loading, error, total } = useCart();
+  if (loading) return <p>Loading cart...</p>;
+  if (error) return <p>Failed to load cart: {error}</p>;
+  return (
+    <Layout>
+      <div className="relative p-8 top-14">
+        <div className="w-full flex flex-col items-start gap-2 mb-8 ">
+          <Link
+            to="/catalogue"
+            className="hover:text-[#C40D2E] flex items-center gap-2">
+            <FontAwesomeIcon icon={faArrowLeft} />
+            Discover More Lux Items
+          </Link>
+          <h1 className="text-2xl font-bold">
+            You have <span className="text-[#C40D2E]">{items.length}</span>{" "}
+            {items.length === 1 ? "item" : "items"} in your cart
+          </h1>
+        </div>
+        <div className="w-full min-h-[700px] mb-8 flex flex-col lg:flex-row gap-6">
+          <div className="w-full lg:w-2/3 mb-5 flex flex-col bg-white gap-0.5 overflow-hidden">
+            {items.map((item) => {
+              return (
+                <Cart_watch
+                  key={item.id}
+                  id={item.id}
+                  title={item.title}
+                  ref={item.ref}
+                  price={item.price}
+                  quantity={item.quantity}
+                  img={Cimg}
+                />
+              );
+            })}
+          </div>
+          <div className="w-full lg:w-1/3 h-full">
+            <Cart_Summary subTotal={total} />
+          </div>
+        </div>
+      </div>
+    </Layout>
+  );
+};
+
+export default Cart;

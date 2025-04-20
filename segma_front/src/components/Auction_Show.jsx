@@ -23,6 +23,7 @@ const Auction_Show = ({
         <img
           className="w-full h-full object-cover object-center brightness-50"
           src={auctionImg}
+          loading="lazy"
           alt=""
         />
       </div>

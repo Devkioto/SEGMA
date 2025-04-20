@@ -13,6 +13,7 @@ const Auction_Card = ({
       <div className="w-full h-[192px]">
         <img
           className=" w-full h-full inset-0 object-cover object-center"
+          loading="lazy"
           src={imgAuction}
           alt=""
         />
