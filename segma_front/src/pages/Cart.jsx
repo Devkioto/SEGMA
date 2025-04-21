@@ -16,6 +16,7 @@ const Cart = () => {
         <div className="w-full h-[890px] flex justify-center items-center">
           <div className="text-lg text-gray-500 animate-pulse">
             Loading your cart...
+            
           </div>
         </div>
       </Layout>
