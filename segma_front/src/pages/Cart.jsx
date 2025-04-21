@@ -4,14 +4,25 @@ import Cimg from "../assets/images/W11.png";
 import Cart_watch from "../components/Cart_watch";
 import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
+import { faArrowLeft, faCartShopping } from "@fortawesome/free-solid-svg-icons";
 import Cart_Summary from "../components/Cart_Summary";
 import { useCart } from "../hooks/useCart";
 
 const Cart = () => {
   const { items, loading, error, total } = useCart();
-  if (loading) return <p>Loading cart...</p>;
+  if (loading) {
+    return (
+      <Layout>
+        <div className="w-full h-[890px] flex justify-center items-center">
+          <div className="text-lg text-gray-500 animate-pulse">
+            Loading your cart...
+          </div>
+        </div>
+      </Layout>
+    );
+  }
   if (error) return <p>Failed to load cart: {error}</p>;
+
   return (
     <Layout>
       <div className="relative p-8 top-14">
@@ -29,19 +40,35 @@ const Cart = () => {
         </div>
         <div className="w-full min-h-[700px] mb-8 flex flex-col lg:flex-row gap-6">
           <div className="w-full lg:w-2/3 mb-5 flex flex-col bg-white gap-0.5 overflow-hidden">
-            {items.map((item) => {
-              return (
-                <Cart_watch
-                  key={item.id}
-                  id={item.id}
-                  title={item.title}
-                  ref={item.ref}
-                  price={item.price}
-                  quantity={item.quantity}
-                  img={Cimg}
+            {items.length === 0 ? (
+              <div className="w-full h-full p-8 flex flex-col items-center justify-center text-[#6B7280]">
+                <FontAwesomeIcon
+                  icon={faCartShopping}
+                  size="3x"
+                  className="mb-4 text-[#C40D2E]"
                 />
-              );
-            })}
+                <p className="md:text-xl font-semibold">Your cart is empty</p>
+                <Link
+                  to="/catalogue"
+                  className="mt-4 text-[#C40D2E] underline hover:opacity-80">
+                  Start Shopping
+                </Link>
+              </div>
+            ) : (
+              items.map((item) => {
+                return (
+                  <Cart_watch
+                    key={item.id}
+                    id={item.id}
+                    title={item.title}
+                    ref={item.ref}
+                    price={item.price}
+                    quantity={item.quantity}
+                    img={Cimg}
+                  />
+                );
+              })
+            )}
           </div>
           <div className="w-full lg:w-1/3 h-full">
             <Cart_Summary subTotal={total} />
