@@ -10,13 +10,16 @@ import AboutUs from "./pages/AboutUs";
 import Model from "./pages/Model";
 import Stream from "./pages/Stream";
 import Cart from "./pages/Cart";
+import WatchDetails from "./components/WatchDetails";
 
 function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
       <Routes>
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<Home />}></Route>
+        <Route path="Details/:id" element={<WatchDetails />}/>
+
         <Route path="/community" element={<Community />} />
         <Route path="/Auctions" element={<Auctions />}>
           <Route path=":id" element={<Stream />} />

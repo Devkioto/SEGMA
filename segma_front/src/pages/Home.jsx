@@ -141,55 +141,78 @@ function moveMagnet(event, strength) {
       currentBid: '125,000$',
       timeLeft: '5h 10m',
     },
+    {
+      name: 'Audemars Piguet Royal Oak',
+      img: W8,
+      currentBid: '220,000$',
+      timeLeft: '4h 5m',
+
+    },
+    {
+      name: 'Rolex Submariner',
+      img: W9,
+      currentBid: '150,000$',
+      timeLeft: '2h 30m'
+    }
   ];
   
   const WatchList = [
     {
+      id: 1,
       img: W1,
       name: "Cellini Moonphase",
       price: "$10,550",
     },
     {
+      id: 2,
       img: W2,
       name: "Submariner",
       price: "$9,550",
     },
     {
+      id: 3,
       img: W3,
       name: "GMT-Master II",
       price: "$10,550",
     },
     {
+      id: 4,
       img: W4,
       name: "Sky-Dweller",
       price: "$14,200",
     },
     {
+      id: 5,
       img: W5,
       name: "Datejust 41",
       price: "$7,550",
     },
     {
+      id: 6,
       img: W6,
       name: "Oyster Perpetual",
       price: "$5,000",
     },
     {
+      id: 7,
       img: W7,
       name: "Datejust 41",
       price: "$7,550",
     },
     {
+      id: 8,
       img: W8,
       name: "Datejust 41",
       price: "$7,550",
     },
     {
+      id: 9,
       img: W9,
       name: "Datejust 41",
       price: "$7,550",
     },
     {
+      id: 10,
       img: W10,
       name: "Datejust 41",
       price: "$7,550",
