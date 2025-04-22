@@ -11,6 +11,7 @@ import Model from "./pages/Model";
 import Stream from "./pages/Stream";
 import Cart from "./pages/Cart";
 import WatchDetails from "./components/WatchDetails";
+import Loading from "./components/Loading";
 
 function App() {
   return (
@@ -28,6 +29,7 @@ function App() {
         {/* <Route path="/catalogue" element={<Catalogue/>} /> */}
         <Route path="/about_us" element={<AboutUs />} />
         <Route path="/myCart" element={<Cart />} />
+        <Route path="/loading" element={<Loading/>} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>

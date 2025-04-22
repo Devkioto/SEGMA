@@ -37,7 +37,7 @@ function Watch({ WatchList, title, subtitle }) {
     >
       {(title || subtitle) && (
         <motion.div
-          className="col-span-2 justify-self-center"
+          className="col-span-2 justify-self-center "
           id="text__exclusive__watch"
           initial="hidden"
           whileInView="visible"
@@ -47,9 +47,9 @@ function Watch({ WatchList, title, subtitle }) {
             visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
           }}
         >
-          {subtitle && <p className="text-[20px] ml-10">{subtitle}</p>}
+          {subtitle && <p className="text-[20px] md:ml-10">{subtitle}</p>}
           {title && (
-            <h1 className="justify-self-center ml-10">
+            <h1 className="justify-self-center md:ml-10">
               <p className="text__title">{title}</p>
               <p>Timepieces</p>
             </h1>

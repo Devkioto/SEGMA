@@ -7,16 +7,16 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowLeft, faCartShopping } from "@fortawesome/free-solid-svg-icons";
 import Cart_Summary from "../components/Cart_Summary";
 import { useCart } from "../hooks/useCart";
+import Loading from "../components/Loading";
 
 const Cart = () => {
   const { items, loading, error, total } = useCart();
   if (loading) {
     return (
       <Layout>
-        <div className="w-full h-[890px] flex justify-center items-center">
+        <div className="w-full h-full flex justify-center items-center">
           <div className="text-lg text-gray-500 animate-pulse">
-            Loading your cart...
-            
+            <Loading/>
           </div>
         </div>
       </Layout>
