@@ -3,9 +3,7 @@ import { motion } from 'framer-motion'
 import {
   ViewerApp,
   addBasePlugins,
-  AssetManagerPlugin,
   TonemapPlugin,
-  GBufferPlugin,
   DiamondPlugin
 } from 'webgi'
 
@@ -44,9 +42,7 @@ function Model() {
 
       await addBasePlugins(viewer)
 
-      await viewer.addPlugin(GBufferPlugin)
-      await viewer.addPlugin(TonemapPlugin)
-      await viewer.addPlugin(AssetManagerPlugin)
+  
       await viewer.addPlugin(DiamondPlugin)
 
       const tonemap = viewer.getPlugin(TonemapPlugin)

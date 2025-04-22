@@ -197,21 +197,26 @@ function Header() {
                   <h2 className="text-sm font-semibold tracking-widest uppercase text-gray-600 cursor-default">
                     Segma spaces
                   </h2>
-                  <div className="flex flex-col space-y-1">
-                    {[
-                      ["Home", "/"],
-                      ["Catalogue", "/ctalogue"],
-                      ["Auctions", "/auctions"],
-                      ["Community", "/community"],
-                      ["About Us", "/about_us"],
-                    ].map((item, i) => (
+                  {[
+                    ["Home", "/"],
+                    ["Catalogue", "/ctalogue"],
+                    ["Auctions", "/auctions"],
+                    ["Community", "/community"],
+                    ["About Us", "/about_us"],
+                  ].map((item, i) => (
+                    <motion.div
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.3, delay: i * 0.1 }}
+                      key={i}
+                    >
                       <SideMenu_Link
                         linkKey={i}
                         linkName={item[0]}
                         linkTo={item[1]}
                       />
-                    ))}
-                  </div>
+                    </motion.div>
+                  ))}
                 </div>
 
                 <div className="space-y-2">
