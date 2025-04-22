@@ -12,17 +12,17 @@ export const useCart = () => {
   const dispatch = useDispatch();
 
   // Destructure cart state in one selector for performance
-  const { items, total, loading, error } = useSelector(
+  const { items, total, loading, error,hasFetched } = useSelector(
     (state) => state.cart,
     shallowEqual
   );
 
   // Fetch items once on mount (only when empty)
   useEffect(() => {
-    if (items.length === 0) {
-      dispatch(fetchCartItems());
-    }
-  }, [dispatch, items.length]);
+    if (!hasFetched) {
+        dispatch(fetchCartItems());
+      }
+  }, [dispatch, hasFetched]);
 
   // Memoized action dispatchers
   const addItem = useCallback((item) => dispatch(addToCart(item)), [dispatch]);

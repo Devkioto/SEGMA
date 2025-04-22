@@ -6,6 +6,7 @@ const api = axios.create({
 //   withCredentials: true, // if you use cookies / sessions
   headers: {
     "Content-Type": "application/json",
+    // send token
   },
 });
 

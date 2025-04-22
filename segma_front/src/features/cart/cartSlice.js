@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { getCartItems } from "../../services/cartApi";
+import { calculateTotal } from "../../utils/cartUtils";
 
 export const fetchCartItems = createAsyncThunk(
   "cart/fetchCartItems",
@@ -8,10 +9,7 @@ export const fetchCartItems = createAsyncThunk(
       const response = await getCartItems();
       return {
         items: response.data,
-        total: response.data.reduce(
-          (sum, item) => sum + item.price * item.quantity,
-          0
-        ),
+        total: calculateTotal(response.data),
       };
     } catch (error) {
       return thunkAPI.rejectWithValue(
@@ -26,8 +24,9 @@ const cartSlice = createSlice({
   initialState: {
     items: [],
     total: 0,
-    loading: false,
+    loading: true,
     error: null,
+    hasFetched: false,
   },
   reducers: {
     addToCart(state, action) {
@@ -35,6 +34,7 @@ const cartSlice = createSlice({
     },
     removeFromCart(state, action) {
       state.items = state.items.filter((item) => item.id !== action.payload);
+      state.total = calculateTotal(state.items);
     },
     updateQuantity: (state, action) => {
       const { id, quantity } = action.payload;
@@ -59,6 +59,7 @@ const cartSlice = createSlice({
         state.items = action.payload.items;
         state.total = action.payload.total;
         state.loading = false;
+        state.hasFetched = true;
       })
       .addCase(fetchCartItems.rejected, (state, action) => {
         state.loading = false;
