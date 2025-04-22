@@ -165,7 +165,7 @@ function WatchDetails() {
         </div>
 
         {watch.caseMaterial && (
-          <KeyMaterials caseMaterial={watch.caseMaterial} />
+          <KeyMaterials  caseMaterial={watch.caseMaterial} />
         )}
           </Layout>
     </>

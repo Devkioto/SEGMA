@@ -48,7 +48,7 @@ function KeyMaterials({ caseMaterial }) {
   };
 
   return (
-    <div className='w-full bg-black  flex justify-end'>
+    <div className='w-full bg-black  flex justify-end  hidden md:flex '>
 
         <motion.img className='' variants={variants} initial="hidden" animate="visible" src={materialDetails[selectedMaterial]?.img} alt={materialDetails[selectedMaterial]?.title} />
 
