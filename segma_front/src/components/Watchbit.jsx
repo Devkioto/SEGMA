@@ -55,6 +55,7 @@ function Watchbit({ WatchList, title, subtitle }) {
    src={item.img}
    className="w-auto h-auto transition " // group-hover added
    alt={item.name}
+   loading='lazy'
  />
  <br />
  <p className="text-lg font-semibold text-gray-600 text-center ">

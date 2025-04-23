@@ -1,0 +1,134 @@
+:root {
+  --inv: #C40D2E;
+  --def: rgb(255, 255, 255);
+}
+
+  .from-center {
+    position: relative;
+    padding: 0.8rem 2.2rem;
+    padding-right: 3rem;
+    font-size: 1.4rem;
+    color: var(--inv);
+    letter-spacing: 0.5rem;
+    text-transform: uppercase;
+    transition: all 500ms cubic-bezier(0.77, 0, 0.175, 1);
+    cursor: pointer;
+    user-select: none;
+    z-index: 2;
+    overflow: hidden;
+    text-align: center;
+    border-left: #C40D2E solid 1px;
+    border-right: #C40D2E solid 1px;
+
+  }
+  
+  .from-center:before,
+  .from-center:after {
+    content: '';
+    position: absolute;
+    transition: inherit;
+    z-index: -1;
+  }
+  
+  .from-center:before {
+    top: 0;
+    left: 50%;
+    height: 100%;
+    width: 0;
+    border-top: 1px solid var(--inv);
+    border-bottom: 1px solid var(--inv);
+    transform: translateX(-50%);
+  }
+  
+  .from-center:after {
+    left: 50%;
+    bottom: 0;
+    width: 0;
+    height: 100%;
+    background: var(--inv);
+    transform: translateX(-50%);
+  }
+  
+  .from-center:hover {
+    color: var(--def);
+    transition-delay: .5s;
+  }
+  
+  .from-center:hover:before {
+    width: 100%;
+    transition-delay: 0s;
+  }
+  
+  .from-center:hover:after {
+    width: 100%;
+    transition-delay: .35s;
+  }
+  .Made__in{
+    border-bottom: 0.8px solid #eda3a3;
+	border-top: 0.8px solid #E5E5E5;
+	box-sizing: border-box;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px;
+	padding: 30px 0px;
+  }
+
+
+
+
+
+
+
+  .plus-icon::before,
+  .plus-icon::after,
+  .minus-icon::before {
+    content: '';
+    position: absolute;
+    background-color: #C40D2E;
+    border-radius: 2px;
+    transition: all 0.3s ease;
+  }
+  
+  /* Horizontal bar (common for both + and -) */
+  .plus-icon::before,
+  .minus-icon::before {
+    width: 100%;
+    height: 1px;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+  }
+  
+  /* Vertical bar (only for plus) */
+  .plus-icon::after {
+    width: 1px;
+    height: 100%;
+    left: 50%;
+    top: 0;
+    transform: translateX(-50%) rotate(0deg);
+    opacity: 1;
+  }
+  
+  /* When it's minus-icon, we "hide" the vertical bar smoothly */
+  .minus-icon::after {
+    content: '';
+    position: absolute;
+    width: 3px;
+    height: 100%;
+    left: 50%;
+    top: 0;
+    background-color: #C40D2E;
+    border-radius: 2px;
+    transform: translateX(-50%) rotate(90deg);
+    opacity: 0;
+    transition: all 0.3s ease;
+  }
+  
+
+
+
+  .sticky-section {
+    position: sticky;
+    top: 0; /* Ensure the sticky section sticks to the top */
+    z-index: 10; /* Ensure it stays above other content when scrolling */
+  }

@@ -1,0 +1,24 @@
+import { useDispatch, useSelector, shallowEqual } from "react-redux";
+import { useCallback } from "react";
+import { fetchWatch, fetchAllWatches } from "../features/watchSlice";
+
+export const useWatch = () => {
+  const dispatch = useDispatch();
+  const { watch, watches, loading, error, hasFetched } = useSelector(
+    (state) => state.watch,
+    shallowEqual
+  );
+
+  const watchFetched = useCallback((id) => dispatch(fetchWatch(id)), [dispatch]);
+  const allWatchesFetched = useCallback(() => dispatch(fetchAllWatches()), [dispatch]);
+
+  return {
+    watch,
+    watches,
+    loading,
+    error,
+    hasFetched,
+    watchFetched,
+    allWatchesFetched,
+  };
+};

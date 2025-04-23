@@ -1,20 +1,26 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import axios from 'axios';
 import { Link } from 'react-router-dom';
-import W1 from '../assets/images/W1.png';
-import Header from './Header';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faStar, faStarHalfStroke } from '@fortawesome/free-solid-svg-icons';
+import { faCamera, faCheck, faCube, faStar, faStarHalfStroke,  } from '@fortawesome/free-solid-svg-icons';
+import {faHeart} from '@fortawesome/free-regular-svg-icons';
+import "./WatchDetails.css";
+import { motion } from 'framer-motion';
+import AccordionItem from './AccordionItem ';
+import Layout from '../components/Layout';
+import KeyMaterials from './KeyMaterials';
 
+import { useWatch } from '../hooks/useWatch';
 const getImage = (filename) => {
   try {
-    return `/public/${filename}`;
+    return `/public/Watch__img/${filename}`;
   } catch (err) {
     console.warn(`Image not found: ${filename}`);
     return null;
   }
 };
+
+// const Caracteristique = ['description', 'features', 'technical_data'];
 
 const renderStars = (rating) => {
   const fullStars = Math.floor(rating);
@@ -39,72 +45,133 @@ const renderStars = (rating) => {
 };
 
 function WatchDetails() {
-  const { id } = useParams(); // Get watch ID from URL
-  const [watch, setWatch] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const { id } = useParams();
+  const { watch, loading, error, watchFetched } = useWatch();
 
   useEffect(() => {
-    axios.get(`http://localhost:3001/watches/${id}`)
-      .then(res => {
-        setWatch(res.data);
-        setLoading(false);
-      })
-      .catch(err => {
-        setError('Failed to fetch watch details');
-        setLoading(false);
-      });
-  }, [id]);
+    if (id) watchFetched(id);
+  }, [id, watchFetched]);
 
   if (loading) return <p>Loading...</p>;
   if (error) return <p>{error}</p>;
-  if (!watch) return <p>No watch found.</p>;
+
+
 
   const imageSrc = getImage(watch.src);
-
+  const moreImgs = getImage(watch.moreImgs);
   return (
     <>
-      <Header />
-      <div className='flex flex-row flex-wrap border-2 h-[764px] my-20 mx-auto w-[90%] justify-between' style={{ padding: '1rem' }}>
-        <div className='w-[680px] justify-center items-center'>
-          <div className='bg-[#E5E7EB]'>
-            {imageSrc && (
-              <img
-                src={imageSrc}
-                className='mx-auto py-4'
-                alt={watch.title}
-                style={{ maxWidth: '300px', marginBottom: '1rem' }}
-              />
-            )}
-          </div>
-          <div className='flex flex-row flex-wrap justify-center'>
-            <Link className='mr-4 bg-[#C40D2E] text-white px-4 py-2 w-[200px] text-center mb-4'>View in 3D</Link>
-            <Link className='mr-4 bg-[#C40D2E] text-white px-4 py-2 w-[200px] text-center mb-4'>Try Ar View</Link>
-          </div>
-        </div>
-        <div className='w-[600px] border-2 border-[#E5E7EB]'>
-          <h2 className='text-3xl font-bold'>{watch.title}</h2>
-          <p className='text-sm text-[#6B7280] mb-4'>Limited Edition Automatic Watch</p>
-          <p className='mb-4  text-[#C40D2E] text-[25px]'> ${watch.price} <span className='text-sm text-[#6B7280]'>USD</span></p>
-          <p>
-            <strong>Review:</strong> {watch.review} {renderStars(watch.review)}
-          </p>
-          <p><strong>Case Material:</strong></p>
+    <Layout>
+            
+
+            <div className='flex flex-row flex-wrap  my-20 mx-auto w-full justify-between md:justify-center gap-4' style={{ padding: '1rem', paddingLeft: '10px', paddingRight: '10px' }}>
+              {/*//! Left Section */}
+              <div className='w-full  md:w-[680px]   justify-center items-center bg-[#F2F2F2] p-4'>
+                 <div className='flex w-full justify-end mt-4 text-3xl  '>
+                 <FontAwesomeIcon icon={faHeart} className='mr-4 text-[#C40D2E]' />
+                </div>
+                <div className='w-full flex justify-center flex-wrap gap-4'>
+                  {imageSrc && (
+                    <img
+                      src={imageSrc}
+                      className=' '
+                      loading='lazy'
+                      alt={watch.title}
+                      style={{ maxWidth: '500px ', marginBottom: '1rem' }}
+                    />
+                  )}
+                  
+                {Array.isArray(watch.moreImgs) && watch.moreImgs.map((img, i) => (
+                  <img
+                    key={i}
+                    src={getImage(img)}
+                    className=''
+                    loading='lazy'
+                    alt={`${watch.title} ${i}`}
+                    style={{ maxWidth: '400px', marginBottom: '1rem' }}
+                  />
+                ))}
+
+                
+                </div>
+                
+
+                  
+                
+      
+                <div className='flex flex-row flex-wrap justify-center mt-4'>
+                  <Link className='mr-4  bg-[#C40D2E] text-white px-4 py-2 w-[200px] text-center mb-4 hover:bg-[#a30e0e] transition duration-300 ease-in-out rounded-[5px]'><FontAwesomeIcon icon={faCube} />  View in 3D</Link>
+                  <Link className='mr-4 bg-[#C40D2E] text-white px-4 py-2 w-[200px] text-center mb-4 hover:bg-[#a30e0e] transition duration-300 ease-in-out rounded-[5px]'><FontAwesomeIcon icon={faCamera} /> Try Ar View</Link>
+                </div>
+                  
+                  
+      
+              </div>
+      
+              {/*//! Right Section */}
+              <div className='w-full md:w-[600px]   '>
+                <h2 className='text-3xl font-bold'>{watch.title}</h2>
+                <p className='text-sm text-[#6B7280] mb-4'>Limited Edition Automatic Watch</p>
+                <p className='mb-2  text-[#C40D2E] text-[25px]'> ${watch.price} <span className='text-sm text-[#6B7280]'>USD</span></p>
+                <p>
+                  <span className='text-[#6B7280]'>Review:</span> <span className='text-[13px]'>{watch.review} {renderStars(watch.review)}</span>
+                </p>
+      
+                <div className="btn__Add from-center mt-10 mb-8 rounded-[10px] w-full md:w-[400px]  ">Add to Cart</div>
+      
+                <div className='flex d flex-wrap Made__in w-[400px] justify-center md:justify-between'>
+                  <div className='mr-4 text-[18px]'><FontAwesomeIcon icon={faCheck} className='mr-2 text-[gray]' /> 5-year warranty</div>
+                  <div className='mr-4 text-[18px] '> <FontAwesomeIcon className='mr-2 text-[gray]' icon={faCheck} /> Swiss Made</div>
+                </div>
+                
+                <div className="mx-auto mt-5">
+  <AccordionItem
+    title="Description"
+    content={watch.description}
+    iconClass="plus-icon"
+  />
+  <AccordionItem
+    title="Case Material"
+    content={watch.caseMaterial}
+    iconClass="plus-icon"
+  />
+  {watch.technicalData && typeof watch.technicalData === 'object' && (
+    <AccordionItem
+      title="Technical Data"
+      content={Object.entries(watch.technicalData).map(([key, value], index) => (
+        <p key={index}>
+          <strong>{key}:</strong> {value}
+        </p>
+      ))}
+      iconClass="plus-icon"
+    />
+  )}
+  {watch.features && typeof watch.features === 'object' && (
+    <AccordionItem
+      title="Features"
+      content={Object.entries(watch.features).map(([key, value], index) => (
+        <p key={index}>
+          <strong>{key}:</strong> {value}
+        </p>
+      ))}
+      iconClass="plus-icon"
+    />
+  )}
+</div>
+
+              </div>
+            </div>  
           <div>
-            {watch.caseMaterial.map((material, index) => (
-              <label key={material} className="block">
-                <input type="radio" name="caseMaterial" value={material} />
-                {material}
-              </label>
-            ))}
-          </div>
-          <p><strong>Strap Option:</strong> {watch.strapOption}</p>
-          <p><strong>Description:</strong> {watch.description}</p>
         </div>
-      </div>
+
+        {watch.caseMaterial && (
+          <KeyMaterials  caseMaterial={watch.caseMaterial} />
+        )}
+          </Layout>
     </>
   );
 }
 
 export default WatchDetails;
+
 

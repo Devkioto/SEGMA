@@ -1,11 +1,9 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
 
 const SideMenu_Link = ({ linkName, linkTo, linkKey }) => {
-  const MotionLink = motion(Link);
   return (
-    <MotionLink
+    <Link
       key={linkKey}
       to={linkTo}
       initial={{ opacity: 0, x: -20 }}
@@ -13,7 +11,7 @@ const SideMenu_Link = ({ linkName, linkTo, linkKey }) => {
       transition={{ duration: 0.3 }}
       className="hover:text-[#C40D2E] hover:transition-colors">
       {linkName}
-    </MotionLink>
+    </Link>
   );
 };
 

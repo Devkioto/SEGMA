@@ -5,40 +5,166 @@
       "title": "Classic Leather Watch",
       "price": 149.99,
       "review": 4.5,
-      "caseMaterial": ["Steel, Gold, Platinum"],
+      "colorOfWatch": "Black",
+      "madeIn": "Switzerland",
+      "warranty": "2 years",
+      "stoque": 25,
+      "date": "2023-09-15",
+      "caseMaterial": ["stainlessSteel", "sednaGold", "diamonds"],
+
       "strapOption": "Leather",
       "description": "A timeless leather watch with a minimalist dial and elegant design.",
-      "src": "W1.png"
+      "src": "W1.png",
+      "moreImgs": ["W1__Details.png"],
+      "videos": ["W1-video.mp4"],
+      "serialNumber": "CL-001-BLK-CH",
+      "bracelet": {
+        "material": "Calfskin leather – black",
+        "typeOfClasp": "Stainless steel pin buckle"
+      },
+      "technicalData": {
+        "reference": "CL-001",
+        "caseDiameter": "38 mm",
+        "thickness": "7 mm",
+        "waterResistance": "3 bar (30 meters)",
+        "movement": "Quartz",
+        "batteryLife": "24 months",
+        "crystal": "Mineral glass",
+        "weight": "55 g"
+      },
+      "features": ["Diamonds", "Swiss Made", "Scratch Resistant", "Luxury"]
     },
     {
       "id": 2,
       "title": "Modern Chronograph",
       "price": 249.99,
       "review": 4.7,
-      "caseMaterial": ["Steel, Gold, Platinum"],
+      "colorOfWatch": "Navy Blue",
+      "madeIn": "Germany",
+      "warranty": "3 years",
+      "stoque": 30,
+      "date": "2023-11-02",
+      "caseMaterial": ["Steel", "Gold", "Platinum"],
       "strapOption": "Silicone",
-      "description": "Sporty and precise chronograph with durable materials and ammmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnndvanced features.",
-      "src": "W2.png"
+      "description": "Sporty and precise chronograph with durable materials and amazing advanced features.",
+      "src": "W2.png",
+      "moreImgs": ["W2-1.png", "W2-2.png"],
+      "videos": ["W2-video.mp4"],
+      "serialNumber": "MC-002-NBL-DE",
+      "bracelet": {
+        "material": "Silicone rubber – navy blue",
+        "typeOfClasp": "Deployant clasp with safety push buttons"
+      },
+      "technicalData": {
+        "reference": "MC-002",
+        "caseDiameter": "42 mm",
+        "thickness": "10.5 mm",
+        "waterResistance": "10 bar (100 meters)",
+        "movement": "Quartz chronograph",
+        "batteryLife": "36 months",
+        "crystal": "Sapphire crystal",
+        "weight": "78 g"
+      }
     },
     {
       "id": 3,
       "title": "Elegant Mesh Watch",
       "price": 179.99,
       "review": 4.2,
-      "caseMaterial": ["Steel, Gold, Platinum"],
+      "colorOfWatch": "Rose Gold",
+      "madeIn": "Italy",
+      "warranty": "2 years",
+      "stoque": 15,
+      "date": "2024-01-10",
+      "caseMaterial": ["Steel", "Gold", "Platinum"],
       "strapOption": "Mesh",
       "description": "Elegant rose gold mesh watch perfect for formal occasions and daily wear.",
-      "src": "W3.png"
+      "src": "W3.png",
+      "moreImgs": ["W3-1.png", "W3-2.png"],
+      "videos": ["W3-video.mp4"],
+      "serialNumber": "EM-003-RG-IT",
+      "bracelet": {
+        "material": "Stainless steel mesh – rose gold finish",
+        "typeOfClasp": "Sliding clasp with micro-adjustment"
+      },
+      "technicalData": {
+        "reference": "EM-003",
+        "caseDiameter": "36 mm",
+        "thickness": "6.8 mm",
+        "waterResistance": "5 bar (50 meters)",
+        "movement": "Quartz",
+        "batteryLife": "30 months",
+        "crystal": "Domed mineral crystal",
+        "weight": "60 g"
+      }
     },
     {
       "id": 4,
       "title": "Smart Fitness Watch",
       "price": 129.99,
       "review": 4.8,
-      "caseMaterial": ["Steel, Gold, Platinum"],
+      "colorOfWatch": "Black",
+      "madeIn": "USA",
+      "warranty": "1 year",
+      "stoque": 40,
+      "date": "2024-03-01",
+      "caseMaterial": ["Steel", "Gold", "Platinum"],
       "strapOption": "Rubber",
       "description": "Track your workouts and health with this smart fitness watch.",
-      "src": "W4.png"
+      "src": "W4.png",
+      "moreImgs": ["W1__Details.png"],
+      "videos": ["W4-video.mp4"],
+      "serialNumber": "SF-004-BLK-USA",
+      "bracelet": {
+        "material": "Fluoroelastomer – black",
+        "typeOfClasp": "Adjustable loop with magnetic closure"
+      },
+      "technicalData": {
+        "reference": "SF-004",
+        "caseDiameter": "44 mm",
+        "thickness": "11 mm",
+        "waterResistance": "5 ATM (50 meters)",
+        "movement": "Smart digital",
+        "batteryLife": "7 days (rechargeable)",
+        "crystal": "Gorilla Glass DX",
+        "weight": "50 g"
+      }
+    },
+    {
+      "id": 5,
+      "title": "OMEGA Constellation",
+      "price": 6200.0,
+      "review": 4.9,
+      "colorOfWatch": "Steel - Yellow Gold",
+      "madeIn": "Switzerland",
+      "warranty": "5 years",
+      "stoque": 10,
+      "date": "2024-04-20",
+      "caseMaterial": ["Steel", "Yellow Gold"],
+      "strapOption": "Steel - Yellow Gold",
+      "description": "The OMEGA Constellation in 25mm size with a beautiful grey dial, crafted from steel and yellow gold with diamond accents. A true symbol of elegance.",
+      "src": "W5.png",
+      "moreImgs": ["W5-1.png", "W5-2.png", "W5-3.png"],
+      "videos": ["W5-promo.mp4", "W5-details.mp4"],
+      "serialNumber": "OMEGA-CONST-131.25.25.60.99.002",
+      "bracelet": {
+        "material": "Steel - Yellow Gold",
+        "typeOfClasp": "Butterfly clasp with comfort setting"
+      },
+      "technicalData": {
+        "reference": "131.25.25.60.99.002",
+        "caseDiameter": "25 mm",
+        "betweenLugs": "16.27 mm",
+        "lugToLug": "27.50 mm",
+        "thickness": "8.1 mm",
+        "waterResistance": "3 bar (30 meters)",
+        "movement": "Quartz (Omega Calibre 4061)",
+        "batteryLife": "48 months",
+        "crystal": "Domed scratch-resistant sapphire crystal with antireflective treatment on both sides",
+        "weight": "76 g",
+        "dialColour": "Grey"
+      },
+      "features": ["Diamonds", "Swiss Made", "Scratch Resistant", "Luxury"]
     }
   ],
   "cart": [
@@ -80,7 +206,7 @@
       "title": "Omega Speedmaster",
       "ownerName": "Marie Laurent",
       "numLikes": 189,
-      "numComments": 32
+      "comments": ["nice", "looks fantastic"]
     },
     {
       "id": 2,
@@ -89,7 +215,7 @@
       "title": "Patek Philippe",
       "ownerName": "Pierre Martin",
       "numLikes": 312,
-      "numComments": 67
+      "comments": ["nice", "looks fantastic", "great choose"]
     }
   ]
 }
