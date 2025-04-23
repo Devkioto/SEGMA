@@ -1,12 +1,9 @@
 import React, { useState } from "react";
 import Layout from "../components/Layout";
-import auctionImg from "../assets/images/auction.png";
-import auctionImg2 from "../assets/images/auction2.jpg";
 import Active_showBtn from "../components/Active_showBtn";
 import Auction_Show from "../components/Auction_Show";
-import auctionSimg from "../assets/images/auction_SimgO.webp";
-import auctionSimg2 from "../assets/images/auction2.jpg";
 import Auction_Card from "../components/Auction_Card";
+import { getImage } from "../utils/imgUtils";
 
 const Auctions = () => {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -39,7 +36,7 @@ const Auctions = () => {
             title="Patek Philippe Nautilus"
             cBid={1230}
             tRemainig={{ heure: 12, minute: "05" }}
-            auctionImg={auctionImg}
+            auctionImg={getImage("auction.png","auction_img")}
             index={0}
             activeIndex={activeIndex}
           />
@@ -47,7 +44,7 @@ const Auctions = () => {
             title="Segma Watch"
             cBid={2399}
             tRemainig={{ heure: 12, minute: 45 }}
-            auctionImg={auctionImg2}
+            auctionImg={getImage("auction2.jpg","auction_img")}
             index={1}
             activeIndex={activeIndex}
           />
@@ -55,7 +52,7 @@ const Auctions = () => {
             title="Omega Speedmaster"
             cBid={1230}
             tRemainig={{ heure: 12, minute: "05" }}
-            auctionImg={auctionImg}
+            auctionImg={getImage("auction.png","auction_img")}
             index={2}
             activeIndex={activeIndex}
           />
@@ -185,38 +182,7 @@ const Auctions = () => {
             </div>
             <div className="h-full flex  items-center md:justify-center lg:justify-start flex-wrap gap-4 ">
               <Auction_Card
-                imgAuction={auctionSimg}
-                titleAuction="Rolex Submariner"
-                CBid={23.456}
-                Time={{ heure: "12", minute: "20" }}
-                NBids={12}
-                Verified={true}
-              />
-              <Auction_Card
-                imgAuction={auctionSimg}
-                titleAuction="Rolex Submariner"
-                CBid={23.456}
-                Time={{ heure: "12", minute: "20" }}
-                NBids={12}
-                Verified={true}
-              />
-              <Auction_Card
-                imgAuction={auctionSimg}
-                titleAuction="Rolex Submariner"
-                CBid={23.456}
-                Time={{ heure: "12", minute: "20" }}
-                NBids={12}
-              />
-              <Auction_Card
-                imgAuction={auctionSimg}
-                titleAuction="Rolex Submariner"
-                CBid={23.456}
-                Time={{ heure: "12", minute: "20" }}
-                NBids={12}
-                Verified={true}
-              />
-               <Auction_Card
-                imgAuction={auctionSimg2}
+                imgAuction={getImage("auction_SimgO.webp","auction_img")}
                 titleAuction="Rolex Submariner"
                 CBid={23.456}
                 Time={{ heure: "12", minute: "20" }}

@@ -35,8 +35,8 @@ const Cart = () => {
             Discover More Lux Items
           </Link>
           <h1 className="text-2xl font-bold">
-            You have <span className="text-[#C40D2E]">{items.length}</span>{" "}
-            {items.length === 1 ? "item" : "items"} in your cart
+            My Cart{" ("}<span className="text-[#C40D2E]">{items.length}</span>{" "}
+            {items.length === 1 ? "item" : "items)"} 
           </h1>
         </div>
         <div className="w-full min-h-[700px] mb-8 flex flex-col lg:flex-row gap-6">

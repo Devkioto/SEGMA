@@ -201,8 +201,8 @@
   "posts": [
     {
       "id": 1,
-      "watchImg": "watchG2.jpg",
-      "ownerImg": "pers2.jpg",
+      "watchImg": "watch_g.png",
+      "ownerImg": "pers2.png",
       "title": "Omega Speedmaster",
       "ownerName": "Marie Laurent",
       "numLikes": 189,
@@ -210,8 +210,25 @@
     },
     {
       "id": 2,
-      "watchImg": "watchG3.jpg",
-      "ownerImg": "pers3.jpg",
+      "watchImg": "watch_g1.png",
+      "ownerImg": "pers1.png",
+      "title": "Patek Philippe",
+      "ownerName": "Pierre Martin",
+      "numLikes": 312,
+      "comments": ["nice", "looks fantastic", "great choose"]
+    }, {
+      "id": 3,
+      "watchImg": "watch_g2.png",
+      "ownerImg": "pers2.png",
+      "title": "Omega Speedmaster",
+      "ownerName": "Marie Laurent",
+      "numLikes": 189,
+      "comments": ["nice", "looks fantastic"]
+    },
+    {
+      "id": 4,
+      "watchImg": "watch_g.png",
+      "ownerImg": "pers.png",
       "title": "Patek Philippe",
       "ownerName": "Pierre Martin",
       "numLikes": 312,

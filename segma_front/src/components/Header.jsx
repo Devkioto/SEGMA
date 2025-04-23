@@ -14,6 +14,8 @@ import segma_logo from "../assets/images/segma_logo.png";
 import Header_Link from "./Header_Link";
 import SideMenu_Link from "./SideMenu_Link";
 import Header_IconLink from "./Header_IconLink";
+import Badge from "./Badge";
+import { useCart } from "../hooks/useCart";
 
 function Header() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -21,6 +23,7 @@ function Header() {
   const lastScrollY = useRef(0);
   const sidebarRef = useRef(null);
   const scrollTimeout = useRef(null);
+  const { items } = useCart();
 
   const toggleSidebar = () => {
     setIsSidebarOpen(!isSidebarOpen);
@@ -147,6 +150,7 @@ function Header() {
           </div>
           <Header_IconLink linkTo="/myCart">
             <FontAwesomeIcon icon={faShoppingCart} />
+            {items.length > 0 && <Badge num={items.length} />}
           </Header_IconLink>
           <Header_IconLink linkTo="/myProfile">
             <FontAwesomeIcon icon={faUser} />
@@ -208,8 +212,7 @@ function Header() {
                       initial={{ opacity: 0, x: -20 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ duration: 0.3, delay: i * 0.1 }}
-                      key={i}
-                    >
+                      key={i}>
                       <SideMenu_Link
                         linkKey={i}
                         linkName={item[0]}
