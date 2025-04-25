@@ -10,7 +10,7 @@
       "warranty": "2 years",
       "stoque": 25,
       "date": "2023-09-15",
-      "caseMaterial": ["stainlessSteel", "sednaGold","diamonds"],
+      "caseMaterial": ["stainlessSteel", "sednaGold", "diamonds"],
 
       "strapOption": "Leather",
       "description": "A timeless leather watch with a minimalist dial and elegant design.",
@@ -33,8 +33,6 @@
         "weight": "55 g"
       },
       "features": ["Diamonds", "Swiss Made", "Scratch Resistant", "Luxury"]
-
-      
     },
     {
       "id": 2,
@@ -140,7 +138,7 @@
     {
       "id": 5,
       "title": "OMEGA Constellation",
-      "price": 6200.00,
+      "price": 6200.0,
       "review": 4.9,
       "colorOfWatch": "Steel - Yellow Gold",
       "madeIn": "Switzerland",
@@ -185,16 +183,44 @@
     {
       "id": 2,
       "title": "Rolex Submariner",
-      "ref": "CH-2023-001",
+      "ref": "CH-2023-002",
       "price": 9500,
       "quantity": 2
     },
     {
       "id": 3,
-      "title": "Rolex Submariner",
-      "ref": "CH-2023-001",
-      "price": 500,
-      "quantity": 2
+      "title": "Tag Heuer Carrera",
+      "ref": "CH-2023-003",
+      "price": 5000,
+      "quantity": 1
+    },
+    {
+      "id": 4,
+      "title": "Cartier Santos",
+      "ref": "CH-2023-004",
+      "price": 2500,
+      "quantity": 1
+    }
+  ],
+
+  "posts": [
+    {
+      "id": 1,
+      "watchImg": "watchG2.jpg",
+      "ownerImg": "pers2.jpg",
+      "title": "Omega Speedmaster",
+      "ownerName": "Marie Laurent",
+      "numLikes": 189,
+      "comments": ["nice", "looks fantastic"]
+    },
+    {
+      "id": 2,
+      "watchImg": "watchG3.jpg",
+      "ownerImg": "pers3.jpg",
+      "title": "Patek Philippe",
+      "ownerName": "Pierre Martin",
+      "numLikes": 312,
+      "comments": ["nice", "looks fantastic", "great choose"]
     }
   ]
 }

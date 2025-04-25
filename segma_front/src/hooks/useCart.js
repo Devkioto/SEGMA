@@ -31,6 +31,7 @@ export const useCart = () => {
     [dispatch]
   );
   const clearAll = useCallback(() => dispatch(clearCart()), [dispatch]);
+ 
   const changeQuantity = useCallback(
     (id, quantity) => dispatch(updateQuantity({ id, quantity })),
     [dispatch]

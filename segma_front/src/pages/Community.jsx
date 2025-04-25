@@ -18,6 +18,8 @@ import Community_Section from "../components/Community_Section";
 import Galerie_Card from "../components/Galerie_Card";
 import Event_Card from "../components/Event_Card";
 import { motion } from "framer-motion";
+import { usePost } from "../hooks/usePost";
+import Loading from "../components/Loading";
 const Community = () => {
   const textAnimation = {
     hidden: {
@@ -33,8 +35,15 @@ const Community = () => {
       },
     },
   };
+  const { posts, loading, error } = usePost();
 
+  if (loading) {
+    <p>loading posts</p>;
+  }
 
+  if (error) {
+    <p>somthing wrong: {error}</p>;
+  }
   return (
     <Layout>
       <div className="flex flex-col w-full items-center gap-4">
@@ -97,30 +106,24 @@ const Community = () => {
         <Community_Section
           sectionTitle="Galerie des Membres"
           sectionDescription="Découvrez les collections de nos membres">
-          <Galerie_Card
-            watchImg={watchG2}
-            ownerImg={pers}
-            title="Rolex Submariner"
-            ownerName="Jean Dupont"
-            numLikes={234}
-            numComments={45}
-          />
-          <Galerie_Card
-            watchImg={watchG2}
-            ownerImg={pers2}
-            title="Omega Speedmaster"
-            ownerName="Marie Laurent"
-            numLikes={189}
-            numComments={32}
-          />
-          <Galerie_Card
-            watchImg={watchG3}
-            ownerImg={pers3}
-            title="Patek Philippe"
-            ownerName="Pierre Martin"
-            numLikes={312}
-            numComments={67}
-          />
+          {loading ? (
+            <Loading />
+          ) : (
+            posts &&
+            posts.map((post, index) => {
+              return (
+                <Galerie_Card
+                  key={index}
+                  watchImg={watchG2}
+                  ownerImg={pers}
+                  title={post.title}
+                  ownerName={post.ownerName}
+                  numLikes={post.numLikes}
+                  numComments={post.comments.length}
+                />
+              );
+            })
+          )}
         </Community_Section>
         <Community_Section
           sectionTitle="Evénements à Venir"

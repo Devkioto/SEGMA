@@ -11,7 +11,7 @@ const Community_Section = ({ sectionTitle, sectionDescription, children }) => {
       transition={{ duration: 0.8, ease: "easeOut" }}
     >
       <div className="min-h-[84px] w-6/7 flex flex-col items-center">
-        <h2 className="text-[36px] font-semibold text-[#CD402E] text-center">
+        <h2 className="text-[36px] font-semibold text-[#C40D2E] text-center">
           {sectionTitle}
         </h2>
         <p className="text-[20px] text-[#6B7280] text-center">

@@ -4,7 +4,7 @@ module.exports = {
   theme: {
     extend: {
       boxShadow: {
-        'cm': "0 10px 35px rgb(131, 8, 31)", // custom box shadow
+        cm: "0 10px 35px rgb(131, 8, 31)", // custom box shadow
       },
     },
   },
