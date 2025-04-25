@@ -1,15 +1,16 @@
 import { configureStore } from "@reduxjs/toolkit";
 import cartReducer from "../features/cart/cartSlice";
-
 import postReducer from "../features/post/postSlice";
+import watchReducer from "../features/watch/watchSlice";
+import auctionReducer from "../features/auction/auctionSlice"
 // import userReducer from '../features/user/userSlice';
 // import productReducer from '../features/products/productSlice';
-import watchReducer from "../features/watchSlice";
 export const store = configureStore({
   reducer: {
     cart: cartReducer,
     watch: watchReducer,
     post: postReducer,
+    auction:auctionReducer
     // user: userReducer,
     // products: productReducer,
   },

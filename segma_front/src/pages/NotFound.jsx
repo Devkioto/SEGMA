@@ -8,32 +8,30 @@ const NotFound = () => {
   const controls = useAnimation();
   const location = useLocation();
   const [showText, setShowText] = useState(false);
-  const [initialWidth, setInitialWidth] = useState(300);
 
   useEffect(() => {
-    // Set initial width based on screen size
-    const updateWidth = () => {
-      if (window.innerWidth < 768) {
-        setInitialWidth(134); // 67px + 67px for mobile
-      } else {
-        setInitialWidth(300); // default for desktop
-      }
-    };
+    setShowText(false);
 
-    updateWidth();
-    window.addEventListener("resize", updateWidth);
+    // detect mobile vs desktop
+    const isMobile = window.innerWidth < 768;
+
+    // pick your start and end widths based on device
+    const startWidth  = isMobile ? 134 : 300;  // px
+    const endWidth    = isMobile ? 268 : 600;  // px
+
+    // reset to starting state
+    controls.set({ rotateZ: 0, width: startWidth });
 
     const sequence = async () => {
-      setShowText(false);
-      controls.set({ rotateZ: 0, width: initialWidth });
-
+      // Step 1: Rotate
       await controls.start({
         rotateZ: 360,
         transition: { duration: 1.2, ease: "easeInOut" },
       });
 
+      // Step 2: Expand (separate halves)
       await controls.start({
-        width: 600,
+        width: endWidth,
         transition: { duration: 0.8, ease: "easeOut" },
       });
 
@@ -41,15 +39,13 @@ const NotFound = () => {
     };
 
     sequence();
-
-    return () => window.removeEventListener("resize", updateWidth);
-  }, [location.pathname, controls, initialWidth]);
+  }, [location.pathname, controls]);
 
   return (
     <Layout>
       <div className="relative h-dvh flex justify-center items-center">
         <motion.div
-          initial={{ rotateZ: 0, width: initialWidth }}
+          initial={{ rotateZ: 0, width: 300 /* this only affects first paint on desktop */ }}
           animate={controls}
           className="relative h-[300px] flex justify-between"
         >
@@ -58,10 +54,10 @@ const NotFound = () => {
               key={location.pathname}
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 2 }}
-              className="absolute z-[99] text-[#C40D2E] font-bold text-xl top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
+              transition={{ duration: 1 }}
+              className="absolute z-[99] text-[#C40D2E] font-bold text-xl text-center top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
             >
-              404 NOT FOUND
+              404 <br /> NOT FOUND
             </motion.div>
           )}
 
