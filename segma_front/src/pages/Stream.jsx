@@ -1,7 +1,6 @@
 import React from "react";
 import Layout from "../components/Layout";
 import Stream_Info from "../components/Stream_Info";
-import userImg from "../assets/images/pers.png";
 import Stream_Message from "../components/Stream_Message";
 
 const Stream = () => {
@@ -43,13 +42,7 @@ const Stream = () => {
         <div className="w-full  mb-6 flex flex-col gap-3 ">
           <h3 className="text-[20px] font-semibold gap-2">live chat</h3>
           <div className="w-full h-[300px] flex flex-col gap-2.5 p-4 overflow-hidden rounded-lg bg-white shadow-xl overflow-y-auto ">
-            <Stream_Message img={userImg} />
-            <Stream_Message img={userImg} />
-            <Stream_Message img={userImg} />
-            <Stream_Message img={userImg} />
-            <Stream_Message img={userImg} />
-            <Stream_Message img={userImg} />
-            <Stream_Message img={userImg} />
+            <Stream_Message img={getImage(post.watchImg, "pers.png")} />
           </div>
           <div className="w-full h-[42px] flex items-center gap-1.5">
             <input

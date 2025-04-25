@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import { getWatch, getAllWatches } from "../services/watchApi";
+import { getWatch, getAllWatches } from "../../services/watchApi";
 
 export const fetchWatch = createAsyncThunk(
   "watch/fetchWatch",

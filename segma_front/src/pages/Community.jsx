@@ -1,12 +1,6 @@
 import React from "react";
 import Layout from "../components/Layout";
-// import img_community from "../assets/images/community_show.png";
-import img_community from "../assets/images/community_show_optimized.webp";
-import watchG2 from "../assets/images/watch_g1.png";
-import watchG3 from "../assets/images/watch_g2.png";
-import pers from "../assets/images/pers.png";
-import pers2 from "../assets/images/pers1.png";
-import pers3 from "../assets/images/pers2.png";
+
 import {
   faClock,
   faCrown,
@@ -20,6 +14,7 @@ import Event_Card from "../components/Event_Card";
 import { motion } from "framer-motion";
 import { usePost } from "../hooks/usePost";
 import Loading from "../components/Loading";
+import { getImage } from "../utils/imgUtils";
 const Community = () => {
   const textAnimation = {
     hidden: {
@@ -37,11 +32,8 @@ const Community = () => {
   };
   const { posts, loading, error } = usePost();
 
-  if (loading) {
-    <p>loading posts</p>;
-  }
-
   if (error) {
+    // pending components for error
     <p>somthing wrong: {error}</p>;
   }
   return (
@@ -73,7 +65,8 @@ const Community = () => {
           <div className="absolute inset-0">
             <img
               className="h-full w-full object-cover brightness-50  "
-              src={img_community}
+              src={getImage("community_show.webp", "community_img")}
+              loading="lazy"
               alt=""
             />
           </div>
@@ -114,8 +107,8 @@ const Community = () => {
               return (
                 <Galerie_Card
                   key={index}
-                  watchImg={watchG2}
-                  ownerImg={pers}
+                  watchImg={getImage(post.watchImg, "community_img")}
+                  ownerImg={getImage(post.ownerImg, "community_img")}
                   title={post.title}
                   ownerName={post.ownerName}
                   numLikes={post.numLikes}

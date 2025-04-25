@@ -10,13 +10,13 @@ import { useCart } from "../hooks/useCart";
 import Loading from "../components/Loading";
 
 const Cart = () => {
-  const { items, loading, error, total } = useCart();
+  const { items, loading, error, total,clearAll } = useCart();
   if (loading) {
     return (
       <Layout>
         <div className="w-full h-full flex justify-center items-center">
           <div className="text-lg text-gray-500 animate-pulse">
-            <Loading/>
+            <Loading />
           </div>
         </div>
       </Layout>
@@ -34,9 +34,11 @@ const Cart = () => {
             <FontAwesomeIcon icon={faArrowLeft} />
             Discover More Lux Items
           </Link>
+
           <h1 className="text-2xl font-bold">
-            You have <span className="text-[#C40D2E]">{items.length}</span>{" "}
-            {items.length === 1 ? "item" : "items"} in your cart
+            My Cart{" ("}
+            <span className="text-[#C40D2E]">{items.length}</span>{" "}
+            {items.length === 1 ? "item" : "items)"}
           </h1>
         </div>
         <div className="w-full min-h-[700px] mb-8 flex flex-col lg:flex-row gap-6">
@@ -71,6 +73,15 @@ const Cart = () => {
               })
             )}
           </div>
+          {/* Just before the Cart_Summary */}
+          {items.length > 0 && (
+            <button
+              onClick={clearAll}
+              className="w-full mb-4 py-2 text-center text-[#C40D2E] border border-[#C40D2E] rounded-xs hover:bg-[#C40D2E] hover:text-white transition-colors duration-300 lg:absolute lg:right-14 lg:bottom-70 lg:w-[300px] lg:mb-0">
+              Clear Cart
+            </button>
+          )}
+
           <div className="w-full lg:w-1/3 h-full">
             <Cart_Summary subTotal={total} />
           </div>

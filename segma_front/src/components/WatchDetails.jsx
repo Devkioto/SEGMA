@@ -11,14 +11,8 @@ import Layout from '../components/Layout';
 import KeyMaterials from './KeyMaterials';
 
 import { useWatch } from '../hooks/useWatch';
-const getImage = (filename) => {
-  try {
-    return `/public/Watch__img/${filename}`;
-  } catch (err) {
-    console.warn(`Image not found: ${filename}`);
-    return null;
-  }
-};
+import { getImage } from '../utils/imgUtils';
+
 
 // const Caracteristique = ['description', 'features', 'technical_data'];
 

@@ -1,0 +1,75 @@
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import { getAuctions } from "../../services/auctionApi,js";
+
+// Async fetch
+export const fetchAuctions = createAsyncThunk(
+  "auction/fetchAuctions",
+  async (_, thunkAPI) => {
+    try {
+      const response = await getAuctions();
+      return { auctions: response.data };
+    } catch (error) {
+      return thunkAPI.rejectWithValue(
+        error.response?.data || "Failed to fetch auctions"
+      );
+    }
+  }
+);
+
+const auctionSlice = createSlice({
+  name: "auction",
+  initialState: {
+    auctions: [],
+    allAuctions: [],
+    loading: true,
+    error: null,
+    hasFetched: false,
+    filters: {
+      brands: [],           
+      priceRange: [0, 500000],
+      condition: null,
+      sortBy: "latest",
+    },
+  },
+  reducers: {
+    filterAuctions: (state, action) => {
+      state.filters = { ...state.filters, ...action.payload };
+      const { brands, priceRange, condition } = state.filters;
+
+      state.auctions = state.allAuctions.filter((auction) => {
+        const matchesBrand =
+          brands.length === 0 ||
+          brands.includes(
+            // make sure this matches your data; if your API uses `auction.brand`, use that
+            auction.brand 
+          );
+        const matchesPrice =
+          auction.CBid >= priceRange[0] && auction.CBid <= priceRange[1];
+        const matchesCondition =
+          !condition || auction.condition === condition;
+
+        return matchesBrand && matchesPrice && matchesCondition;
+      });
+    },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(fetchAuctions.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(fetchAuctions.fulfilled, (state, action) => {
+        state.allAuctions = action.payload.auctions;
+        state.auctions = action.payload.auctions;
+        state.loading = false;
+        state.hasFetched = true;
+      })
+      .addCase(fetchAuctions.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload || "Something went wrong";
+      });
+  },
+});
+
+export const { filterAuctions } = auctionSlice.actions;
+export default auctionSlice.reducer;

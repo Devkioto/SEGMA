@@ -206,8 +206,8 @@
   "posts": [
     {
       "id": 1,
-      "watchImg": "watchG2.jpg",
-      "ownerImg": "pers2.jpg",
+      "watchImg": "watch_g.png",
+      "ownerImg": "pers2.png",
       "title": "Omega Speedmaster",
       "ownerName": "Marie Laurent",
       "numLikes": 189,
@@ -215,12 +215,72 @@
     },
     {
       "id": 2,
-      "watchImg": "watchG3.jpg",
-      "ownerImg": "pers3.jpg",
+      "watchImg": "watch_g1.png",
+      "ownerImg": "pers1.png",
       "title": "Patek Philippe",
       "ownerName": "Pierre Martin",
       "numLikes": 312,
       "comments": ["nice", "looks fantastic", "great choose"]
+    },
+    {
+      "id": 3,
+      "watchImg": "watch_g2.png",
+      "ownerImg": "pers2.png",
+      "title": "Omega Speedmaster",
+      "ownerName": "Marie Laurent",
+      "numLikes": 189,
+      "comments": ["nice", "looks fantastic"]
+    },
+    {
+      "id": 4,
+      "watchImg": "watch_g.png",
+      "ownerImg": "pers.png",
+      "title": "Patek Philippe",
+      "ownerName": "Pierre Martin",
+      "numLikes": 312,
+      "comments": ["nice", "looks fantastic", "great choose"]
+    }
+  ],
+  "auctions": [
+    {
+      "id": 1,
+      "imgAuction": "auction_SimgO.webp",
+      "titleAuction": "Rolex Submariner",
+      "CBid": 23.456,
+      "Time": { "heure": "12", "minute": "20" },
+      "brand":"Rolex",
+      "NBids": 12,
+      "Verified": true
+    },
+    {
+      "id": 2,
+      "imgAuction": "auction.png",
+      "titleAuction": "Omega Speedmaster",
+      "CBid": 18.75,
+      "Time": { "heure": "08", "minute": "45" },
+      "NBids": 8,
+      "brand":"Rolex",
+      "Verified": false
+    },
+    {
+      "id": 3,
+      "imgAuction": "auction2.jpg",
+      "titleAuction": "Tag Heuer Carrera",
+      "CBid": 12.3,
+      "Time": { "heure": "15", "minute": "05" },
+      "NBids": 5,
+      "brand":"Rolex",
+      "Verified": true
+    },
+    {
+      "id": 4,
+      "imgAuction": "auction_SimgO.webp",
+      "titleAuction": "Patek Philippe Nautilus",
+      "CBid": 45.89,
+      "Time": { "heure": "20", "minute": "10" },
+      "NBids": 20,
+      "brand":"Philips",
+      "Verified": true
     }
   ]
 }
