@@ -11,8 +11,12 @@ import Model from "./pages/Model";
 import Stream from "./pages/Stream";
 import Cart from "./pages/Cart";
 import WatchDetails from "./components/WatchDetails";
+import DashBoard from "./pages/Admin/DashBoard";
+import Login from "./components/Login";
+import SignUpForm from "./components/SignUpForm";
 function App() {
   return (
+    // <DashBoard />
     <BrowserRouter>
       <ScrollToTop />
       <Routes>
@@ -30,6 +34,10 @@ function App() {
         <Route path="/about_us" element={<AboutUs />} />
         <Route path="/myCart" element={<Cart />} />
         <Route path="*" element={<NotFound />} />
+        <Route path="/dashboard" element={<DashBoard />} />
+        <Route path="/myProfile" element={<Login />}></Route>
+        <Route path="/signup" element={ <SignUpForm />}/>
+        
       </Routes>
     </BrowserRouter>
   );

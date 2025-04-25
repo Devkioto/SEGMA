@@ -1,7 +1,7 @@
 {
   "watches": [
     {
-      "id": 1,
+      "id": "1",
       "title": "Classic Leather Watch",
       "price": 149.99,
       "review": 4.5,
@@ -10,13 +10,21 @@
       "warranty": "2 years",
       "stoque": 25,
       "date": "2023-09-15",
-      "caseMaterial": ["stainlessSteel", "sednaGold", "diamonds"],
-
+      "caseMaterial": [
+        "stainlessSteel",
+        "sednaGold",
+        "diamonds",
+        "moonShine"
+      ],
       "strapOption": "Leather",
       "description": "A timeless leather watch with a minimalist dial and elegant design.",
       "src": "W1.png",
-      "moreImgs": ["W1__Details.png"],
-      "videos": ["W1-video.mp4"],
+      "moreImgs": [
+        "W1__Details.png"
+      ],
+      "videos": [
+        "W1-video.mp4"
+      ],
       "serialNumber": "CL-001-BLK-CH",
       "bracelet": {
         "material": "Calfskin leather – black",
@@ -32,10 +40,15 @@
         "crystal": "Mineral glass",
         "weight": "55 g"
       },
-      "features": ["Diamonds", "Swiss Made", "Scratch Resistant", "Luxury"]
+      "features": [
+        "Diamonds",
+        "Swiss Made",
+        "Scratch Resistant",
+        "Luxury"
+      ]
     },
     {
-      "id": 2,
+      "id": "2",
       "title": "Modern Chronograph",
       "price": 249.99,
       "review": 4.7,
@@ -44,12 +57,22 @@
       "warranty": "3 years",
       "stoque": 30,
       "date": "2023-11-02",
-      "caseMaterial": ["Steel", "Gold", "Platinum"],
+      "caseMaterial": [
+        "stainlessSteel",
+        "sednaGold",
+        "diamonds",
+        "moonShine"
+      ],
       "strapOption": "Silicone",
       "description": "Sporty and precise chronograph with durable materials and amazing advanced features.",
       "src": "W2.png",
-      "moreImgs": ["W2-1.png", "W2-2.png"],
-      "videos": ["W2-video.mp4"],
+      "moreImgs": [
+        "W2-1.png",
+        "W2-2.png"
+      ],
+      "videos": [
+        "W2-video.mp4"
+      ],
       "serialNumber": "MC-002-NBL-DE",
       "bracelet": {
         "material": "Silicone rubber – navy blue",
@@ -65,14 +88,9 @@
         "crystal": "Sapphire crystal",
         "weight": "78 g"
       }
-      ,
-      "caseMaterial": ["stainlessSteel", "sednaGold","diamonds"]
-
-      
-      
     },
     {
-      "id": 3,
+      "id": "3",
       "title": "Elegant Mesh Watch",
       "price": 179.99,
       "review": 4.2,
@@ -81,12 +99,21 @@
       "warranty": "2 years",
       "stoque": 15,
       "date": "2024-01-10",
-      "caseMaterial": ["Steel", "Gold", "Platinum"],
+      "caseMaterial": [
+        "Steel",
+        "Gold",
+        "Platinum"
+      ],
       "strapOption": "Mesh",
       "description": "Elegant rose gold mesh watch perfect for formal occasions and daily wear.",
       "src": "W3.png",
-      "moreImgs": ["W3-1.png", "W3-2.png"],
-      "videos": ["W3-video.mp4"],
+      "moreImgs": [
+        "W3-1.png",
+        "W3-2.png"
+      ],
+      "videos": [
+        "W3-video.mp4"
+      ],
       "serialNumber": "EM-003-RG-IT",
       "bracelet": {
         "material": "Stainless steel mesh – rose gold finish",
@@ -104,7 +131,7 @@
       }
     },
     {
-      "id": 4,
+      "id": "4",
       "title": "Smart Fitness Watch",
       "price": 129.99,
       "review": 4.8,
@@ -113,12 +140,20 @@
       "warranty": "1 year",
       "stoque": 40,
       "date": "2024-03-01",
-      "caseMaterial": ["Steel", "Gold", "Platinum"],
+      "caseMaterial": [
+        "Steel",
+        "Gold",
+        "Platinum"
+      ],
       "strapOption": "Rubber",
       "description": "Track your workouts and health with this smart fitness watch.",
       "src": "W4.png",
-      "moreImgs": ["W1__Details.png"],
-      "videos": ["W4-video.mp4"],
+      "moreImgs": [
+        "W1__Details.png"
+      ],
+      "videos": [
+        "W4-video.mp4"
+      ],
       "serialNumber": "SF-004-BLK-USA",
       "bracelet": {
         "material": "Fluoroelastomer – black",
@@ -136,21 +171,31 @@
       }
     },
     {
-      "id": 5,
+      "id": "5",
       "title": "OMEGA Constellation",
-      "price": 6200.0,
+      "price": 6200,
       "review": 4.9,
       "colorOfWatch": "Steel - Yellow Gold",
       "madeIn": "Switzerland",
       "warranty": "5 years",
       "stoque": 10,
       "date": "2024-04-20",
-      "caseMaterial": ["Steel", "Yellow Gold"],
+      "caseMaterial": [
+        "Steel",
+        "Yellow Gold"
+      ],
       "strapOption": "Steel - Yellow Gold",
       "description": "The OMEGA Constellation in 25mm size with a beautiful grey dial, crafted from steel and yellow gold with diamond accents. A true symbol of elegance.",
       "src": "W5.png",
-      "moreImgs": ["W5-1.png", "W5-2.png", "W5-3.png"],
-      "videos": ["W5-promo.mp4", "W5-details.mp4"],
+      "moreImgs": [
+        "W5-1.png",
+        "W5-2.png",
+        "W5-3.png"
+      ],
+      "videos": [
+        "W5-promo.mp4",
+        "W5-details.mp4"
+      ],
       "serialNumber": "OMEGA-CONST-131.25.25.60.99.002",
       "bracelet": {
         "material": "Steel - Yellow Gold",
@@ -169,118 +214,259 @@
         "weight": "76 g",
         "dialColour": "Grey"
       },
-      "features": ["Diamonds", "Swiss Made", "Scratch Resistant", "Luxury"]
+      "features": [
+        "Diamonds",
+        "Swiss Made",
+        "Scratch Resistant",
+        "Luxury"
+      ]
+    },
+    {
+      "id": "a405",
+      "title": "HAMZA",
+      "price": "999",
+      "review": "4",
+      "colorOfWatch": "white",
+      "madeIn": "Morocco",
+      "warranty": "3",
+      "stoque": "2",
+      "date": "2025-04-12",
+      "caseMaterial": [
+        "sednaGold",
+        "stainlessSteel",
+        "diamonds"
+      ],
+      "strapOption": "",
+      "description": "Adjustable smartphone stand for desk or bedside.",
+      "src": "",
+      "moreImgs": [],
+      "videos": [],
+      "serialNumber": "213123123123123",
+      "technicalData": {
+        "reference": "12312312312",
+        "caseDiameter": "1",
+        "thickness": "12",
+        "waterResistance": "true",
+        "movement": "32",
+        "batteryLife": "12",
+        "crystal": "",
+        "weight": "22"
+      },
+      "features": [
+        "diamand",
+        "antiMagnetique",
+        "antiWater"
+      ]
+    },
+    {
+      "id": "b787",
+      "title": " De Ville Trésor",
+      "underTitle": "36 mm, Moonshine™ gold on leather strap",
+      "price": "2065",
+      "review": "2.2",
+      "colorOfWatch": "red",
+      "madeIn": "Morocco",
+      "warranty": "3",
+      "stoque": "4",
+      "date": "2009-06-25",
+      "caseMaterial": [
+        "moonShine",
+        "diamonds"
+      ],
+      "strapOption": "",
+      "description": "OMEGA has a long tradition of creating beautiful watches for women. In this contemporary collection, each watch has been crafted with a pure design and a truly modern edge.  The slim 36 mm case is made from 18K Moonshine™ gold and features diamond paving that curves along each side, as well as a crown that is polished with red liquid ceramic and set with a single diamond. The lacquered gradient red garnet dial includes applied Roman numerals and elegant 18K Moonshine™ gold hands.  The watch is driven by the OMEGA calibre 4061, which sits behind a special mirrored caseback with a metalized “Her Time” pattern. Finally, the watch is presented on a shiny red garnet leather strap with a Trésor buckle.",
+      "src": "DeVill0008bold.webp",
+      "moreImgs": [
+        "DeVill0008boldMoreImg.webp"
+      ],
+      "videos": [],
+      "serialNumber": "",
+      "technicalData": {
+        "reference": " 428.58.36.60.11.001",
+        "caseDiameter": "36 mm",
+        "thickness": " 8.9 mm",
+        "waterResistance": "",
+        "movement": " Quartz",
+        "batteryLife": " 48 months",
+        "crystal": " Domed, scratch‑resistant sapphire crystal with anti‑reflective treatment inside",
+        "weight": " 55 g"
+      },
+      "features": [
+        "diamand"
+      ]
     }
   ],
   "cart": [
     {
-      "id": 1,
+      "id": "1",
       "title": "Omega Aqua Terra",
       "ref": "CH-2023-001",
       "price": 4800,
       "quantity": 1
     },
     {
-      "id": 2,
+      "id": "2",
       "title": "Rolex Submariner",
       "ref": "CH-2023-002",
       "price": 9500,
       "quantity": 2
     },
     {
-      "id": 3,
+      "id": "3",
       "title": "Tag Heuer Carrera",
       "ref": "CH-2023-003",
       "price": 5000,
       "quantity": 1
     },
     {
-      "id": 4,
+      "id": "4",
       "title": "Cartier Santos",
       "ref": "CH-2023-004",
       "price": 2500,
       "quantity": 1
     }
   ],
-
   "posts": [
     {
-      "id": 1,
+      "id": "1",
       "watchImg": "watch_g.png",
       "ownerImg": "pers2.png",
       "title": "Omega Speedmaster",
       "ownerName": "Marie Laurent",
       "numLikes": 189,
-      "comments": ["nice", "looks fantastic"]
+      "comments": [
+        "nice",
+        "looks fantastic"
+      ]
     },
     {
-      "id": 2,
+      "id": "2",
       "watchImg": "watch_g1.png",
       "ownerImg": "pers1.png",
       "title": "Patek Philippe",
       "ownerName": "Pierre Martin",
       "numLikes": 312,
-      "comments": ["nice", "looks fantastic", "great choose"]
+      "comments": [
+        "nice",
+        "looks fantastic",
+        "great choose"
+      ]
     },
     {
-      "id": 3,
+      "id": "3",
       "watchImg": "watch_g2.png",
       "ownerImg": "pers2.png",
       "title": "Omega Speedmaster",
       "ownerName": "Marie Laurent",
       "numLikes": 189,
-      "comments": ["nice", "looks fantastic"]
+      "comments": [
+        "nice",
+        "looks fantastic"
+      ]
     },
     {
-      "id": 4,
+      "id": "4",
       "watchImg": "watch_g.png",
       "ownerImg": "pers.png",
       "title": "Patek Philippe",
       "ownerName": "Pierre Martin",
       "numLikes": 312,
-      "comments": ["nice", "looks fantastic", "great choose"]
+      "comments": [
+        "nice",
+        "looks fantastic",
+        "great choose"
+      ]
     }
   ],
   "auctions": [
     {
-      "id": 1,
+      "id": "1",
       "imgAuction": "auction_SimgO.webp",
       "titleAuction": "Rolex Submariner",
       "CBid": 23.456,
-      "Time": { "heure": "12", "minute": "20" },
-      "brand":"Rolex",
+      "Time": {
+        "heure": "12",
+        "minute": "20"
+      },
+      "brand": "Rolex",
       "NBids": 12,
       "Verified": true
     },
     {
-      "id": 2,
+      "id": "2",
       "imgAuction": "auction.png",
       "titleAuction": "Omega Speedmaster",
       "CBid": 18.75,
-      "Time": { "heure": "08", "minute": "45" },
+      "Time": {
+        "heure": "08",
+        "minute": "45"
+      },
       "NBids": 8,
-      "brand":"Rolex",
+      "brand": "Rolex",
       "Verified": false
     },
     {
-      "id": 3,
+      "id": "3",
       "imgAuction": "auction2.jpg",
       "titleAuction": "Tag Heuer Carrera",
       "CBid": 12.3,
-      "Time": { "heure": "15", "minute": "05" },
+      "Time": {
+        "heure": "15",
+        "minute": "05"
+      },
       "NBids": 5,
-      "brand":"Rolex",
+      "brand": "Rolex",
       "Verified": true
     },
     {
-      "id": 4,
+      "id": "4",
       "imgAuction": "auction_SimgO.webp",
       "titleAuction": "Patek Philippe Nautilus",
       "CBid": 45.89,
-      "Time": { "heure": "20", "minute": "10" },
+      "Time": {
+        "heure": "20",
+        "minute": "10"
+      },
       "NBids": 20,
-      "brand":"Philips",
+      "brand": "Philips",
       "Verified": true
     }
-  ]
+  ],
+  "keyMaterials": {
+    "sednaGold": {
+      "title": "SEDNA™ GOLD",
+      "description": "Sedna™ Gold is an 18K rose gold alloy that contains copper and palladium for color and durability. It is used for select OMEGA watch models.",
+      "img": "SednaGold.webp"
+    },
+    "stainlessSteel": {
+      "title": "STAINLESS STEEL",
+      "description": "Stainless steel is certainly the most conventional of watchmaking materials for outer craftsmanship, and offers beauty, strength and affordability. OMEGA uses 316L stainless steel. Known for its corrosion-resistance and high lustre after polishing, this material is often the ideal choice for watches in both daily-use and high-stress situations such as diving and adventure.",
+      "img": "stainlessSteel.webp"
+    },
+    "diamonds": {
+      "title": "DIAMONDS",
+      "description": "Diamond is recognised as the hardest material on Earth, graded 10 on the Mohs hardness scale, and is the only gem made entirely of carbon. In nature, it can only be formed under high temperature and pressure conditions that exist within a specific depth range (~100 miles) beneath the Earth's surface. To decorate its timepieces and jewellery, OMEGA uses 'Top Wesselton' white diamonds with CLARITY ranging from pure to VVS (Very Very Small inclusions). Along with choosing the best weight in CARAT, the CUT is also carefully selected in order to maximise brightness and scintillation. It goes without saying that OMEGA is a certified member of the non-profit Responsible Jewellery Council (RJC), assuring customers that its processes involving people, materials and the environment are ethical and fair.",
+      "img": "Daimand.webp"
+    },
+    "sapphireCrystal": {
+      "title": "SAPPHIRE CRYSTAL",
+      "description": "Sapphire crystal is used in watchmaking for its hardness and scratch-resistance, commonly used for watch faces and exhibition case backs.",
+      "img": "sapphireCrystal.webp"
+    },
+    "motherOfPearl": {
+      "title": "Mother of Pearl",
+      "description": "Also known as 'nacre', mother-of-pearl is an organic-inorganic composite material produced by some molluscs as an inner shell layer, similar to pearls. It is strong, resilient and iridescent, with changing colours depending on the wavelengths of light at different viewing angles. Produced with exquisite skill and delicacy, OMEGA's ladies collection offers mother-of-pearl dials of top quality, enhanced with specific attributes.",
+      "img": "Motherofpearl.webp"
+    },
+    "yellowGold": {
+      "title": "YELLOW GOLD",
+      "description": "Gold in its pure form (24K) is slightly reddish yellow and very soft. It is usually alloyed with other base metals for a diverse variety of uses. Considered to be the premium standard in watch and jewellery making, 18K golds (with at least 75% pure gold) provide the ultimate balance between purity and usefulness. Traditional 18K yellow gold is alloyed with copper-silver and offers an excellent resistance to corrosion, while being highly bio-chemically inert. It provides a beautiful hue that suits wearers even with sensitive skin.",
+      "img": "YellowGold.webp"
+    },
+    "moonShine": {
+      "title": "MOONSHINE GOLD",
+      "description": "Moonshine is an 18K white gold alloy that contains copper, palladium, and nickel. It is used for select OMEGA watch models.",
+      "img": "Moonshine.webp"
+    }
+  }
 }
