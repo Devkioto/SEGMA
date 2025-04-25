@@ -288,6 +288,7 @@ function moveMagnet(event, strength) {
   title="Exclusive Auctions"
   subtitle="Limited Edition Watches"
 />
+
             </div>
           </section>
         </div>

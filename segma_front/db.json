@@ -67,6 +67,11 @@
         "crystal": "Sapphire crystal",
         "weight": "78 g"
       }
+      ,
+      "caseMaterial": ["stainlessSteel", "sednaGold","diamonds"]
+
+      
+      
     },
     {
       "id": 3,
