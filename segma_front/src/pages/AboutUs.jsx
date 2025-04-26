@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from "react";
 import Layout from "../components/Layout";
 import { motion } from "framer-motion";
-import segmaLogo from "../assets/images/segma_logo.png";
-
 
 const AboutUs = () => {
   const fullText = `Welcome to SEGMA, a curated platform for passionate collectors and luxury watch enthusiasts. We specialize in offering a selection of rare timepieces, iconic classics, and modern masterpieces — whether you're looking to buy, sell, or participate in exclusive auctions. At SEGMA, every watch tells a story. We bring together a global community of individuals who appreciate craftsmanship, rarity, and timeless design.`;
@@ -45,7 +43,7 @@ const AboutUs = () => {
 
           {/* Spinning Logo */}
           <motion.img
-            src={segmaLogo}
+            src="/segma.svg"
             alt="Spinning Logo"
             className="absolute w-[500px] sm:w-[400px] md:w-[450px] lg:w-[500px] right-[-140px] top-1/3 pointer-events-none hidden sm:block"
             style={{ transform: "translateY(-33.33%)" }}
