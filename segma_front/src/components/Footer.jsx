@@ -1,5 +1,5 @@
 import React from "react";
-import segma_logo from "../assets/images/segma_logo.png";
+import segma_logo from "/segma.svg";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faFacebookF,

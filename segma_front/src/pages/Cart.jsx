@@ -10,7 +10,7 @@ import { useCart } from "../hooks/useCart";
 import Loading from "../components/Loading";
 
 const Cart = () => {
-  const { items, loading, error, total,clearAll } = useCart();
+  const { items, loading, error, total, clearAll } = useCart();
   if (loading) {
     return (
       <Layout>
@@ -77,7 +77,7 @@ const Cart = () => {
           {items.length > 0 && (
             <button
               onClick={clearAll}
-              className="w-full mb-4 py-2 text-center text-[#C40D2E] border border-[#C40D2E] rounded-xs hover:bg-[#C40D2E] hover:text-white transition-colors duration-300 lg:absolute lg:right-14 lg:bottom-70 lg:w-[300px] lg:mb-0">
+              className="w-full mb-4 py-2 text-center text-[#C40D2E] border border-[#C40D2E] rounded-xs hover:bg-[#C40D2E] hover:text-white transition-colors duration-300 lg:absolute lg:right-14 lg:bottom-70 lg:w-[416px] lg:mb-0">
               Clear Cart
             </button>
           )}

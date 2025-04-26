@@ -1,4 +1,5 @@
 import React from "react";
+import { formatCurrency } from "../utils/cartUtils";
 
 const Auction_Card = ({
   imgAuction,
@@ -33,7 +34,7 @@ const Auction_Card = ({
         <div className="w-full h-[148px] flex flex-col items-center justify-around">
           <div className="w-full h-[20px] flex justify-between ">
             <span className="text-[#6B7280]">Current Bid</span>
-            <span className="font-semibold ">${CBid}</span>
+            <span className="font-semibold ">{formatCurrency(CBid)}</span>
           </div>
           <div className="w-full h-[20px] flex justify-between ">
             <span className="text-[#6B7280]">Time Left</span>

@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import { getAuctions } from "../../services/auctionApi,js";
+import { getAuctions } from "../../services/auctionApi";
 
 // Async fetch
 export const fetchAuctions = createAsyncThunk(

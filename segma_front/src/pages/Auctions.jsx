@@ -6,9 +6,13 @@ import Auction_Card from "../components/Auction_Card";
 import { getImage } from "../utils/imgUtils";
 import { useAuction } from "../hooks/useAuction";
 import Loading from "../components/Loading";
+import { formatCurrency } from "../utils/cartUtils";
+import SegmaLogo from "/segma.svg"
 
 const Auctions = () => {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [currentPrice, setCurrentPrice] = useState(500000);
+
   const {
     auctions,
     loading,
@@ -76,8 +80,7 @@ const Auctions = () => {
                     (brand) => (
                       <label
                         key={brand}
-                        className="flex items-center mb-2 cursor-pointer"
-                      >
+                        className="flex items-center mb-2 cursor-pointer">
                         <input
                           type="checkbox"
                           className="mr-2 w-4 h-4 rounded-sm border"
@@ -95,32 +98,34 @@ const Auctions = () => {
                   <h4 className="text-[16px] font-semibold mb-2">
                     Price Range
                   </h4>
+                  <div className="flex justify-between text-[#6B7280] text-sm mb-1">
+                    <span>$ 0</span>
+                    <span className="text-black">
+                      {formatCurrency(currentPrice)}
+                    </span>
+                  </div>
                   <input
                     type="range"
                     min="0"
                     max="500000"
+                    value={currentPrice}
                     className="w-full h-2 bg-gray-200 rounded-lg cursor-pointer"
                     style={{ accentColor: "#C40D2E" }}
-                    onChange={(e) =>
-                      handlePriceChange([0, Number(e.target.value)])
-                    }
+                    onChange={(e) => {
+                      const price = Number(e.target.value);
+                      setCurrentPrice(price);
+                      handlePriceChange([0, price]);
+                    }}
                   />
-                  <div className="flex justify-between text-[#6B7280] text-sm mt-1">
-                    <span>$0</span>
-                    <span>$500,000+</span>
-                  </div>
                 </div>
 
                 {/* Condition */}
                 <div>
-                  <h4 className="text-[16px] font-semibold mb-2">
-                    Condition
-                  </h4>
+                  <h4 className="text-[16px] font-semibold mb-2">Condition</h4>
                   {["new", "preOwned"].map((cond) => (
                     <label
                       key={cond}
-                      className="flex items-center mb-2 cursor-pointer"
-                    >
+                      className="flex items-center mb-2 cursor-pointer">
                       <input
                         type="radio"
                         name="condition"
@@ -137,23 +142,27 @@ const Auctions = () => {
               {/* Auction Cards */}
               <div className="w-full flex flex-col gap-4">
                 <div className="flex flex-wrap gap-4 justify-center lg:justify-start">
-                  {auctions.map((auction, idx) => (
-                    <Auction_Card
-                      key={idx}
-                      imgAuction={getImage(
-                        auction.imgAuction,
-                        "auction_img"
-                      )}
-                      titleAuction={auction.titleAuction}
-                      CBid={auction.CBid}
-                      Time={{
-                        heure: auction.Time.heure,
-                        minute: auction.Time.minute,
-                      }}
-                      NBids={auction.NBids}
-                      Verified={auction.Verified}
-                    />
-                  ))}
+                  {auctions.length === 0 ? (
+                    <div className="w-full min-h-[435px] flex flex-col gap-2 items-center justify-center">
+                      <img src={SegmaLogo} alt="segma logo" />
+                      no auction available
+                    </div>
+                  ) : (
+                    auctions.map((auction, idx) => (
+                      <Auction_Card
+                        key={idx}
+                        imgAuction={getImage(auction.imgAuction, "auction_img")}
+                        titleAuction={auction.titleAuction}
+                        CBid={auction.CBid}
+                        Time={{
+                          heure: auction.Time.heure,
+                          minute: auction.Time.minute,
+                        }}
+                        NBids={auction.NBids}
+                        Verified={auction.Verified}
+                      />
+                    ))
+                  )}
                 </div>
               </div>
             </>
