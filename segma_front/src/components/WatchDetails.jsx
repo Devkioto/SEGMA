@@ -145,7 +145,7 @@ function WatchDetails() {
       title="Features"
       content={Object.entries(watch.features).map(([key, value], index) => (
         <p key={index}>
-          <strong>{key}:</strong> {value}
+          - {value}
         </p>
       ))}
       iconClass="plus-icon"

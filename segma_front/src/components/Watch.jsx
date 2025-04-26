@@ -1,10 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import {Link} from 'react-router-dom';
+import { getAllWatches } from '../services/watchApi';
 function Watch({ WatchList, title, subtitle }) {
   const [isMobile, setIsMobile] = useState(false);
+  // const [WatchList, setWatchList] = useState();
 
   useEffect(() => {
+
+    // getAllWatches()
+
+
     const checkScreenSize = () => {
       setIsMobile(window.innerWidth <= 800);
     };

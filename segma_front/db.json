@@ -222,59 +222,23 @@
       ]
     },
     {
-      "id": "a405",
-      "title": "HAMZA",
-      "price": "999",
+      "id": "b30a",
+      "title": "De Ville Trésor",
+      "underTitle": "40 mm, yellow gold on leather strap",
+      "price": "2067",
       "review": "4",
-      "colorOfWatch": "white",
-      "madeIn": "Morocco",
+      "colorOfWatch": "red",
+      "madeIn": "Swiss Made",
       "warranty": "3",
-      "stoque": "2",
-      "date": "2025-04-12",
+      "stoque": "",
+      "date": "2025-04-04",
       "caseMaterial": [
         "sednaGold",
         "stainlessSteel",
         "diamonds"
       ],
       "strapOption": "",
-      "description": "Adjustable smartphone stand for desk or bedside.",
-      "src": "",
-      "moreImgs": [],
-      "videos": [],
-      "serialNumber": "213123123123123",
-      "technicalData": {
-        "reference": "12312312312",
-        "caseDiameter": "1",
-        "thickness": "12",
-        "waterResistance": "true",
-        "movement": "32",
-        "batteryLife": "12",
-        "crystal": "",
-        "weight": "22"
-      },
-      "features": [
-        "diamand",
-        "antiMagnetique",
-        "antiWater"
-      ]
-    },
-    {
-      "id": "b787",
-      "title": " De Ville Trésor",
-      "underTitle": "36 mm, Moonshine™ gold on leather strap",
-      "price": "2065",
-      "review": "2.2",
-      "colorOfWatch": "red",
-      "madeIn": "Morocco",
-      "warranty": "3",
-      "stoque": "4",
-      "date": "2009-06-25",
-      "caseMaterial": [
-        "moonShine",
-        "diamonds"
-      ],
-      "strapOption": "",
-      "description": "OMEGA has a long tradition of creating beautiful watches for women. In this contemporary collection, each watch has been crafted with a pure design and a truly modern edge.  The slim 36 mm case is made from 18K Moonshine™ gold and features diamond paving that curves along each side, as well as a crown that is polished with red liquid ceramic and set with a single diamond. The lacquered gradient red garnet dial includes applied Roman numerals and elegant 18K Moonshine™ gold hands.  The watch is driven by the OMEGA calibre 4061, which sits behind a special mirrored caseback with a metalized “Her Time” pattern. Finally, the watch is presented on a shiny red garnet leather strap with a Trésor buckle.",
+      "description": "Characterised by its thin and classic case, the Trésor line was first launched by OMEGA in 1949. More than half a century later, the newest models in the collection still remain true to that timeless design.  This model celebrates the 125th anniversary of the OMEGA name and has been created with a number of unique touches. The 40mm timepiece includes an 18K yellow gold case with a rare red enamel dial that links to OMEGA’s iconic brand colour, as well as 18K yellow gold domed indexes and hands. The caseback includes an 18K yellow gold anniversary medallion filled with red enamel. This is surrounded by a traditional engraving known as damaskeeing – the same that was originally used on some 19-ligne calibres.  The watch is presented on a burgundy leather strap and is driven by the OMEGA Master Chronometer Calibre 8929 – the first manual-winding Master Chronometer movement.",
       "src": "DeVill0008bold.webp",
       "moreImgs": [
         "DeVill0008boldMoreImg.webp"
@@ -282,17 +246,18 @@
       "videos": [],
       "serialNumber": "",
       "technicalData": {
-        "reference": " 428.58.36.60.11.001",
-        "caseDiameter": "36 mm",
-        "thickness": " 8.9 mm",
-        "waterResistance": "",
-        "movement": " Quartz",
-        "batteryLife": " 48 months",
-        "crystal": " Domed, scratch‑resistant sapphire crystal with anti‑reflective treatment inside",
-        "weight": " 55 g"
+        "reference": "435.53.40.21.11.001",
+        "caseDiameter": "",
+        "thickness": " 11.5 mm",
+        "waterResistance": " 3 bar (30 metres / 100 feet)",
+        "movement": " Manual‑winding",
+        "batteryLife": "",
+        "crystal": " Scratch‑resistant sapphire crystal with anti‑reflective treatment on both sides",
+        "weight": "83 g"
       },
       "features": [
-        "diamand"
+        "antiMagnetique",
+        "antiWater"
       ]
     }
   ],

@@ -173,7 +173,7 @@ function Header() {
                 left: "0px",
                 position: "fixed",
                 right: "0px",
-                top: "60px",
+                top: "0px",
                 transition:
                   "opacity 0.3s cubic-bezier(0.39, 0.575, 0.565, 1), height, visibility, z-index",
                 userSelect: "none",
@@ -190,8 +190,8 @@ function Header() {
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ duration: 0.3 }}
-              className="w-full h-screen sm:w-85 bg-white fixed z-960 top-14 p-6 shadow-md select-none">
-              <div className="flex justify-end">
+              className="w-full h-screen sm:w-85 bg-white fixed z-960  p-6 shadow-md select-none">
+              <div className="flex justify-end  ">
                 <button
                   onClick={toggleSidebar}
                   className="text-[#C40D2E] text-2xl cursor-pointer">
