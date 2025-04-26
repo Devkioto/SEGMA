@@ -11,4 +11,8 @@
   .animate-logo-draw {
     animation: logo-draw 2s ease-in-out infinite;
   }
+  img{
+    user-select: none;
+    -webkit-user-drag: none;
+  }
   

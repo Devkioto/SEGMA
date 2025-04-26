@@ -1,4 +1,4 @@
-export const getImage = (filename , directory = "Watch__img") => {
+export const getImage = (filename , directory = "WatchImgs") => {
     try {
       return `/${directory}/${filename}`;
     } catch (err) {

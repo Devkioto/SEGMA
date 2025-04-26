@@ -16,6 +16,7 @@ import SideMenu_Link from "./SideMenu_Link";
 import Header_IconLink from "./Header_IconLink";
 import Badge from "./Badge";
 import { useCart } from "../hooks/useCart";
+import { Link } from "react-router-dom";
 
 function Header() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -152,11 +153,12 @@ function Header() {
             <FontAwesomeIcon icon={faShoppingCart} />
             {items.length > 0 && <Badge num={items.length} />}
           </Header_IconLink>
-          <Header_IconLink linkTo="/myProfile">
+          <Header_IconLink linkTo="/myProfile" >
             <FontAwesomeIcon icon={faUser} />
           </Header_IconLink>
         </div>
       </motion.div>
+
 
       {/*//! Overlay & Sidebar */}
       <AnimatePresence>
@@ -232,7 +234,7 @@ function Header() {
                       initial={{ opacity: 0, x: -20 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ duration: 0.3, delay: 0.6 }}>
-                      Header
+                       <Link to="/dashboard"><SideMenu_Link linkKey={0} linkName="Add Watch" linkTo="/dashboard" /></Link>
                     </motion.a>
                   </div>
                 </div>

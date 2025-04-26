@@ -1,11 +1,22 @@
 import React from "react";
 import { formatCurrency } from "../utils/cartUtils";
+import { motion } from "framer-motion";
 
 const Cart_Summary = ({ subTotal }) => {
   return (
-    <div className="w-full h-[400px] flex flex-col justify-between p-6 bg-white">
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.5 }}
+      className="w-full h-[400px] flex flex-col justify-between p-6 bg-white"
+    >
       <h3 className="text-[18px] font-semibold">Summary</h3>
-      <div className="h-[165px] flex flex-col justify-between">
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.5, delay: 0.2 }}
+        className="h-[165px] flex flex-col justify-between"
+      >
         <div className="w-full h-[24px] flex items-center justify-between text-[16px]">
           <span>Subtotal</span>
           <span>{formatCurrency(subTotal)}</span>
@@ -24,8 +35,13 @@ const Cart_Summary = ({ subTotal }) => {
             {formatCurrency(subTotal + (subTotal * 0.2))}
           </span>
         </div>
-      </div>
-      <div className="w-full h-[48px] flex items-center gap-2">
+      </motion.div>
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.5, delay: 0.4 }}
+        className="w-full h-[48px] flex items-center gap-2"
+      >
         <input
           type="text"
           className="h-[42px] flex-grow min-w-0 py-2 px-4 border-2 border-[#D1D5DB] focus:outline-0 focus:border-[#C40D2E] rounded-sm text-[#6B7280]"
@@ -33,17 +49,23 @@ const Cart_Summary = ({ subTotal }) => {
         />
         <button
           type="button"
-          className="w-[100px] h-[42px] flex-none bg-[#C40D2E] text-white cursor-pointer">
+          className="w-[100px] h-[42px] flex-none bg-[#C40D2E] text-white cursor-pointer"
+        >
           Apply
         </button>
-      </div>
-      <button
+      </motion.div>
+      <motion.button
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.5, delay: 0.6 }}
         type="button"
-        className="w-full h-[48px] bg-[#C40D2E] text-white cursor-pointer mt-2">
+        className="w-full h-[48px] bg-[#C40D2E] text-white cursor-pointer mt-2"
+      >
         Proceed to payment
-      </button>
-    </div>
+      </motion.button>
+    </motion.div>
   );
 };
 
 export default Cart_Summary;
+
