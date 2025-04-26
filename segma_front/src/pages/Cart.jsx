@@ -1,7 +1,7 @@
 import React from "react";
 import Layout from "../components/Layout";
-import Cimg from "../assets/images/W11.png";
-import Cart_watch from "../components/Cart_watch";
+
+import CartWatch from "../components/Cart_watch";
 import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowLeft, faCartShopping } from "@fortawesome/free-solid-svg-icons";

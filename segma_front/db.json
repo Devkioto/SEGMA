@@ -2,13 +2,14 @@
   "watches": [
     {
       "id": "1",
-      "title": "Classic Leather Watch",
-      "price": 149.99,
-      "review": 4.5,
+      "title": "Seamaster Aqua Terra",
+      "underTitle": "34 mm, steel ‑ Sedna™ gold on leather strap",
+      "price": "14000",
+      "review": "4.5",
       "colorOfWatch": "Black",
       "madeIn": "Switzerland",
-      "warranty": "2 years",
-      "stoque": 25,
+      "warranty": "5",
+      "stoque": "25",
       "date": "2023-09-15",
       "caseMaterial": [
         "stainlessSteel",
@@ -17,7 +18,7 @@
         "moonShine"
       ],
       "strapOption": "Leather",
-      "description": "A timeless leather watch with a minimalist dial and elegant design.",
+      "description": "The ladies' Seamaster Aqua Terra is the true definition of elegance. Its ocean spirit can be seen throughout the design, while the finest materials and movements have been used in creation. In this model, the symmetrical 34 mm case is crafted from stainless steel and 18K Sedna gold. The waved agate grey dial features a date window at 6 o'clock, while 18K Sedna gold is used for the hands as well as the indexes, which are shaped like sailboat hulls. Presented on a taupe-brown leather strap, the watch is driven by the OMEGA Master Chronometer Calibre 8800, certified at the industry's highest standard by the Swiss Federal Institute of Metrology (METAS).",
       "src": "W1.png",
       "moreImgs": [
         "W1__Details.png"
@@ -48,186 +49,12 @@
       ]
     },
     {
-      "id": "2",
-      "title": "Modern Chronograph",
-      "price": 249.99,
-      "review": 4.7,
-      "colorOfWatch": "Navy Blue",
-      "madeIn": "Germany",
-      "warranty": "3 years",
-      "stoque": 30,
-      "date": "2023-11-02",
-      "caseMaterial": [
-        "stainlessSteel",
-        "sednaGold",
-        "diamonds",
-        "moonShine"
-      ],
-      "strapOption": "Silicone",
-      "description": "Sporty and precise chronograph with durable materials and amazing advanced features.",
-      "src": "W2.png",
-      "moreImgs": [
-        "W2-1.png",
-        "W2-2.png"
-      ],
-      "videos": [
-        "W2-video.mp4"
-      ],
-      "serialNumber": "MC-002-NBL-DE",
-      "bracelet": {
-        "material": "Silicone rubber – navy blue",
-        "typeOfClasp": "Deployant clasp with safety push buttons"
-      },
-      "technicalData": {
-        "reference": "MC-002",
-        "caseDiameter": "42 mm",
-        "thickness": "10.5 mm",
-        "waterResistance": "10 bar (100 meters)",
-        "movement": "Quartz chronograph",
-        "batteryLife": "36 months",
-        "crystal": "Sapphire crystal",
-        "weight": "78 g"
-      }
-    },
-    {
-      "id": "3",
-      "title": "Elegant Mesh Watch",
-      "price": 179.99,
-      "review": 4.2,
-      "colorOfWatch": "Rose Gold",
-      "madeIn": "Italy",
-      "warranty": "2 years",
-      "stoque": 15,
-      "date": "2024-01-10",
-      "caseMaterial": [
-        "Steel",
-        "Gold",
-        "Platinum"
-      ],
-      "strapOption": "Mesh",
-      "description": "Elegant rose gold mesh watch perfect for formal occasions and daily wear.",
-      "src": "W3.png",
-      "moreImgs": [
-        "W3-1.png",
-        "W3-2.png"
-      ],
-      "videos": [
-        "W3-video.mp4"
-      ],
-      "serialNumber": "EM-003-RG-IT",
-      "bracelet": {
-        "material": "Stainless steel mesh – rose gold finish",
-        "typeOfClasp": "Sliding clasp with micro-adjustment"
-      },
-      "technicalData": {
-        "reference": "EM-003",
-        "caseDiameter": "36 mm",
-        "thickness": "6.8 mm",
-        "waterResistance": "5 bar (50 meters)",
-        "movement": "Quartz",
-        "batteryLife": "30 months",
-        "crystal": "Domed mineral crystal",
-        "weight": "60 g"
-      }
-    },
-    {
-      "id": "4",
-      "title": "Smart Fitness Watch",
-      "price": 129.99,
-      "review": 4.8,
-      "colorOfWatch": "Black",
-      "madeIn": "USA",
-      "warranty": "1 year",
-      "stoque": 40,
-      "date": "2024-03-01",
-      "caseMaterial": [
-        "Steel",
-        "Gold",
-        "Platinum"
-      ],
-      "strapOption": "Rubber",
-      "description": "Track your workouts and health with this smart fitness watch.",
-      "src": "W4.png",
-      "moreImgs": [
-        "W1__Details.png"
-      ],
-      "videos": [
-        "W4-video.mp4"
-      ],
-      "serialNumber": "SF-004-BLK-USA",
-      "bracelet": {
-        "material": "Fluoroelastomer – black",
-        "typeOfClasp": "Adjustable loop with magnetic closure"
-      },
-      "technicalData": {
-        "reference": "SF-004",
-        "caseDiameter": "44 mm",
-        "thickness": "11 mm",
-        "waterResistance": "5 ATM (50 meters)",
-        "movement": "Smart digital",
-        "batteryLife": "7 days (rechargeable)",
-        "crystal": "Gorilla Glass DX",
-        "weight": "50 g"
-      }
-    },
-    {
-      "id": "5",
-      "title": "OMEGA Constellation",
-      "price": 6200,
-      "review": 4.9,
-      "colorOfWatch": "Steel - Yellow Gold",
-      "madeIn": "Switzerland",
-      "warranty": "5 years",
-      "stoque": 10,
-      "date": "2024-04-20",
-      "caseMaterial": [
-        "Steel",
-        "Yellow Gold"
-      ],
-      "strapOption": "Steel - Yellow Gold",
-      "description": "The OMEGA Constellation in 25mm size with a beautiful grey dial, crafted from steel and yellow gold with diamond accents. A true symbol of elegance.",
-      "src": "W5.png",
-      "moreImgs": [
-        "W5-1.png",
-        "W5-2.png",
-        "W5-3.png"
-      ],
-      "videos": [
-        "W5-promo.mp4",
-        "W5-details.mp4"
-      ],
-      "serialNumber": "OMEGA-CONST-131.25.25.60.99.002",
-      "bracelet": {
-        "material": "Steel - Yellow Gold",
-        "typeOfClasp": "Butterfly clasp with comfort setting"
-      },
-      "technicalData": {
-        "reference": "131.25.25.60.99.002",
-        "caseDiameter": "25 mm",
-        "betweenLugs": "16.27 mm",
-        "lugToLug": "27.50 mm",
-        "thickness": "8.1 mm",
-        "waterResistance": "3 bar (30 meters)",
-        "movement": "Quartz (Omega Calibre 4061)",
-        "batteryLife": "48 months",
-        "crystal": "Domed scratch-resistant sapphire crystal with antireflective treatment on both sides",
-        "weight": "76 g",
-        "dialColour": "Grey"
-      },
-      "features": [
-        "Diamonds",
-        "Swiss Made",
-        "Scratch Resistant",
-        "Luxury"
-      ]
-    },
-    {
       "id": "b30a",
       "title": "De Ville Trésor",
       "underTitle": "40 mm, yellow gold on leather strap",
       "price": "2067",
       "review": "4",
-      "colorOfWatch": "red",
+      "colorOfWatch": "Red",
       "madeIn": "Swiss Made",
       "warranty": "3",
       "stoque": "",
@@ -238,7 +65,7 @@
         "diamonds"
       ],
       "strapOption": "",
-      "description": "Characterised by its thin and classic case, the Trésor line was first launched by OMEGA in 1949. More than half a century later, the newest models in the collection still remain true to that timeless design.  This model celebrates the 125th anniversary of the OMEGA name and has been created with a number of unique touches. The 40mm timepiece includes an 18K yellow gold case with a rare red enamel dial that links to OMEGA’s iconic brand colour, as well as 18K yellow gold domed indexes and hands. The caseback includes an 18K yellow gold anniversary medallion filled with red enamel. This is surrounded by a traditional engraving known as damaskeeing – the same that was originally used on some 19-ligne calibres.  The watch is presented on a burgundy leather strap and is driven by the OMEGA Master Chronometer Calibre 8929 – the first manual-winding Master Chronometer movement.",
+      "description": "Characterised by its thin and classic case, the Trésor line was first launched by OMEGA in 1949. More than half a century later, the newest models in the collection still remain true to that timeless design. This model celebrates the 125th anniversary of the OMEGA name and has been created with a number of unique touches. The 40mm timepiece includes an 18K yellow gold case with a rare red enamel dial that links to OMEGA’s iconic brand colour, as well as 18K yellow gold domed indexes and hands. The caseback includes an 18K yellow gold anniversary medallion filled with red enamel. This is surrounded by a traditional engraving known as damaskeeing – the same that was originally used on some 19-ligne calibres. The watch is presented on a burgundy leather strap and is driven by the OMEGA Master Chronometer Calibre 8929 – the first manual-winding Master Chronometer movement.",
       "src": "DeVill0008bold.webp",
       "moreImgs": [
         "DeVill0008boldMoreImg.webp"
@@ -248,11 +75,11 @@
       "technicalData": {
         "reference": "435.53.40.21.11.001",
         "caseDiameter": "",
-        "thickness": " 11.5 mm",
-        "waterResistance": " 3 bar (30 metres / 100 feet)",
-        "movement": " Manual‑winding",
+        "thickness": "11.5 mm",
+        "waterResistance": "3 bar (30 metres / 100 feet)",
+        "movement": "Manual‑winding",
         "batteryLife": "",
-        "crystal": " Scratch‑resistant sapphire crystal with anti‑reflective treatment on both sides",
+        "crystal": "Scratch‑resistant sapphire crystal with anti‑reflective treatment on both sides",
         "weight": "83 g"
       },
       "features": [

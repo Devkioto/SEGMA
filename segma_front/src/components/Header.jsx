@@ -30,7 +30,6 @@ function Header() {
     setIsSidebarOpen(!isSidebarOpen);
   };
 
-  // Close sidebar when clicking outside
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (sidebarRef.current && !sidebarRef.current.contains(e.target)) {
@@ -40,48 +39,42 @@ function Header() {
 
     if (isSidebarOpen) {
       document.addEventListener("mousedown", handleClickOutside);
-      document.body.style.overflow = "hidden"; // Disable scrolling
+      document.body.style.overflow = "hidden";
     } else {
       document.removeEventListener("mousedown", handleClickOutside);
-      document.body.style.overflow = "auto"; // Enable scrolling
+      document.body.style.overflow = "auto";
     }
 
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
-      document.body.style.overflow = "auto"; // Ensure scrolling is re-enabled
+      document.body.style.overflow = "auto";
     };
   }, [isSidebarOpen]);
 
-  //! Handle navbar visibility on scroll and hide after inactivity
   useEffect(() => {
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
 
-      // Clear any existing timeout
       if (scrollTimeout.current) {
         clearTimeout(scrollTimeout.current);
       }
 
-      // Show or hide navbar based on scroll direction
       if (currentScrollY > lastScrollY.current && currentScrollY > 50) {
-        setShowNavbar(false); // Scrolling down
+        setShowNavbar(false);
       } else {
-        setShowNavbar(true); // Scrolling up or top
+        setShowNavbar(true);
       }
 
-      // Always show when scrolled to top
       if (currentScrollY === 0) {
         setShowNavbar(true);
       }
 
-      // Start timeout to auto-hide after 5 seconds of inactivity
       if (currentScrollY > 0) {
         scrollTimeout.current = setTimeout(() => {
           setShowNavbar(false);
         }, 5000);
       }
 
-      // Update last scroll position
       lastScrollY.current = currentScrollY;
     };
 
@@ -97,26 +90,29 @@ function Header() {
 
   return (
     <>
-      {/*//! Header */}
+      {/* Header */}
       <motion.div
         id="header"
-        className="h-14 bg-white shadow-md fixed w-full top-0 z-50 px-5 flex items-center justify-between select-none "
+        className="h-14 bg-white shadow-md fixed w-full top-0 z-50 px-5 flex items-center justify-between select-none"
         animate={{ y: showNavbar ? 0 : -100 }}
-        transition={{ duration: 0.5 }}>
+        transition={{ duration: 0.5 }}
+      >
         {/* Left Side */}
-        <div className="flex items-center gap-4 mr-2 ">
+        <div className="flex items-center gap-4 mr-2">
           <motion.button
             className="text-[#C40D2E] text-xl cursor-pointer"
-            onClick={toggleSidebar}>
+            onClick={toggleSidebar}
+          >
             <motion.div
               animate={{
                 rotate: isSidebarOpen ? 180 : 0,
                 scale: isSidebarOpen ? 1.2 : 1,
               }}
-              transition={{ duration: 0.3 }}>
+              transition={{ duration: 0.3 }}
+            >
               <FontAwesomeIcon
                 className="w-6 h-6"
-                icon={isSidebarOpen ? "" : faBars}
+                icon={faBars}
               />
             </motion.div>
           </motion.button>
@@ -153,14 +149,13 @@ function Header() {
             <FontAwesomeIcon icon={faShoppingCart} />
             {items.length > 0 && <Badge num={items.length} />}
           </Header_IconLink>
-          <Header_IconLink linkTo="/myProfile" >
+          <Header_IconLink linkTo="/myProfile">
             <FontAwesomeIcon icon={faUser} />
           </Header_IconLink>
         </div>
       </motion.div>
 
-
-      {/*//! Overlay & Sidebar */}
+      {/* Overlay & Sidebar */}
       <AnimatePresence>
         {isSidebarOpen && (
           <>
@@ -190,22 +185,24 @@ function Header() {
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ duration: 0.3 }}
-              className="w-full h-screen sm:w-85 bg-white fixed z-960  p-6 shadow-md select-none">
-              <div className="flex justify-end  ">
+              className="w-full h-screen sm:w-85 bg-white fixed z-960 p-6 shadow-md select-none"
+            >
+              <div className="flex justify-end">
                 <button
                   onClick={toggleSidebar}
-                  className="text-[#C40D2E] text-2xl cursor-pointer">
+                  className="text-[#C40D2E] text-2xl cursor-pointer"
+                >
                   <FontAwesomeIcon icon={faTimes} />
                 </button>
               </div>
-              <nav className="space-y-8 text-sm">
+              <nav className="space-y-8 text-sm mt-6">
                 <div className="space-y-2">
                   <h2 className="text-sm font-semibold tracking-widest uppercase text-gray-600 cursor-default">
                     Segma spaces
                   </h2>
                   {[
                     ["Home", "/"],
-                    ["Catalogue", "/ctalogue"],
+                    ["Catalogue", "/catalogue"],
                     ["Auctions", "/auctions"],
                     ["Community", "/community"],
                     ["About Us", "/about_us"],
@@ -214,7 +211,8 @@ function Header() {
                       initial={{ opacity: 0, x: -20 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ duration: 0.3, delay: i * 0.1 }}
-                      key={i}>
+                      key={i}
+                    >
                       <SideMenu_Link
                         linkKey={i}
                         linkName={item[0]}
@@ -228,15 +226,17 @@ function Header() {
                   <h2 className="text-sm font-semibold tracking-widest uppercase text-gray-600 cursor-default">
                     Dashboard
                   </h2>
-                  <div className="flex flex-col space-y-1">
-                    <motion.a
-                      href="#"
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.3, delay: 0.6 }}>
-                       <Link to="/dashboard"><SideMenu_Link linkKey={0} linkName="Add Watch" linkTo="/dashboard" /></Link>
-                    </motion.a>
-                  </div>
+                  <motion.div
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.3, delay: 0.6 }}
+                  >
+                    <SideMenu_Link
+                      linkKey="dashboard"
+                      linkName="Add Watch"
+                      linkTo="/dashboard"
+                    />
+                  </motion.div>
                 </div>
               </nav>
             </motion.aside>

@@ -94,12 +94,12 @@ export default function SignupForm() {
 
         <div className="flex items-start gap-3 checkbox-wrapper-2">
           <input type="checkbox" name="newsletter" onChange={handleChange} className="sc-gJwTLC ikxBAC" />
-          <label className="text-sm">I agree that OMEGA sends me its newsletter via email and consent that OMEGA processes my personal data for this purpose. I confirm to have read and understood the <a href="#" className="font-semibold underline">Privacy Notice</a>.</label>
+          <label className="text-sm">I agree that SEGMA sends me its newsletter via email and consent that SEGMA processes my personal data for this purpose. I confirm to have read and understood the <a href="#" className="font-semibold underline">Privacy Notice</a>.</label>
         </div>
 
         <div className="flex items-start gap-3 checkbox-wrapper-2">
           <input type="checkbox" name="terms" required onChange={handleChange} className="sc-gJwTLC ikxBAC" />
-          <label className="text-sm">Accept <span className="font-bold">Terms of Use*</span> to create a My OMEGA account</label>
+          <label className="text-sm">Accept <span className="font-bold">Terms of Use*</span> to create a My SEGMA account</label>
         </div>
 
         <div className="flex items-start gap-3 checkbox-wrapper-2">
