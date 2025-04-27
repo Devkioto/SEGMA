@@ -11,21 +11,12 @@
       "warranty": "5",
       "stoque": "25",
       "date": "2023-09-15",
-      "caseMaterial": [
-        "stainlessSteel",
-        "sednaGold",
-        "diamonds",
-        "moonShine"
-      ],
+      "caseMaterial": ["stainlessSteel", "sednaGold", "diamonds", "moonShine"],
       "strapOption": "Leather",
       "description": "The ladies' Seamaster Aqua Terra is the true definition of elegance. Its ocean spirit can be seen throughout the design, while the finest materials and movements have been used in creation. In this model, the symmetrical 34 mm case is crafted from stainless steel and 18K Sedna gold. The waved agate grey dial features a date window at 6 o'clock, while 18K Sedna gold is used for the hands as well as the indexes, which are shaped like sailboat hulls. Presented on a taupe-brown leather strap, the watch is driven by the OMEGA Master Chronometer Calibre 8800, certified at the industry's highest standard by the Swiss Federal Institute of Metrology (METAS).",
       "src": "W1.png",
-      "moreImgs": [
-        "W1__Details.png"
-      ],
-      "videos": [
-        "W1-video.mp4"
-      ],
+      "moreImgs": ["W1__Details.png"],
+      "videos": ["W1-video.mp4"],
       "serialNumber": "CL-001-BLK-CH",
       "bracelet": {
         "material": "Calfskin leather – black",
@@ -41,12 +32,7 @@
         "crystal": "Mineral glass",
         "weight": "55 g"
       },
-      "features": [
-        "Diamonds",
-        "Swiss Made",
-        "Scratch Resistant",
-        "Luxury"
-      ]
+      "features": ["Diamonds", "Swiss Made", "Scratch Resistant", "Luxury"]
     },
     {
       "id": "b30a",
@@ -59,17 +45,11 @@
       "warranty": "3",
       "stoque": "",
       "date": "2025-04-04",
-      "caseMaterial": [
-        "sednaGold",
-        "stainlessSteel",
-        "diamonds"
-      ],
+      "caseMaterial": ["sednaGold", "stainlessSteel", "diamonds"],
       "strapOption": "",
       "description": "Characterised by its thin and classic case, the Trésor line was first launched by OMEGA in 1949. More than half a century later, the newest models in the collection still remain true to that timeless design. This model celebrates the 125th anniversary of the OMEGA name and has been created with a number of unique touches. The 40mm timepiece includes an 18K yellow gold case with a rare red enamel dial that links to OMEGA’s iconic brand colour, as well as 18K yellow gold domed indexes and hands. The caseback includes an 18K yellow gold anniversary medallion filled with red enamel. This is surrounded by a traditional engraving known as damaskeeing – the same that was originally used on some 19-ligne calibres. The watch is presented on a burgundy leather strap and is driven by the OMEGA Master Chronometer Calibre 8929 – the first manual-winding Master Chronometer movement.",
       "src": "DeVill0008bold.webp",
-      "moreImgs": [
-        "DeVill0008boldMoreImg.webp"
-      ],
+      "moreImgs": ["DeVill0008boldMoreImg.webp"],
       "videos": [],
       "serialNumber": "",
       "technicalData": {
@@ -82,15 +62,13 @@
         "crystal": "Scratch‑resistant sapphire crystal with anti‑reflective treatment on both sides",
         "weight": "83 g"
       },
-      "features": [
-        "antiMagnetique",
-        "antiWater"
-      ]
+      "features": ["antiMagnetique", "antiWater"]
     }
   ],
   "cart": [
     {
       "id": "1",
+      "watchImg": "W1.png",
       "title": "Omega Aqua Terra",
       "ref": "CH-2023-001",
       "price": 4800,
@@ -98,6 +76,7 @@
     },
     {
       "id": "2",
+      "watchImg": "W2.png",
       "title": "Rolex Submariner",
       "ref": "CH-2023-002",
       "price": 9500,
@@ -105,6 +84,7 @@
     },
     {
       "id": "3",
+      "watchImg": "W3.png",
       "title": "Tag Heuer Carrera",
       "ref": "CH-2023-003",
       "price": 5000,
@@ -112,6 +92,7 @@
     },
     {
       "id": "4",
+      "watchImg": "W4.png",
       "title": "Cartier Santos",
       "ref": "CH-2023-004",
       "price": 2500,
@@ -126,10 +107,7 @@
       "title": "Omega Speedmaster",
       "ownerName": "Marie Laurent",
       "numLikes": 189,
-      "comments": [
-        "nice",
-        "looks fantastic"
-      ]
+      "comments": ["nice", "looks fantastic"]
     },
     {
       "id": "2",
@@ -138,11 +116,7 @@
       "title": "Patek Philippe",
       "ownerName": "Pierre Martin",
       "numLikes": 312,
-      "comments": [
-        "nice",
-        "looks fantastic",
-        "great choose"
-      ]
+      "comments": ["nice", "looks fantastic", "great choose"]
     },
     {
       "id": "3",
@@ -151,10 +125,7 @@
       "title": "Omega Speedmaster",
       "ownerName": "Marie Laurent",
       "numLikes": 189,
-      "comments": [
-        "nice",
-        "looks fantastic"
-      ]
+      "comments": ["nice", "looks fantastic"]
     },
     {
       "id": "4",
@@ -163,11 +134,7 @@
       "title": "Patek Philippe",
       "ownerName": "Pierre Martin",
       "numLikes": 312,
-      "comments": [
-        "nice",
-        "looks fantastic",
-        "great choose"
-      ]
+      "comments": ["nice", "looks fantastic", "great choose"]
     }
   ],
   "auctions": [

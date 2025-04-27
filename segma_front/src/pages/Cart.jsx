@@ -1,13 +1,13 @@
 import React from "react";
 import Layout from "../components/Layout";
-
-import CartWatch from "../components/Cart_watch";
 import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowLeft, faCartShopping } from "@fortawesome/free-solid-svg-icons";
 import Cart_Summary from "../components/Cart_Summary";
 import { useCart } from "../hooks/useCart";
 import Loading from "../components/Loading";
+import Cart_watch from "../components/Cart_watch";
+import { getImage } from "../utils/imgUtils";
 
 const Cart = () => {
   const { items, loading, error, total, clearAll } = useCart();
@@ -67,7 +67,7 @@ const Cart = () => {
                     ref={item.ref}
                     price={item.price}
                     quantity={item.quantity}
-                    img={Cimg}
+                    img={getImage(item.watchImg,'WatchImgs')}
                   />
                 );
               })

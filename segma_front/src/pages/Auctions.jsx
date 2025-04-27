@@ -7,7 +7,6 @@ import { getImage } from "../utils/imgUtils";
 import { useAuction } from "../hooks/useAuction";
 import Loading from "../components/Loading";
 import { formatCurrency } from "../utils/cartUtils";
-import SegmaLogo from "/segma.svg";
 
 const Auctions = () => {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -180,7 +179,7 @@ const Auctions = () => {
                 <div className="flex flex-wrap gap-4 justify-center lg:justify-start">
                   {auctions.length === 0 ? (
                     <div className="w-full min-h-[435px] flex flex-col gap-2 items-center justify-center">
-                      <img src={SegmaLogo} alt="segma logo" />
+                      <img src="/segma.svg" alt="segma logo" />
                       <span className="text-[#C40D2E]">no auction available</span>
                     </div>
                   ) : (
