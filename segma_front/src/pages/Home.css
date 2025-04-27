@@ -1,7 +1,7 @@
 #horizontal {
     display: flex;
     overflow-x: hidden; /* Hide horizontal overflow */
-    height: 100vh;
+    min-width: 100vw;
 }
 
 body::-webkit-scrollbar {
@@ -124,13 +124,7 @@ body::-webkit-scrollbar {
     -webkit-text-fill-color: transparent;
   }
   
-  .magnetic {
-    cursor: pointer;
-    display: inline-block;
-    transition: transform 0.3s ease;
-  }
-  
-  
+
 
 
 
