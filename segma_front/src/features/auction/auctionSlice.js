@@ -25,13 +25,23 @@ const auctionSlice = createSlice({
     error: null,
     hasFetched: false,
     filters: {
-      brands: [],           
+      brands: [],
       priceRange: [0, 500000],
       condition: null,
       sortBy: "latest",
     },
   },
   reducers: {
+    resetFilters: (state) => {
+      state.filters = {
+        brands: [],
+        priceRange: [0, 500000],
+        condition: null,
+        sortBy: "latest",
+      };
+      state.auctions = state.allAuctions; // Show all auctions again
+    },
+
     filterAuctions: (state, action) => {
       state.filters = { ...state.filters, ...action.payload };
       const { brands, priceRange, condition } = state.filters;
@@ -41,12 +51,11 @@ const auctionSlice = createSlice({
           brands.length === 0 ||
           brands.includes(
             // make sure this matches your data; if your API uses `auction.brand`, use that
-            auction.brand 
+            auction.brand
           );
         const matchesPrice =
           auction.CBid >= priceRange[0] && auction.CBid <= priceRange[1];
-        const matchesCondition =
-          !condition || auction.condition === condition;
+        const matchesCondition = !condition || auction.condition === condition;
 
         return matchesBrand && matchesPrice && matchesCondition;
       });
@@ -71,5 +80,5 @@ const auctionSlice = createSlice({
   },
 });
 
-export const { filterAuctions } = auctionSlice.actions;
+export const { filterAuctions, resetFilters } = auctionSlice.actions;
 export default auctionSlice.reducer;

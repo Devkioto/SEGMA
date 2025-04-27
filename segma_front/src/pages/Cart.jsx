@@ -74,15 +74,15 @@ const Cart = () => {
             )}
           </div>
           {/* Just before the Cart_Summary */}
-          {items.length > 0 && (
-            <button
-              onClick={clearAll}
-              className="w-full mb-4 py-2 text-center text-[#C40D2E] border border-[#C40D2E] rounded-xs hover:bg-[#C40D2E] hover:text-white transition-colors duration-300 lg:absolute lg:right-14 lg:bottom-70 lg:w-[416px] lg:mb-0">
-              Clear Cart
-            </button>
-          )}
 
           <div className="w-full lg:w-1/3 h-full">
+            {items.length > 0 && (
+              <button
+                onClick={clearAll}
+                className="w-full mb-4 py-2 text-center text-[#C40D2E] border border-[#C40D2E] rounded-xs hover:bg-[#C40D2E] hover:text-white transition-colors duration-300 ">
+                Clear Cart
+              </button>
+            )}
             <Cart_Summary subTotal={total} />
           </div>
         </div>

@@ -7,11 +7,13 @@ import { getImage } from "../utils/imgUtils";
 import { useAuction } from "../hooks/useAuction";
 import Loading from "../components/Loading";
 import { formatCurrency } from "../utils/cartUtils";
-import SegmaLogo from "/segma.svg"
+import SegmaLogo from "/segma.svg";
 
 const Auctions = () => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [currentPrice, setCurrentPrice] = useState(500000);
+  const [selectedBrands, setSelectedBrands] = useState([]);
+  const [selectedCondition, setSelectedCondition] = useState(null);
 
   const {
     auctions,
@@ -19,7 +21,15 @@ const Auctions = () => {
     handleBrandChange,
     handlePriceChange,
     handleConditionChange,
+    handleResetFilters: resetAuctionFilters,
   } = useAuction();
+
+  const handleResetFilters = () => {
+    resetAuctionFilters();
+    setCurrentPrice(500000);
+    setSelectedBrands([]);
+    setSelectedCondition(null);
+  };
 
   return (
     <Layout>
@@ -71,7 +81,9 @@ const Auctions = () => {
             <>
               {/* Filters Sidebar */}
               <div className="w-full lg:w-2/8 p-6 bg-white rounded-sm shadow-md">
-                <h3 className="text-[18px] font-bold mb-4">Filters</h3>
+                <h3 className="text-[18px] text-center font-bold mb-4">
+                  Filters
+                </h3>
 
                 {/* Brands */}
                 <div className="mb-6">
@@ -85,7 +97,18 @@ const Auctions = () => {
                           type="checkbox"
                           className="mr-2 w-4 h-4 rounded-sm border"
                           style={{ accentColor: "#C40D2E" }}
-                          onChange={() => handleBrandChange(brand)}
+                          checked={selectedBrands.includes(brand)}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            setSelectedBrands((prev) => {
+                              const updatedBrands = checked
+                                ? [...prev, brand]
+                                : prev.filter((b) => b !== brand);
+
+                              handleBrandChange(updatedBrands);
+                              return updatedBrands;
+                            });
+                          }}
                         />
                         {brand}
                       </label>
@@ -120,7 +143,7 @@ const Auctions = () => {
                 </div>
 
                 {/* Condition */}
-                <div>
+                <div className="mb-6">
                   <h4 className="text-[16px] font-semibold mb-2">Condition</h4>
                   {["new", "preOwned"].map((cond) => (
                     <label
@@ -131,11 +154,24 @@ const Auctions = () => {
                         name="condition"
                         className="mr-2 w-4 h-4 rounded-sm border"
                         style={{ accentColor: "#C40D2E" }}
-                        onChange={() => handleConditionChange(cond)}
+                        checked={selectedCondition === cond}
+                        onChange={() => {
+                          handleConditionChange(cond);
+                          setSelectedCondition(cond);
+                        }}
                       />
                       {cond === "new" ? "New" : "PreOwned"}
                     </label>
                   ))}
+                </div>
+
+                <div className="border-t border-t-[#878d99] pb-0 p-2.5">
+                  <button
+                    type="button"
+                    className="w-full bg-[#C40D2E] py-2 rounded-sm text-white cursor-pointer"
+                    onClick={handleResetFilters}>
+                    Reset Filter
+                  </button>
                 </div>
               </div>
 
@@ -145,7 +181,7 @@ const Auctions = () => {
                   {auctions.length === 0 ? (
                     <div className="w-full min-h-[435px] flex flex-col gap-2 items-center justify-center">
                       <img src={SegmaLogo} alt="segma logo" />
-                      no auction available
+                      <span className="text-[#C40D2E]">no auction available</span>
                     </div>
                   ) : (
                     auctions.map((auction, idx) => (
