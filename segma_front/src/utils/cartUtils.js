@@ -7,7 +7,7 @@ export const formatCurrency = (value, currency = "USD") => {
 
   const symbol = symbols[currency] || "$";
 
-  return `${symbol}${value.toLocaleString("en-US", {
+  return `${symbol} ${value.toLocaleString("en-US", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;

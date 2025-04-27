@@ -1,6 +1,6 @@
 import { useDispatch, useSelector, shallowEqual } from "react-redux";
 import { useEffect, useCallback } from "react";
-import { fetchAuctions, filterAuctions } from "../features/auction/auctionSlice";
+import { fetchAuctions, filterAuctions,resetFilters } from "../features/auction/auctionSlice";
 
 export const useAuction = () => {
   const dispatch = useDispatch();
@@ -32,6 +32,11 @@ export const useAuction = () => {
     dispatch(filterAuctions({ condition }));
   }, [dispatch]);
 
+    // Reset Filters 
+    const handleResetFilters = useCallback(() => {
+      dispatch(resetFilters());
+    }, [dispatch]);
+
   return {
     auctions,
     loading,
@@ -39,5 +44,6 @@ export const useAuction = () => {
     handleBrandChange,
     handlePriceChange,
     handleConditionChange,
+    handleResetFilters
   };
 };

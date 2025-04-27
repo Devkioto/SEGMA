@@ -10,7 +10,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { motion, AnimatePresence } from "framer-motion";
 import "../components/Header.css";
-import segma_logo from "../assets/images/segma_logo.png";
+import segma_logo from "/segma.svg";
 import Header_Link from "./Header_Link";
 import SideMenu_Link from "./SideMenu_Link";
 import Header_IconLink from "./Header_IconLink";

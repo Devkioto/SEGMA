@@ -1,16 +1,16 @@
 import React from "react";
 import Layout from "../components/Layout";
-
-import CartWatch from "../components/Cart_watch";
 import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowLeft, faCartShopping } from "@fortawesome/free-solid-svg-icons";
 import Cart_Summary from "../components/Cart_Summary";
 import { useCart } from "../hooks/useCart";
 import Loading from "../components/Loading";
+import Cart_watch from "../components/Cart_watch";
+import { getImage } from "../utils/imgUtils";
 
 const Cart = () => {
-  const { items, loading, error, total,clearAll } = useCart();
+  const { items, loading, error, total, clearAll } = useCart();
   if (loading) {
     return (
       <Layout>
@@ -67,22 +67,22 @@ const Cart = () => {
                     ref={item.ref}
                     price={item.price}
                     quantity={item.quantity}
-                    img={Cimg}  //! her the problem 
+                    img={getImage(item.watchImg,'WatchImgs')}
                   />
                 );
               })
             )}
           </div>
           {/* Just before the Cart_Summary */}
-          {items.length > 0 && (
-            <button
-              onClick={clearAll}
-              className="w-full mb-4 py-2 text-center text-[#C40D2E] border border-[#C40D2E] rounded-xs hover:bg-[#C40D2E] hover:text-white transition-colors duration-300 lg:absolute lg:right-14 lg:bottom-70 lg:w-[300px] lg:mb-0">
-              Clear Cart
-            </button>
-          )}
 
           <div className="w-full lg:w-1/3 h-full">
+            {items.length > 0 && (
+              <button
+                onClick={clearAll}
+                className="w-full mb-4 py-2 text-center text-[#C40D2E] border border-[#C40D2E] rounded-xs hover:bg-[#C40D2E] hover:text-white transition-colors duration-300 ">
+                Clear Cart
+              </button>
+            )}
             <Cart_Summary subTotal={total} />
           </div>
         </div>
