@@ -6,7 +6,7 @@
       "underTitle": "34 mm, steel ‑ Sedna™ gold on leather strap",
       "price": "14000",
       "review": "4.5",
-      "colorOfWatch": "Black",
+      "colorOfWatch": "#58403C",
       "madeIn": "Switzerland",
       "warranty": "5",
       "stoque": "25",
@@ -54,7 +54,7 @@
       "underTitle": "40 mm, yellow gold on leather strap",
       "price": "2067",
       "review": "4",
-      "colorOfWatch": "Red",
+      "colorOfWatch": "#551B26",
       "madeIn": "Swiss Made",
       "warranty": "3",
       "stoque": "",
@@ -84,6 +84,44 @@
       },
       "features": [
         "antiMagnetique",
+        "antiWater"
+      ]
+    },
+    {
+      "id": "1482",
+      "title": "Speedmaster 38",
+      "underTitle": "38 mm, steel on leather strap",
+      "price": "5600",
+      "review": "4.5",
+      "colorOfWatch": "#DCDCDC",
+      "madeIn": "Swiss Made",
+      "warranty": "5",
+      "stoque": "5",
+      "date": "2025-05-10",
+      "caseMaterial": [
+        "diamonds",
+        "stainlessSteel",
+        "Ceramic",
+        "motherOfPearl"
+      ],
+      "strapOption": "",
+      "description": "The Speedmaster 38 mm collection has been crafted with simplicity, size and colour in mind, yet still retains the look and heritage of OMEGA’s most famous chronograph.\n\nThis model features a stainless steel case with a dual bezel design. The inner section of the bezel features a tachymeter scale on a white ceramic ring while the outside is diamond-paved.\n\nThe white mother-of-pearl dial includes horizontal oval subdials which are diamond-trimmed and a vertical oval date window at 6 o’clock. The indexes are rhodium-plated while the hands are either rhodium-plated or rose.\n\nThe watch has a white leather strap, a Seahorse medallion on the caseback, and is driven by the OMEGA Co-Axial Calibre 3330.",
+      "src": "Speedmaster38White.webp",
+      "moreImgs": [],
+      "videos": [],
+      "serialNumber": "",
+      "technicalData": {
+        "reference": " 324.38.38.50.55.001",
+        "caseDiameter": " 38 mm",
+        "thickness": " 14.7 mm",
+        "waterResistance": "10 bar (100 metres / 330 feet)",
+        "movement": " Self winding",
+        "batteryLife": " 48 months",
+        "crystal": " Scratch‑resistant sapphire crystal with anti‑reflective treatment on both sides",
+        "weight": " 88 g"
+      },
+      "features": [
+        "diamand",
         "antiWater"
       ]
     }
@@ -259,6 +297,11 @@
       "title": "MOONSHINE GOLD",
       "description": "Moonshine is an 18K white gold alloy that contains copper, palladium, and nickel. It is used for select OMEGA watch models.",
       "img": "Moonshine.webp"
+    },
+    "Ceramic": {
+      "title": "CERAMIC",
+      "description": "Ceramic is a naturally occurring mineral that is often used in watchmaking for its hardness and scratch-resistance, commonly used for watch faces and exhibition case backs.",
+      "img": "Ceramic.webp"
     }
   }
 }

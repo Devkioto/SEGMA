@@ -67,7 +67,7 @@ const Cart = () => {
                     ref={item.ref}
                     price={item.price}
                     quantity={item.quantity}
-                    img={Cimg}
+                    img={Cimg}  //! her the problem 
                   />
                 );
               })

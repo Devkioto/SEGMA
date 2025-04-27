@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { AddWatchInfo } from '../../services/watchApi';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCross, faX } from '@fortawesome/free-solid-svg-icons';
+import { faX } from '@fortawesome/free-solid-svg-icons';
 
 function AddWatch() {
     const [formData, setFormData] = useState({
@@ -81,7 +81,6 @@ function AddWatch() {
                 moreImgs: [...prev.moreImgs, ...fileNames]
             }));
 
-            // Preview images
             files.forEach(file => {
                 const reader = new FileReader();
                 reader.onloadend = () => {
@@ -132,21 +131,14 @@ function AddWatch() {
 
                 {/* Color selection */}
                 <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">Color</label>
-                    <div className="flex flex-wrap gap-2">
-                        {["white", "black", "brown", "blue", "green", "gold", "red"].map(color => (
-                            <button
-                                type="button"
-                                key={color}
-                                onClick={() => setFormData(prev => ({ ...prev, colorOfWatch: color }))}
-                                className={`px-3 py-1 rounded border 
-                                    ${formData.colorOfWatch === color ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-800"} 
-                                    hover:bg-blue-500 hover:text-white transition`}
-                            >
-                                {color}
-                            </button>
-                        ))}
-                    </div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">Choose Color</label>
+                    <input
+                        type="color"
+                        name="colorOfWatch"
+                        value={formData.colorOfWatch}
+                        onChange={handleChange}
+                        className="w-1/2 h-10 p-1 rounded border cursor-pointer"
+                    />
                 </div>
 
                 <input className="input border p-2 rounded" name="madeIn" placeholder="Made In" onChange={handleChange} />
@@ -158,7 +150,7 @@ function AddWatch() {
                 <div className="col-span-1 md:col-span-2">
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Case Materials</label>
                     <div className="flex flex-wrap gap-4">
-                        {["stainlessSteel", "sednaGold", "diamonds", "moonShine", "sapphireCrystal", "motherOfPearl", "yellowGold"].map(material => (
+                        {["stainlessSteel", "sednaGold", "diamonds", "moonShine", "sapphireCrystal", "motherOfPearl", "yellowGold", "Ceramic"].map(material => (
                             <label key={material} className="flex items-center gap-2 text-sm">
                                 <input
                                     type="checkbox"
@@ -208,7 +200,6 @@ function AddWatch() {
                         onChange={handleMoreImgsChange}
                         className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
                     />
-                    {/* Preview More Images */}
                     <div className="flex flex-wrap gap-4 mt-4">
                         {previewMoreImages.map((file, index) => (
                             <div key={index} className="relative">
@@ -216,9 +207,9 @@ function AddWatch() {
                                 <button
                                     type="button"
                                     onClick={() => handleDeleteMoreImg(file.name)}
-                                    className="absolute top-0 right-0  text-white rounded-full  text-[12px] cursor-pointer  "
+                                    className="absolute top-0 right-0 text-white rounded-full text-[12px] cursor-pointer"
                                 >
-                                    <FontAwesomeIcon icon={faX} className='p-1  text-gray-600  hover:text-red-600' />
+                                    <FontAwesomeIcon icon={faX} className="p-1 text-gray-600 hover:text-red-600" />
                                 </button>
                             </div>
                         ))}
@@ -283,11 +274,10 @@ function AddWatch() {
                 {/* Submit */}
                 <button
                     type="submit"
-                    className="col-span-1 md:col-span-2 mt-6 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-lg transition duration-300"
+                    className="col-span-1 md:col-span-2 mt-6 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg"
                 >
                     Add Watch
                 </button>
-
             </form>
         </div>
     );
