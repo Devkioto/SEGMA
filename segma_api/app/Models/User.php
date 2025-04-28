@@ -22,6 +22,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'profile_img'
     ];
 
     /**
@@ -45,5 +46,25 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function orders()
+    {
+        return $this->hasMany(Order::class);
+    }
+
+    public function posts()
+    {
+        return $this->hasMany(Post::class);
+    }
+
+    public function comments()
+    {
+        return $this->belongsToMany(Post::class, 'post_comments', 'user_id', 'post_id');
+    }
+
+    public function events()
+    {
+        return $this->belongsToMany(Event::class, 'event_registrations', 'user_id', 'event_id');
     }
 }

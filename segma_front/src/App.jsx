@@ -20,24 +20,21 @@ function App() {
     <BrowserRouter>
       <ScrollToTop />
       <Routes>
-
-               
         <Route path="/" element={<Home />}></Route>
-        <Route path="Details/:id" element={<WatchDetails />}/>
+        <Route path="details/:id" element={<WatchDetails />} />
 
         <Route path="/community" element={<Community />} />
-        <Route path="/Auctions" element={<Auctions />}>
+        <Route path="/auctions" element={<Auctions />}>
           <Route path=":id" element={<Stream />} />
         </Route>
         <Route path="/model" element={<Model />} />
         {/* <Route path="/catalogue" element={<Catalogue/>} /> */}
         <Route path="/about_us" element={<AboutUs />} />
-        <Route path="/myCart" element={<Cart />} />
+        <Route path="/mycart" element={<Cart />} />
         <Route path="*" element={<NotFound />} />
         <Route path="/dashboard" element={<DashBoard />} />
-        <Route path="/myProfile" element={<Login />}></Route>
-        <Route path="/signup" element={ <SignUpForm />}/>
-        
+        <Route path="/myprofile" element={<Login />}></Route>
+        <Route path="/signup" element={<SignUpForm />} />
       </Routes>
     </BrowserRouter>
   );

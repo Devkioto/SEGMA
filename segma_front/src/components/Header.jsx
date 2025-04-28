@@ -145,11 +145,11 @@ function Header() {
               <FontAwesomeIcon icon={faSearch} />
             </span>
           </div>
-          <Header_IconLink linkTo="/myCart">
+          <Header_IconLink linkTo="/mycart">
             <FontAwesomeIcon icon={faShoppingCart} />
             {items.length > 0 && <Badge num={items.length} />}
           </Header_IconLink>
-          <Header_IconLink linkTo="/myProfile">
+          <Header_IconLink linkTo="/myprofile">
             <FontAwesomeIcon icon={faUser} />
           </Header_IconLink>
         </div>

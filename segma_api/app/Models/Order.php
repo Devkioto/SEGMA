@@ -1,0 +1,20 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Order extends Model
+{
+    protected $guarded = ['id'];
+
+    public function watches()
+    {
+        return $this->belongsToMany(Watch::class, 'order_items', 'order_id', 'watch_id');
+    }
+
+      public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+}
