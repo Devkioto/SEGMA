@@ -59,7 +59,14 @@ function WatchDetails() {
             
 
             <div className='flex flex-row flex-wrap  my-20 mx-auto w-full justify-between md:justify-center gap-4' style={{ padding: '1rem', paddingLeft: '10px', paddingRight: '10px' }}>
-              {/*//! Left Section */}
+              {/*//! middle Circle */}
+              <motion.div
+                className="circle absolute top-[-22%] right-[-15%]"
+                style={{ width: '500px', height: '500px', borderRadius: '50%', backgroundColor: watch.colorOfWatch }}
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                transition={{ duration: 1, ease: 'easeInOut' }}
+              ></motion.div>
               <div className='w-full  md:w-[680px]   justify-center items-center bg-[#F2F2F2] p-4'>
                  <div className='flex w-full justify-end mt-4 text-3xl  '>
                  <FontAwesomeIcon icon={faHeart} className='mr-4 text-[#C40D2E]' />
@@ -103,7 +110,7 @@ function WatchDetails() {
               </div>
       
               {/*//! Right Section */}
-              <div className='w-full md:w-[600px]   '>
+              <div className='w-full md:w-[600px] z-10  '>
                 <h2 className='text-3xl font-bold'>{watch.title}</h2>
                 <p className='text-sm text-[#6B7280] mb-4'>{watch.underTitle}</p>
                 <p className='mb-2  text-[#C40D2E] text-[25px]'> ${watch.price} <span className='text-sm text-[#6B7280]'>USD</span></p>
@@ -161,6 +168,7 @@ function WatchDetails() {
         {watch.caseMaterial && (
           <KeyMaterials  caseMaterial={watch.caseMaterial} />
         )}
+        
           </Layout>
     </>
   );

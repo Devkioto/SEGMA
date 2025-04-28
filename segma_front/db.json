@@ -6,7 +6,7 @@
       "underTitle": "34 mm, steel ‑ Sedna™ gold on leather strap",
       "price": "14000",
       "review": "4.5",
-      "colorOfWatch": "Black",
+      "colorOfWatch": "#58403C",
       "madeIn": "Switzerland",
       "warranty": "5",
       "stoque": "25",
@@ -40,7 +40,7 @@
       "underTitle": "40 mm, yellow gold on leather strap",
       "price": "2067",
       "review": "4",
-      "colorOfWatch": "Red",
+      "colorOfWatch": "#551B26",
       "madeIn": "Swiss Made",
       "warranty": "3",
       "stoque": "",
@@ -226,6 +226,11 @@
       "title": "MOONSHINE GOLD",
       "description": "Moonshine is an 18K white gold alloy that contains copper, palladium, and nickel. It is used for select OMEGA watch models.",
       "img": "Moonshine.webp"
+    },
+    "Ceramic": {
+      "title": "CERAMIC",
+      "description": "Ceramic is a naturally occurring mineral that is often used in watchmaking for its hardness and scratch-resistance, commonly used for watch faces and exhibition case backs.",
+      "img": "Ceramic.webp"
     }
   }
 }
