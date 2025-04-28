@@ -4,7 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use MongoDB\Laravel\Auth\User as Authenticatable;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 
@@ -22,7 +22,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
-        'profile_img'
+        'profile_img',
     ];
 
     /**
@@ -58,9 +58,9 @@ class User extends Authenticatable
         return $this->hasMany(Post::class);
     }
 
-    public function comments()
+    public function postcomments()
     {
-        return $this->belongsToMany(Post::class, 'post_comments', 'user_id', 'post_id');
+        return $this->hasMany(PostComment::class);
     }
 
     public function events()

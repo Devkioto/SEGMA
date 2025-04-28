@@ -12,7 +12,6 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('event_registrations', function (Blueprint $table) {
-            $table->id();
             $table->foreignId('event_id')
                 ->constrained('events')
                 ->cascadeOnDelete()
@@ -21,6 +20,7 @@ return new class extends Migration
                 ->constrained('users')
                 ->cascadeOnDelete()
                 ->cascadeOnUpdate();
+            $table->primary(['event_id', 'user_id']);
             $table->timestamps();
         });
     }

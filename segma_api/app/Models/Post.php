@@ -15,6 +15,7 @@ class Post extends Model
 
     public function comments()
     {
-        return $this->belongsToMany(Post::class, 'post_comments', 'post_id', 'user_id');
+        return $this->hasMany(PostComment::class);
     }
+    
 }

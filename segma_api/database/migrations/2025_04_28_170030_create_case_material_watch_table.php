@@ -12,7 +12,6 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('case_material_watch', function (Blueprint $table) {
-            $table->id();
             $table->foreignId('case_material_id')
                 ->constrained('case_materials')
                 ->cascadeOnDelete()
@@ -21,6 +20,7 @@ return new class extends Migration
                 ->constrained('watches')
                 ->cascadeOnDelete()
                 ->cascadeOnUpdate();
+            $table->primary(['case_material_id', 'watch_id']);
             $table->timestamps();
         });
     }

@@ -4,12 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class Case_material extends Model
+class CaseMaterial extends Model
 {
     protected $guarded = ['id'];
 
     public function watches()
     {
-        return $this->belongsToMany(Watch::class, 'case_material_id', 'watch_id');
+        return $this->belongsToMany(Watch::class,'case_material_watch', 'case_material_id', 'watch_id');
     }
 }

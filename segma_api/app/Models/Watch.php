@@ -16,7 +16,7 @@ class Watch extends Model
     }
 
     public function case_materials () {
-        return $this->belongsToMany(Case_material::class, 'watch_id', 'case_material_id');
+        return $this->belongsToMany(CaseMaterial::class,'case_material_watch', 'watch_id', 'case_material_id');
     }
 
     public function watch_images () {
@@ -32,7 +32,7 @@ class Watch extends Model
     }
 
     public function technical_data () {
-        return $this->hasOne(Technical_data::class); //continue
+        return $this->hasOne(Technical_data::class);
     }
 
     public function orders () {

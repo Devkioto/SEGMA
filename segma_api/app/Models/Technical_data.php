@@ -10,7 +10,8 @@ class Technical_data extends Model
 
     protected $guarded = ['id'];
 
-    public function watch () {
-        return $this->hasOne(Watch::class,'watch_id'); //continue
+    public function watch()
+    {
+        return $this->belongsTo(Watch::class);
     }
 }
