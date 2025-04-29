@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Layout from "../components/Layout";
 import Active_showBtn from "../components/Active_showBtn";
 import Auction_Show from "../components/Auction_Show";
@@ -29,6 +29,10 @@ const Auctions = () => {
     setSelectedBrands([]);
     setSelectedCondition(null);
   };
+
+  useEffect(() => {
+    handleBrandChange(selectedBrands);
+  }, [selectedBrands]);
 
   return (
     <Layout>
@@ -99,14 +103,11 @@ const Auctions = () => {
                           checked={selectedBrands.includes(brand)}
                           onChange={(e) => {
                             const checked = e.target.checked;
-                            setSelectedBrands((prev) => {
-                              const updatedBrands = checked
+                            setSelectedBrands((prev) =>
+                              checked
                                 ? [...prev, brand]
-                                : prev.filter((b) => b !== brand);
-
-                              handleBrandChange(updatedBrands);
-                              return updatedBrands;
-                            });
+                                : prev.filter((b) => b !== brand)
+                            );
                           }}
                         />
                         {brand}
@@ -180,7 +181,9 @@ const Auctions = () => {
                   {auctions.length === 0 ? (
                     <div className="w-full min-h-[435px] flex flex-col gap-2 items-center justify-center">
                       <img src="/segma.svg" alt="segma logo" />
-                      <span className="text-[#C40D2E]">no auction available</span>
+                      <span className="text-[#C40D2E]">
+                        no auction available
+                      </span>
                     </div>
                   ) : (
                     auctions.map((auction, idx) => (

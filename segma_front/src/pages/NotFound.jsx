@@ -1,5 +1,5 @@
+import React, { useEffect, useState } from "react";
 import { motion, useAnimation } from "framer-motion";
-import { useEffect, useState } from "react";
 import Layout from "../components/Layout";
 import half_logo from "../assets/images/half_logo.png";
 import { useLocation } from "react-router-dom";
@@ -10,42 +10,58 @@ const NotFound = () => {
   const [showText, setShowText] = useState(false);
 
   useEffect(() => {
-    setShowText(false);
+    let isMounted = true;
 
-    // detect mobile vs desktop
     const isMobile = window.innerWidth < 768;
+    const startWidth = isMobile ? 134 : 300;
+    const endWidth = isMobile ? 268 : 600;
 
-    // pick your start and end widths based on device
-    const startWidth  = isMobile ? 134 : 300;  // px
-    const endWidth    = isMobile ? 268 : 600;  // px
+    const runAnimation = async () => {
+      // 1) Reset initial state on mount
+      if (!isMounted) return;
+      controls.set({ rotateZ: 0, width: startWidth });
 
-    // reset to starting state
-    controls.set({ rotateZ: 0, width: startWidth });
+      // 2) Rotate
+      if (!isMounted) return;
+      try {
+        await controls.start({
+          rotateZ: 360,
+          transition: { duration: 1.2, ease: "easeInOut" },
+        });
+      } catch (e) {
+        return; // aborted or unmounted
+      }
 
-    const sequence = async () => {
-      // Step 1: Rotate
-      await controls.start({
-        rotateZ: 360,
-        transition: { duration: 1.2, ease: "easeInOut" },
-      });
+      // 3) Expand
+      if (!isMounted) return;
+      try {
+        await controls.start({
+          width: endWidth,
+          transition: { duration: 0.8, ease: "easeOut" },
+        });
+      } catch (e) {
+        return;
+      }
 
-      // Step 2: Expand (separate halves)
-      await controls.start({
-        width: endWidth,
-        transition: { duration: 0.8, ease: "easeOut" },
-      });
-
-      setShowText(true);
+      // 4) Finally show text
+      if (isMounted) {
+        setShowText(true);
+      }
     };
 
-    sequence();
-  }, [location.pathname, controls]);
+    runAnimation();
+
+    return () => {
+      isMounted = false;
+      controls.stop();  // immediately stop any ongoing animation
+    };
+  }, [controls, location.pathname]);
 
   return (
     <Layout>
       <div className="relative h-dvh flex justify-center items-center">
         <motion.div
-          initial={{ rotateZ: 0, width: 300 /* this only affects first paint on desktop */ }}
+          initial={false}         // disable auto initial
           animate={controls}
           className="relative h-[300px] flex justify-between"
         >
@@ -60,22 +76,20 @@ const NotFound = () => {
               404 <br /> NOT FOUND
             </motion.div>
           )}
-
           {/* Left half */}
-          <div className="h-full w-[67px] md:w-[134px] flex justify-center items-center text-white">
+          <div className="h-full w-[67px] md:w-[134px] flex justify-center items-center">
             <img
               src={half_logo}
               className="w-full h-full mt-2.5 object-contain rotate-180"
-              alt=""
+              alt="Left half logo"
             />
           </div>
-
           {/* Right half */}
-          <div className="h-full w-[67px] md:w-[134px] flex justify-center items-center text-white">
+          <div className="h-full w-[67px] md:w-[134px] flex justify-center items-center">
             <img
               src={half_logo}
               className="w-full h-full mb-2.5 object-contain"
-              alt=""
+              alt="Right half logo"
             />
           </div>
         </motion.div>
