@@ -61,7 +61,7 @@ function WatchDetails() {
             <div className='flex flex-row flex-wrap  my-20 mx-auto w-full justify-between md:justify-center gap-4' style={{ padding: '1rem', paddingLeft: '10px', paddingRight: '10px' }}>
               {/*//! middle Circle */}
               <motion.div
-                className="circle absolute top-[-22%] right-[-15%]"
+                className="circle absolute top-[-22%] right-[-15%] md:block hidden"
                 style={{ width: '500px', height: '500px', borderRadius: '50%', backgroundColor: watch.colorOfWatch }}
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}

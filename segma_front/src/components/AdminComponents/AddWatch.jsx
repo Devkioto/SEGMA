@@ -150,7 +150,7 @@ function AddWatch() {
                 <div className="col-span-1 md:col-span-2">
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Case Materials</label>
                     <div className="flex flex-wrap gap-4">
-                        {["stainlessSteel", "sednaGold", "diamonds", "moonShine", "sapphireCrystal", "motherOfPearl", "yellowGold", "Ceramic"].map(material => (
+                        {["stainlessSteel", "sednaGold", "diamonds", "moonShine", "sapphireCrystal", "motherOfPearl", "yellowGold", "Ceramic","Aluminium","Titanium"].map(material => (
                             <label key={material} className="flex items-center gap-2 text-sm">
                                 <input
                                     type="checkbox"

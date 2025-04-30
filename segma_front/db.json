@@ -11,12 +11,21 @@
       "warranty": "5",
       "stoque": "25",
       "date": "2023-09-15",
-      "caseMaterial": ["stainlessSteel", "sednaGold", "diamonds", "moonShine"],
+      "caseMaterial": [
+        "stainlessSteel",
+        "sednaGold",
+        "diamonds",
+        "moonShine"
+      ],
       "strapOption": "Leather",
       "description": "The ladies' Seamaster Aqua Terra is the true definition of elegance. Its ocean spirit can be seen throughout the design, while the finest materials and movements have been used in creation. In this model, the symmetrical 34 mm case is crafted from stainless steel and 18K Sedna gold. The waved agate grey dial features a date window at 6 o'clock, while 18K Sedna gold is used for the hands as well as the indexes, which are shaped like sailboat hulls. Presented on a taupe-brown leather strap, the watch is driven by the OMEGA Master Chronometer Calibre 8800, certified at the industry's highest standard by the Swiss Federal Institute of Metrology (METAS).",
       "src": "W1.png",
-      "moreImgs": ["W1__Details.png"],
-      "videos": ["W1-video.mp4"],
+      "moreImgs": [
+        "W1__Details.png"
+      ],
+      "videos": [
+        "W1-video.mp4"
+      ],
       "serialNumber": "CL-001-BLK-CH",
       "bracelet": {
         "material": "Calfskin leather – black",
@@ -32,7 +41,12 @@
         "crystal": "Mineral glass",
         "weight": "55 g"
       },
-      "features": ["Diamonds", "Swiss Made", "Scratch Resistant", "Luxury"]
+      "features": [
+        "Diamonds",
+        "Swiss Made",
+        "Scratch Resistant",
+        "Luxury"
+      ]
     },
     {
       "id": "b30a",
@@ -45,11 +59,17 @@
       "warranty": "3",
       "stoque": "",
       "date": "2025-04-04",
-      "caseMaterial": ["sednaGold", "stainlessSteel", "diamonds"],
+      "caseMaterial": [
+        "sednaGold",
+        "stainlessSteel",
+        "diamonds"
+      ],
       "strapOption": "",
       "description": "Characterised by its thin and classic case, the Trésor line was first launched by OMEGA in 1949. More than half a century later, the newest models in the collection still remain true to that timeless design. This model celebrates the 125th anniversary of the OMEGA name and has been created with a number of unique touches. The 40mm timepiece includes an 18K yellow gold case with a rare red enamel dial that links to OMEGA’s iconic brand colour, as well as 18K yellow gold domed indexes and hands. The caseback includes an 18K yellow gold anniversary medallion filled with red enamel. This is surrounded by a traditional engraving known as damaskeeing – the same that was originally used on some 19-ligne calibres. The watch is presented on a burgundy leather strap and is driven by the OMEGA Master Chronometer Calibre 8929 – the first manual-winding Master Chronometer movement.",
       "src": "DeVill0008bold.webp",
-      "moreImgs": ["DeVill0008boldMoreImg.webp"],
+      "moreImgs": [
+        "DeVill0008boldMoreImg.webp"
+      ],
       "videos": [],
       "serialNumber": "",
       "technicalData": {
@@ -62,7 +82,48 @@
         "crystal": "Scratch‑resistant sapphire crystal with anti‑reflective treatment on both sides",
         "weight": "83 g"
       },
-      "features": ["antiMagnetique", "antiWater"]
+      "features": [
+        "antiMagnetique",
+        "antiWater"
+      ]
+    },
+    {
+      "id": "520f",
+      "title": " Speedmaster 38",
+      "underTitle": "38 mm, steel on leather strap",
+      "price": "4679",
+      "review": "2",
+      "colorOfWatch": "#ffffff",
+      "madeIn": "Swiss Made",
+      "warranty": "3",
+      "stoque": "8",
+      "date": "2025-04-24",
+      "caseMaterial": [
+        "yellowGold",
+        "Ceramic",
+        "Titanium",
+        "Aluminium"
+      ],
+      "strapOption": "",
+      "description": "The Speedmaster 38 mm collection has been crafted with simplicity, size and colour in mind, yet still retains the look and heritage of OMEGA’s most famous chronograph.\n\nThis model features a stainless steel case with a dual bezel design. The inner section of the bezel features a tachymeter scale on a white ceramic ring while the outside is diamond-paved.\n\nThe white mother-of-pearl dial includes horizontal oval subdials which are diamond-trimmed and a vertical oval date window at 6 o’clock. The indexes are rhodium-plated while the hands are either rhodium-plated or rose.\n\nThe watch has a white leather strap, a Seahorse medallion on the caseback, and is driven by the OMEGA Co-Axial Calibre 3330.",
+      "src": "Speedmaster38White.webp",
+      "moreImgs": [],
+      "videos": [],
+      "serialNumber": "",
+      "technicalData": {
+        "reference": " 324.38.38.50.55.001",
+        "caseDiameter": " 38 mm",
+        "thickness": " 14.7 mm",
+        "waterResistance": " 10 bar (100 metres / 330 feet)",
+        "movement": " Self winding",
+        "batteryLife": " 52 hours",
+        "crystal": " Scratch‑resistant sapphire crystal with anti‑reflective treatment on both sides",
+        "weight": " 88 g"
+      },
+      "features": [
+        "diamand",
+        "antiMagnetique"
+      ]
     }
   ],
   "cart": [
@@ -107,7 +168,10 @@
       "title": "Omega Speedmaster",
       "ownerName": "Marie Laurent",
       "numLikes": 189,
-      "comments": ["nice", "looks fantastic"]
+      "comments": [
+        "nice",
+        "looks fantastic"
+      ]
     },
     {
       "id": "2",
@@ -116,7 +180,11 @@
       "title": "Patek Philippe",
       "ownerName": "Pierre Martin",
       "numLikes": 312,
-      "comments": ["nice", "looks fantastic", "great choose"]
+      "comments": [
+        "nice",
+        "looks fantastic",
+        "great choose"
+      ]
     },
     {
       "id": "3",
@@ -125,7 +193,10 @@
       "title": "Omega Speedmaster",
       "ownerName": "Marie Laurent",
       "numLikes": 189,
-      "comments": ["nice", "looks fantastic"]
+      "comments": [
+        "nice",
+        "looks fantastic"
+      ]
     },
     {
       "id": "4",
@@ -134,7 +205,11 @@
       "title": "Patek Philippe",
       "ownerName": "Pierre Martin",
       "numLikes": 312,
-      "comments": ["nice", "looks fantastic", "great choose"]
+      "comments": [
+        "nice",
+        "looks fantastic",
+        "great choose"
+      ]
     }
   ],
   "auctions": [
@@ -231,6 +306,16 @@
       "title": "CERAMIC",
       "description": "Ceramic is a naturally occurring mineral that is often used in watchmaking for its hardness and scratch-resistance, commonly used for watch faces and exhibition case backs.",
       "img": "Ceramic.webp"
+    },
+    "Aluminium": {
+      "title": "ALUMINIUM",
+      "description": "Aluminium has the advantage of being a truly lightweight material used for decorative components. Through anodisation, it offers an extensive range of colours for the creation of eye-catching watch parts such as bezel rings, applied elements on the dial, and hands. In particular.",
+      "img": "Aluminium.webp"
+    },
+    "Titanium": {
+      "title": "Grade 2 Titanium",
+      "description": "Titanium alloys are light, corrosion-resistant, biochemically inert and able to withstand extreme temperatures. These properties make them particularly appropriate for products in the aircraft, spacecraft and medical sectors. They achieve the perfect balance between solidity, corrosion-resistance and workability. Grade 2 titanium offers a dim grey colour and suits mostly brushed finished pieces",
+      "img": "Titanium.webp"
     }
   }
 }
