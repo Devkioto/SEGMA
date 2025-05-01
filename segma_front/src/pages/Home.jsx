@@ -12,6 +12,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faBellConcierge, faCrown, faShieldHalved, faTruckFast } from "@fortawesome/free-solid-svg-icons";
 import { motion } from "framer-motion";
 import RolexWatch from "../assets/images/RolexWatch.png";
+import ScrollVedio from "../components/ScrollVedio";
 function Home() {
   const [dataWatch, setDataWatch] = useState([]);
 
@@ -79,7 +80,9 @@ function Home() {
   return (
     <Layout>
       <div id="container__horizontal">
-        <div className="bg-[#94f95e] h-[200vh] section"></div>
+        <div className=" h-[100vh]   section">
+          <ScrollVedio />
+        </div>
 
         <div className="bg-[#F5F5F5] h-[100vh] flex items-center gap-8 justify-center flex-wrap" id="model__section">
           <div className="md:max-w-[500px]" id="model__section__second">
