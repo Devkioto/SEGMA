@@ -2,18 +2,71 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreUserRequest;
+use App\Mail\WelcomeMail;
 use App\Models\User;
+use App\Services\ImageService;
+use Illuminate\Contracts\Cache\Store;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
+use Intervention\Image\Drivers\Gd\Driver;
+use Intervention\Image\ImageManager;
 
 class UserController extends Controller
 {
+
+    public function __construct(private ImageService $imageService)
+    {
+        //
+    }
     // fun to get users if needed
+    // ...
 
-    public function store () {
+    public function store(StoreUserRequest $request)
+    {
+        $attributes = $request->validated();
 
-        // validate
-        // store
-        // send response
-        // send email <!> corse laravel
+        if ($request->hasFile('profile_img')) {
+            $file = $request->file('profile_img');
+            $attributes['profile_img'] = $this->imageService->uploadAndConvertToWebp($file);
+        }
+
+        $user = User::create($attributes);
+
+        // send email with queue <!> corse laravel
+        Mail::to($user->email)->queue(new WelcomeMail($user));
+
+        return response()->json(['message' => 'User registered successfully!', 'user' => $user], 201);
+    }
+
+    public function update(StoreUserRequest $request, User $user)
+    {
+
+        $attributes = $request->validated();
+
+        if ($user->profile_img) {
+            $this->imageService->deleteOldImage($user->profile_img);
+        }
+
+        if ($request->hasFile('profile_img')) {
+            $file = $request->file('profile_img');
+            $attributes['profile_img'] = $this->imageService->uploadAndConvertToWebp($file);
+        }
+
+        $user->update($attributes);
+
+        return response()->json(['message' => 'User updated successfully!', 'user' => $user], 200);
+    }
+    
+    public function destroy(User $user)
+    {
+
+        if ($user->profile_img) {
+            $this->imageService->deleteOldImage($user->profile_img);
+        }
+
+        $user->delete();
+
+        return response()->json(null, 204); // 204 No Content
     }
 }

@@ -19,10 +19,19 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
-        'name',
+        'first_name',
+        'last_name',
+        'title',
+        'birth_date',
+        'country_region',
+        'language',
         'email',
         'password',
         'profile_img',
+    ];
+
+    protected $appends = [
+        'profile_img_url',
     ];
 
     /**
@@ -33,6 +42,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'profile_img'
     ];
 
     /**
@@ -44,8 +54,22 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'birth_date' => 'date',
             'password' => 'hashed',
         ];
+    }
+
+
+    /**
+     * Get the profile image URL.
+     *
+     * @return string
+     */
+    public function getProfileImgUrlAttribute()
+    {
+        return $this->profile_img
+            ? asset('storage/' . $this->profile_img)
+            : asset('storage/default-avatar.png');
     }
 
     public function orders()

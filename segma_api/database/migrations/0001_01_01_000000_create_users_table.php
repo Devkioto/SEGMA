@@ -16,8 +16,10 @@ return new class extends Migration
             $table->id();
             $table->string('first_name');
             $table->string('last_name');
-            $table->string('title');
+            $table->enum('title', ['Mr', 'Mrs', 'Ms', 'Dr']);
             $table->date('birth_date');
+            $table->string('country_region');
+            $table->string('language');
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
@@ -30,7 +32,7 @@ return new class extends Migration
             $table->string('email')->primary();
             $table->string('token');
             $table->timestamp('created_at')->nullable();
-        }); 
+        });
 
         Schema::create('sessions', function (Blueprint $table) {
             $table->string('id')->primary();
