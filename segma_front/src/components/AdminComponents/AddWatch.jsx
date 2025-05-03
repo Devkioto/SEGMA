@@ -19,8 +19,10 @@ function AddWatch() {
         description: '',
         src: '',
         moreImgs: [],
-        videos: [],
+        video: "",
         serialNumber: '',
+        gender: '',
+        catalogue: '',
         technicalData: {
             reference: '',
             caseDiameter: '',
@@ -33,6 +35,7 @@ function AddWatch() {
         },
         features: []
     });
+    
 
     const [previewImage, setPreviewImage] = useState(null);
     const [previewMoreImages, setPreviewMoreImages] = useState([]);
@@ -145,6 +148,37 @@ function AddWatch() {
                 <input className="input border p-2 rounded" name="warranty" placeholder="Warranty" onChange={handleChange} />
                 <input className="input border p-2 rounded" name="stoque" type="number" placeholder="Stock" onChange={handleChange} />
                 <input className="input border p-2 rounded" name="date" type="date" onChange={handleChange} />
+{/* Gender Selection */}
+<div>
+    <label className="block text-sm font-semibold text-gray-700 mb-2">Gender</label>
+    <select
+        name="gender"
+        value={formData.gender}
+        onChange={handleChange}
+        className="input border p-2 rounded w-full"
+    >
+        <option value="">Select Gender</option>
+        <option value="mixed">mixed</option>
+        <option value="male">Male</option>
+        <option value="female">Female</option>
+    </select>
+</div>
+
+{/* Catalogue Dropdown */}
+<div>
+    <label className="block text-sm font-semibold text-gray-700 mb-2">Catalogue</label>
+    <select
+        name="catalogue"
+        value={formData.catalogue}
+        onChange={handleChange}
+        className="input border p-2 rounded w-full"
+    >
+        <option value="">Select Catalogue</option>
+        {["constellation", "seamaster", "speedmaster", "De ville", "Astronomia regulator", "Jacob&co", "Rolex"].map((option) => (
+            <option key={option} value={option}>{option}</option>
+        ))}
+    </select>
+</div>
 
                 {/* Case Materials */}
                 <div className="col-span-1 md:col-span-2">
@@ -222,13 +256,14 @@ function AddWatch() {
                     <input
                         type="file"
                         accept="video/*"
-                        multiple
                         onChange={(e) => {
-                            const files = Array.from(e.target.files).map(file => file.name);
-                            setFormData(prev => ({
-                                ...prev,
-                                videos: [...prev.videos, ...files]
-                            }));
+                            const file = e.target.files[0];
+                            if (file) {
+                                setFormData(prev => ({
+                                    ...prev,
+                                    video: file.name
+                                }));
+                            }
                         }}
                         className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
                     />

@@ -20,7 +20,6 @@ function ScrollVedio() {
     return (
         <div className="relative w-full h-screen overflow-hidden bg-[#F5F5F5]">
 
-
             <div className="absolute inset-0 flex flex-col justify-center items-center text-center px-6 z-10">
                 <motion.h1
                     className="text-4xl md:text-6xl text-[#C40D2E] drop-shadow-md"

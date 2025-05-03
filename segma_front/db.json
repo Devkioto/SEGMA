@@ -23,9 +23,8 @@
       "moreImgs": [
         "W1__Details.png"
       ],
-      "videos": [
-        "W1-video.mp4"
-      ],
+      "videos":         "W1-video.mp4"
+      ,
       "serialNumber": "CL-001-BLK-CH",
       "bracelet": {
         "material": "Calfskin leather – black",
@@ -70,7 +69,7 @@
       "moreImgs": [
         "DeVill0008boldMoreImg.webp"
       ],
-      "videos": [],
+      "videos": "",
       "serialNumber": "",
       "technicalData": {
         "reference": "435.53.40.21.11.001",
@@ -108,7 +107,7 @@
       "description": "The Speedmaster 38 mm collection has been crafted with simplicity, size and colour in mind, yet still retains the look and heritage of OMEGA’s most famous chronograph.\n\nThis model features a stainless steel case with a dual bezel design. The inner section of the bezel features a tachymeter scale on a white ceramic ring while the outside is diamond-paved.\n\nThe white mother-of-pearl dial includes horizontal oval subdials which are diamond-trimmed and a vertical oval date window at 6 o’clock. The indexes are rhodium-plated while the hands are either rhodium-plated or rose.\n\nThe watch has a white leather strap, a Seahorse medallion on the caseback, and is driven by the OMEGA Co-Axial Calibre 3330.",
       "src": "Speedmaster38White.webp",
       "moreImgs": [],
-      "videos": [],
+      "videos":"",
       "serialNumber": "",
       "technicalData": {
         "reference": " 324.38.38.50.55.001",
@@ -123,6 +122,46 @@
       "features": [
         "diamand",
         "antiMagnetique"
+      ]
+    },
+    {
+      "id": "1f22",
+      "title": "Brilliant One Row Rose Gold 38 mm",
+      "underTitle": "BQ020.40.RO.KR.ABALA",
+      "price": "460000",
+      "review": "3.5",
+      "colorOfWatch": "#ffffff",
+      "madeIn": "Swiss Switzerland",
+      "warranty": "2",
+      "stoque": "2",
+      "date": "2025-05-22",
+      "caseMaterial": [
+        "diamonds",
+        "moonShine",
+        "sednaGold",
+        "yellowGold"
+      ],
+      "strapOption": "",
+      "description": "Editor's Note\nFull Specification\nVideo\nAbout the collection\nMOVEMENT\nThe Brilliant One Row Rose Gold 38mm is a timepiece that offers a sleek aesthetic that merges ergonomic comfort with unparalleled elegance. The 18K rose gold case is set with a single row of bright colours of gems in the watch’s indexes adding a touch of vitality and sophistication. At the centre of the mother-of-pearl dial lies a medallion adorned with diamonds, enhancing the watch’s luxurious appeal. The bezel, meticulously set with diamonds, complements the tone-on-tone interplay of precious materials. This model’s versatility is equally noteworthy. Paired with a white satin strap, this model achieves a perfect balance between elegance and versatility, ensuring comfort while complementing its luxurious appeal. The Brilliant One Row is designed to seamlessly adapt to any occasion, from casual outings to formal events. Jacob & Co.’s dedication to craftsmanship is evident in every detail, from the intricate gem-setting to the harmonious proportions of the design. This timepiece embodies the brand’s philosophy of transforming functional objects into wearable works of art.",
+      "src": "extractimages_30042025_14360-400x400.png",
+      "moreImgs": [],
+      "videos": "RainbowSapphires.webm"
+      ,
+      "serialNumber": "BQ020.40.RO.KR.ABALA",
+      "gender": "female",
+      "catalogue": "Jacob&co",
+      "technicalData": {
+        "reference": "JCGQ01 ETA",
+        "caseDiameter": "38 mm",
+        "thickness": "10.75 mm",
+        "waterResistance": "30",
+        "movement": "",
+        "batteryLife": "",
+        "crystal": "",
+        "weight": ""
+      },
+      "features": [
+        "diamand"
       ]
     }
   ],

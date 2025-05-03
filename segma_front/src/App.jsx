@@ -14,6 +14,7 @@ import WatchDetails from "./components/WatchDetails";
 import DashBoard from "./pages/Admin/DashBoard";
 import Login from "./components/Login";
 import SignUpForm from "./components/SignUpForm";
+import Catalogue from "./pages/Catalogue";
 function App() {
   return (
     // <DashBoard />
@@ -28,7 +29,7 @@ function App() {
           <Route path=":id" element={<Stream />} />
         </Route>
         <Route path="/model" element={<Model />} />
-        {/* <Route path="/catalogue" element={<Catalogue/>} /> */}
+        <Route path="/catalogue" element={<Catalogue/>} />
         <Route path="/about_us" element={<AboutUs />} />
         <Route path="/mycart" element={<Cart />} />
         <Route path="*" element={<NotFound />} />
