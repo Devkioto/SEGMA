@@ -2,21 +2,40 @@ import React, { useEffect, useState } from 'react';
 import { getAllWatches } from '../services/watchApi';
 import Layout from '../components/Layout';
 import Watch from '../components/Watch';
-
+import Header from '../components/Header';
+import { motion, AnimatePresence } from "framer-motion";
 function Catalogue() {
   const [dataWatch, setDataWatch] = useState([]);
   const [filteredWatches, setFilteredWatches] = useState([]);
   const [orderBy, setOrderBy] = useState('');
-
+  const [expandedSection, setExpandedSection] = useState(null);
+  const toggleSection = (section) => {
+    setExpandedSection(prev => (prev === section ? null : section));
+  };
   const [filters, setFilters] = useState({
     priceRange: [0, 20000],
     caseMaterial: '',
     color: '',
     gender: '',
     catalogue: '',
-    
+    DialColor: '',     // ✅ add this
+    size: '',          // ✅ add this if you're using it
   });
-
+  
+  const dialColors = [
+    { name: "White", hex: "#FFFFFF" },
+    { name: "Cream", hex: "#FDF1E6" },
+    { name: "Light Grey", hex: "#F2F2F2" },
+    { name: "Dark Grey", hex: "#666666" },
+    { name: "Black", hex: "#000000" },
+    { name: "Blue", hex: "#2C5FA0" },
+    { name: "Brown", hex: "#5D4037" },
+    { name: "Beige", hex: "#EDD1A2" },
+    { name: "Purple", hex: "#6A4570" },
+    { name: "Pink", hex: "#F9A5B1" },
+    { name: "Red", hex: "#C60034" },
+    { name: "Green", hex: "#16730F" },
+  ];
   useEffect(() => {
     getAllWatches()
       .then((res) => {
@@ -28,11 +47,11 @@ function Catalogue() {
       });
   }, []);
   useEffect(() => {
-    let result = dataWatch.filter(watch => {
+    let result = dataWatch.filter((watch) => {
       const price = parseInt(watch.price, 10);
   
       const genderMatch = filters.gender
-        ? watch.title.toLowerCase().includes(filters.gender.toLowerCase())
+        ? watch.gender?.toLowerCase() === filters.gender.toLowerCase()
         : true;
   
       const colorMatch = filters.color
@@ -47,9 +66,17 @@ function Catalogue() {
         ? watch.catalogue && watch.catalogue.toLowerCase().includes(filters.catalogue.toLowerCase())
         : true;
   
+      const dialColorMatch = filters.DialColor
+        ? watch.DialColor === filters.DialColor
+        : true;
+  
+      const sizeMatch = filters.size
+        ? watch.size === filters.size // Add size filter check
+        : true;
+  
       const priceMatch = price >= filters.priceRange[0] && price <= filters.priceRange[1];
   
-      return genderMatch && colorMatch && caseMatch && catalogueMatch && priceMatch;
+      return genderMatch && colorMatch && caseMatch && catalogueMatch && dialColorMatch && sizeMatch && priceMatch;
     });
   
     if (orderBy === 'lowest') {
@@ -63,6 +90,8 @@ function Catalogue() {
   
   
   
+  
+  
 
   const handleFilterChange = (e) => {
     const { name, value } = e.target;
@@ -73,11 +102,11 @@ function Catalogue() {
   };
 
   return (
-    <Layout>
-      <h1 className=' text-center text-3xl  py-5 text-[#C40D2E]  bg-[#f5f5f5] '>WATCH FINDER</h1>
-      <div className="flex flex-col h-auto lg:h-h-screen lg:flex-row     ">
+    <>
+      <Header />
+      <div className="flex flex-col h-[200vh] lg:h-h-screen lg:flex-row">
         {/* Sidebar Filters */}
-        <div className="w-full pr-10 pl-10 h-full lg:w-1/4  rounded-tl-lg rounded-tr-lg bg-[#E5E7EB]">
+        <div className="w-full pr-10 pl-10 mt-15 h-auto lg:w-1/4 h-[auto] bg-[#f5f5f5] sticky top-0 shadow-lg">
           <h2 className="text-xl font-bold mb-4">Filters</h2>
 
           {/* Price Filter */}
@@ -123,9 +152,36 @@ function Catalogue() {
               ))}
             </div>
           </div>
+          
+    {/* Dial Color Filter */}
+<div>
+  <label className="block font-semibold mb-2">DIAL COLOUR</label>
+  <div className="grid grid-cols-4 gap-3 pb-5">
+    {dialColors.map((color) => (
+      <div
+        key={color.hex}
+        onClick={() =>
+          setFilters((prev) => ({
+            ...prev,
+            DialColor: prev.DialColor === color.hex ? "" : color.hex,
+          }))
+        }
+        className={`w-8 h-8 rounded-full border-2 cursor-pointer transition duration-200 ${
+          filters.DialColor === color.hex
+            ? "border-blue-500 scale-110"
+            : "border-gray-400"
+        }`}
+        style={{ backgroundColor: color.hex }}
+        title={color.name}
+      />
+    ))}
+  </div>
+</div>
+
+
 {/* Catalogue Filter */}
-<div className="mb-4">
-  <label className="block text-sm font-medium text-[#C40D2E]">Catalogue</label>
+<div className="mb-4 ">
+  <label className="block  text-sm font-bold pb-2">Catalogue</label>
   <div className="grid grid-cols-2 gap-2">
     {[
       "constellation", "seamaster", "speedmaster", "De ville", 
@@ -147,8 +203,8 @@ function Catalogue() {
 
           {/* Gender Filter */}
           <div className="mb-4 ">
-            <label className="block text-sm font-medium text-[#C40D2E]">Gender</label>
-            <div className="grid grid-cols-3 gap-2">
+            <label className="block text-sm block   font-bold pb-2">Gender</label>
+            <div className="grid grid-cols-3 gap-2 ">
               {["Men", "Women", "Unisex"].map(gender => (
                 <button
                   key={gender}
@@ -163,7 +219,23 @@ function Catalogue() {
               ))}
             </div>
           </div>
+                  {/* Watch Size  */}
+        <div>
+          <label className="block text-sm font-semibold text-gray-700 mb-2">Size</label>
+          <select
+            name="size"
+            value={filters.size || ""} // Value of the filter
+            onChange={(e) =>
+              setFilters((prev) => ({ ...prev, size: e.target.value })) // Set the filter value
+            }
+            className="input border p-2 rounded w-full"
+          >
+            <option value="">Select Size</option>
+            <option value="bord">Bord</option>
+            <option value="discreet">Discreet</option>
+          </select>
         </div>
+      </div>
 
         {/* Watch List */}
         <div className="w-full h-auto lg:w-4/4 bg-[#f5f5f5] pl-6   transition duration-500 ease-in-out">
@@ -183,9 +255,13 @@ function Catalogue() {
           ) : (
             <Watch WatchList={filteredWatches} />
           )}
+
         </div>
+
+
       </div>
-    </Layout>
+    
+    </>
   );
 }
 

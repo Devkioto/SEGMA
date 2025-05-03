@@ -10,12 +10,13 @@ function AddWatch() {
         price: '',
         review: '',
         colorOfWatch: '',
+        DialColor: '',
         madeIn: '',
         warranty: '',
         stoque: '',
         date: '',
+        Size : '',
         caseMaterial: [],
-        strapOption: '',
         description: '',
         src: '',
         moreImgs: [],
@@ -121,7 +122,22 @@ function AddWatch() {
             alert("Error adding watch: " + error.message);
         }
     };
-
+    const dialColors = [
+        { name: "White", hex: "#FFFFFF" },
+        { name: "Cream", hex: "#FDF1E6" },
+        { name: "Light Grey", hex: "#F2F2F2" },
+        { name: "Dark Grey", hex: "#666666" },
+        { name: "Black", hex: "#000000" },
+        { name: "Blue", hex: "#2C5FA0" },
+        { name: "Brown", hex: "#5D4037" },
+        { name: "Beige", hex: "#EDD1A2" },
+        { name: "Purple", hex: "#6A4570" },
+        { name: "Pink", hex: "#F9A5B1" },
+        { name: "Red", hex: "#C60034" },
+        { name: "Green", hex: "#16730F" },
+      ];
+      
+      
     return (
         <div className="max-w-5xl mx-auto p-8 bg-white shadow-xl rounded-2xl mt-10">
             <h2 className="text-3xl font-bold mb-8 text-center text-gray-800">Add New Watch</h2>
@@ -134,7 +150,7 @@ function AddWatch() {
 
                 {/* Color selection */}
                 <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">Choose Color</label>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">Choose Color For Watchdetails Circle</label>
                     <input
                         type="color"
                         name="colorOfWatch"
@@ -158,11 +174,33 @@ function AddWatch() {
         className="input border p-2 rounded w-full"
     >
         <option value="">Select Gender</option>
-        <option value="mixed">mixed</option>
-        <option value="male">Male</option>
-        <option value="female">Female</option>
+        <option value="unisex">unisex</option>
+        <option value="male">male</option>
+        <option value="women">women</option>
     </select>
 </div>
+{/*select Deil color  Selection */}
+<div>
+  <label className="block font-semibold mb-2">DIAL COLOUR</label>
+  <div className="grid grid-cols-4 gap-3">
+    {dialColors.map((color) => (
+      <div
+        key={color.hex}
+        onClick={() =>
+          setFormData((prev) => ({ ...prev, DialColor: color.hex }))
+        }
+        className={`w-8 h-8 rounded-full border-2 cursor-pointer transition duration-200 ${
+          formData.DialColor === color.hex
+            ? "border-blue-500 scale-110"
+            : "border-gray-400"
+        }`}
+        style={{ backgroundColor: color.hex }}
+        title={color.name}
+      />
+    ))}
+  </div>
+</div>
+
 
 {/* Catalogue Dropdown */}
 <div>
@@ -180,6 +218,22 @@ function AddWatch() {
     </select>
 </div>
 
+
+                {/* Size */}
+                <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2 ">Size </label>
+                    <select
+                        name="size"
+                        value={formData.size}
+                        onChange={handleChange}
+                        className="input border p-2 rounded w-full"
+                    >
+                        <option value="">Select Size</option>
+
+                        <option value="bord">Bord</option>
+                        <option value="discreet">Discreet</option>
+                    </select>
+                </div>
                 {/* Case Materials */}
                 <div className="col-span-1 md:col-span-2">
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Case Materials</label>
@@ -207,7 +261,6 @@ function AddWatch() {
                     </div>
                 </div>
 
-                <input className="input border p-2 rounded" name="strapOption" placeholder="Strap Option" onChange={handleChange} />
                 <textarea className="input border p-2 rounded" name="description" placeholder="Description" onChange={handleChange} />
 
                 {/* Upload Main Image */}

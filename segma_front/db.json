@@ -23,8 +23,7 @@
       "moreImgs": [
         "W1__Details.png"
       ],
-      "videos":         "W1-video.mp4"
-      ,
+      "videos": "W1-video.mp4",
       "serialNumber": "CL-001-BLK-CH",
       "bracelet": {
         "material": "Calfskin leather – black",
@@ -69,6 +68,7 @@
       "moreImgs": [
         "DeVill0008boldMoreImg.webp"
       ],
+      "gender": "Men",
       "videos": "",
       "serialNumber": "",
       "technicalData": {
@@ -107,8 +107,9 @@
       "description": "The Speedmaster 38 mm collection has been crafted with simplicity, size and colour in mind, yet still retains the look and heritage of OMEGA’s most famous chronograph.\n\nThis model features a stainless steel case with a dual bezel design. The inner section of the bezel features a tachymeter scale on a white ceramic ring while the outside is diamond-paved.\n\nThe white mother-of-pearl dial includes horizontal oval subdials which are diamond-trimmed and a vertical oval date window at 6 o’clock. The indexes are rhodium-plated while the hands are either rhodium-plated or rose.\n\nThe watch has a white leather strap, a Seahorse medallion on the caseback, and is driven by the OMEGA Co-Axial Calibre 3330.",
       "src": "Speedmaster38White.webp",
       "moreImgs": [],
-      "videos":"",
+      "videos": "",
       "serialNumber": "",
+      "gender": "Men",
       "technicalData": {
         "reference": " 324.38.38.50.55.001",
         "caseDiameter": " 38 mm",
@@ -118,6 +119,7 @@
         "batteryLife": " 52 hours",
         "crystal": " Scratch‑resistant sapphire crystal with anti‑reflective treatment on both sides",
         "weight": " 88 g"
+        
       },
       "features": [
         "diamand",
@@ -145,8 +147,8 @@
       "description": "Editor's Note\nFull Specification\nVideo\nAbout the collection\nMOVEMENT\nThe Brilliant One Row Rose Gold 38mm is a timepiece that offers a sleek aesthetic that merges ergonomic comfort with unparalleled elegance. The 18K rose gold case is set with a single row of bright colours of gems in the watch’s indexes adding a touch of vitality and sophistication. At the centre of the mother-of-pearl dial lies a medallion adorned with diamonds, enhancing the watch’s luxurious appeal. The bezel, meticulously set with diamonds, complements the tone-on-tone interplay of precious materials. This model’s versatility is equally noteworthy. Paired with a white satin strap, this model achieves a perfect balance between elegance and versatility, ensuring comfort while complementing its luxurious appeal. The Brilliant One Row is designed to seamlessly adapt to any occasion, from casual outings to formal events. Jacob & Co.’s dedication to craftsmanship is evident in every detail, from the intricate gem-setting to the harmonious proportions of the design. This timepiece embodies the brand’s philosophy of transforming functional objects into wearable works of art.",
       "src": "extractimages_30042025_14360-400x400.png",
       "moreImgs": [],
-      "videos": "RainbowSapphires.webm"
-      ,
+      
+      "videos": "RainbowSapphires.webm",
       "serialNumber": "BQ020.40.RO.KR.ABALA",
       "gender": "female",
       "catalogue": "Jacob&co",
@@ -163,6 +165,50 @@
       "features": [
         "diamand"
       ]
+    },
+    {
+      "id": "ccd7",
+      "title": " Constellation",
+      "underTitle": "29 mm, steel ‑ Sedna™ gold on steel ‑ Sedna™ gold",
+      "price": "1200",
+      "review": "2",
+      "colorOfWatch": "#e3e3e3",
+      "DialColor": "#F2F2F2",
+      "madeIn": "Swiss Made",
+      "warranty": "5",
+      "stoque": "1",
+      "date": "2025-05-24",
+      "Size": "",
+      "caseMaterial": [
+        "sednaGold",
+        "stainlessSteel",
+        "diamonds",
+        "sapphireCrystal"
+      ],
+      "description": "\nConstellation\n29 mm, steel ‑ Sedna™ gold on steel ‑ Sedna™ gold\nSorry, the price is not available in your country. Please contact a Boutique.\n\nContact a boutique\nConstellation 29 mm, steel - Sedna™ gold on steel - Sedna™ gold - 13125292099001\nConstellation 29 mm, steel - Sedna™ gold on steel - Sedna™ gold - 13125292063001\nConstellation 29 mm, steel - Sedna™ gold on leather strap - 13128292099001\nConstellation 29 mm, steel - Sedna™ gold on leather strap - 13128292099002\nConstellation 29 mm, steel - Sedna™ gold on leather strap - 13128292099003\nConstellation 29 mm, steel - Sedna™ gold on steel - Sedna™ gold - 13125292053002\n+69See 69 more, click to open.\n\n5-Year Warranty\n\nSwiss Made\nDescription\nSince 1952, the OMEGA Constellation has been inspired by the precise movement of the stars. For this special model, that stellar theme is taken one step further, with the introduction of a captivating meteorite dial.\n\nThe 29 mm watch is presented with a case and mono-rang bracelet created from stainless steel and 18K Sedna™ Gold, with signature Constellation features including the polished claws, half-moon facets, and a diamond-paved bezel.\n\nThe astonishing dial is formed from a genuine piece of iron meteorite, which has been given a rhodium-grey galvanic colour treatment. The natural pattern within the meteorite is unique to each model, meaning that no two dials are ever the same. It is completed with a date window at 6H, along with diamond hour markers, and a Constellation star in 18K Sedna™ Gold.\n\nBehind the sapphire crystal on the caseback, this impressive watch is driven by the Co-Axial Master Chronometer Calibre 8700, guaranteeing the highest standards of precision, performance and magnetic resistance, as certified by the Swiss Federal Institute of Metrology (METAS).",
+      "src": "conseltation.png",
+      "moreImgs": [
+        "conseltationMore.webp"
+      ],
+      "video": "",
+      "serialNumber": "",
+      "gender": "women",
+      "catalogue": "constellation",
+      "technicalData": {
+        "reference": "131.25.29.20.99.001",
+        "caseDiameter": " 29 mm",
+        "thickness": " 12.0 mm",
+        "waterResistance": "5 bar (50 metres / 165 feet)",
+        "movement": " Self winding",
+        "batteryLife": " 50 hours",
+        "crystal": "Domed scratch‑resistant sapphire crystal with anti‑reflective treatment on both sides",
+        "weight": " 97 g"
+      },
+      "features": [
+        "diamand",
+        "antiMagnetique"
+      ],
+      "size": "discreet"
     }
   ],
   "cart": [
