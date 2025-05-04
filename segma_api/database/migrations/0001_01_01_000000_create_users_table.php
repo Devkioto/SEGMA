@@ -15,14 +15,14 @@ return new class extends Migration
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->string('first_name');
-            $table->string('last_name');
-            $table->enum('title', ['Mr', 'Mrs', 'Ms', 'Dr']);
-            $table->date('birth_date');
-            $table->string('country_region');
-            $table->string('language');
+            $table->string('last_name')->nullable();
+            $table->enum('title', ['Mr', 'Mrs', 'Ms', 'Dr'])->nullable();
+            $table->date('birth_date')->nullable();
+            $table->string('country_region')->nullable();
+            $table->string('language')->default('en');
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
+            $table->string('password')->nullable();
             $table->string('profile_img')->default('default_profile_img.png');
             $table->rememberToken();
             $table->timestamps();

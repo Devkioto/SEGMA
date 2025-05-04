@@ -44,11 +44,10 @@ class UserController extends Controller
 
         $attributes = $request->validated();
 
-        if ($user->profile_img) {
-            $this->imageService->deleteOldImage($user->profile_img);
-        }
-
         if ($request->hasFile('profile_img')) {
+            if ($user->profile_img) {
+                $this->imageService->deleteOldImage($user->profile_img);
+            }
             $file = $request->file('profile_img');
             $attributes['profile_img'] = $this->imageService->uploadAndConvertToWebp($file);
         }
@@ -57,7 +56,7 @@ class UserController extends Controller
 
         return response()->json(['message' => 'User updated successfully!', 'user' => $user], 200);
     }
-    
+
     public function destroy(User $user)
     {
 
