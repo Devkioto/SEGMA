@@ -6,3 +6,7 @@ export const getImage = (filename , directory = "WatchImgs") => {
       return null;
     }
   };
+  export const getVideo = (filename) => {
+    if (!filename) return "";
+    return `/WatchVedios/${filename}`;
+  };

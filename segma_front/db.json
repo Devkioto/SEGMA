@@ -11,12 +11,19 @@
       "warranty": "5",
       "stoque": "25",
       "date": "2023-09-15",
-      "caseMaterial": ["stainlessSteel", "sednaGold", "diamonds", "moonShine"],
+      "caseMaterial": [
+        "stainlessSteel",
+        "sednaGold",
+        "diamonds",
+        "moonShine"
+      ],
       "strapOption": "Leather",
       "description": "The ladies' Seamaster Aqua Terra is the true definition of elegance. Its ocean spirit can be seen throughout the design, while the finest materials and movements have been used in creation. In this model, the symmetrical 34 mm case is crafted from stainless steel and 18K Sedna gold. The waved agate grey dial features a date window at 6 o'clock, while 18K Sedna gold is used for the hands as well as the indexes, which are shaped like sailboat hulls. Presented on a taupe-brown leather strap, the watch is driven by the OMEGA Master Chronometer Calibre 8800, certified at the industry's highest standard by the Swiss Federal Institute of Metrology (METAS).",
       "src": "W1.png",
-      "moreImgs": ["W1__Details.png"],
-      "videos": ["W1-video.mp4"],
+      "moreImgs": [
+        "W1__Details.png"
+      ],
+      "videos": "W1-video.mp4",
       "serialNumber": "CL-001-BLK-CH",
       "bracelet": {
         "material": "Calfskin leather – black",
@@ -32,7 +39,12 @@
         "crystal": "Mineral glass",
         "weight": "55 g"
       },
-      "features": ["Diamonds", "Swiss Made", "Scratch Resistant", "Luxury"]
+      "features": [
+        "Diamonds",
+        "Swiss Made",
+        "Scratch Resistant",
+        "Luxury"
+      ]
     },
     {
       "id": "b30a",
@@ -45,12 +57,19 @@
       "warranty": "3",
       "stoque": "",
       "date": "2025-04-04",
-      "caseMaterial": ["sednaGold", "stainlessSteel", "diamonds"],
+      "caseMaterial": [
+        "sednaGold",
+        "stainlessSteel",
+        "diamonds"
+      ],
       "strapOption": "",
       "description": "Characterised by its thin and classic case, the Trésor line was first launched by OMEGA in 1949. More than half a century later, the newest models in the collection still remain true to that timeless design. This model celebrates the 125th anniversary of the OMEGA name and has been created with a number of unique touches. The 40mm timepiece includes an 18K yellow gold case with a rare red enamel dial that links to OMEGA’s iconic brand colour, as well as 18K yellow gold domed indexes and hands. The caseback includes an 18K yellow gold anniversary medallion filled with red enamel. This is surrounded by a traditional engraving known as damaskeeing – the same that was originally used on some 19-ligne calibres. The watch is presented on a burgundy leather strap and is driven by the OMEGA Master Chronometer Calibre 8929 – the first manual-winding Master Chronometer movement.",
       "src": "DeVill0008bold.webp",
-      "moreImgs": ["DeVill0008boldMoreImg.webp"],
-      "videos": [],
+      "moreImgs": [
+        "DeVill0008boldMoreImg.webp"
+      ],
+      "gender": "Men",
+      "videos": "",
       "serialNumber": "",
       "technicalData": {
         "reference": "435.53.40.21.11.001",
@@ -62,7 +81,134 @@
         "crystal": "Scratch‑resistant sapphire crystal with anti‑reflective treatment on both sides",
         "weight": "83 g"
       },
-      "features": ["antiMagnetique", "antiWater"]
+      "features": [
+        "antiMagnetique",
+        "antiWater"
+      ]
+    },
+    {
+      "id": "520f",
+      "title": " Speedmaster 38",
+      "underTitle": "38 mm, steel on leather strap",
+      "price": "4679",
+      "review": "2",
+      "colorOfWatch": "#ffffff",
+      "madeIn": "Swiss Made",
+      "warranty": "3",
+      "stoque": "8",
+      "date": "2025-04-24",
+      "caseMaterial": [
+        "yellowGold",
+        "Ceramic",
+        "Titanium",
+        "Aluminium"
+      ],
+      "strapOption": "",
+      "description": "The Speedmaster 38 mm collection has been crafted with simplicity, size and colour in mind, yet still retains the look and heritage of OMEGA’s most famous chronograph.\n\nThis model features a stainless steel case with a dual bezel design. The inner section of the bezel features a tachymeter scale on a white ceramic ring while the outside is diamond-paved.\n\nThe white mother-of-pearl dial includes horizontal oval subdials which are diamond-trimmed and a vertical oval date window at 6 o’clock. The indexes are rhodium-plated while the hands are either rhodium-plated or rose.\n\nThe watch has a white leather strap, a Seahorse medallion on the caseback, and is driven by the OMEGA Co-Axial Calibre 3330.",
+      "src": "Speedmaster38White.webp",
+      "moreImgs": [],
+      "videos": "",
+      "serialNumber": "",
+      "gender": "Men",
+      "technicalData": {
+        "reference": " 324.38.38.50.55.001",
+        "caseDiameter": " 38 mm",
+        "thickness": " 14.7 mm",
+        "waterResistance": " 10 bar (100 metres / 330 feet)",
+        "movement": " Self winding",
+        "batteryLife": " 52 hours",
+        "crystal": " Scratch‑resistant sapphire crystal with anti‑reflective treatment on both sides",
+        "weight": " 88 g"
+        
+      },
+      "features": [
+        "diamand",
+        "antiMagnetique"
+      ]
+    },
+    {
+      "id": "1f22",
+      "title": "Brilliant One Row Rose Gold 38 mm",
+      "underTitle": "BQ020.40.RO.KR.ABALA",
+      "price": "460000",
+      "review": "3.5",
+      "colorOfWatch": "#ffffff",
+      "madeIn": "Swiss Switzerland",
+      "warranty": "2",
+      "stoque": "2",
+      "date": "2025-05-22",
+      "caseMaterial": [
+        "diamonds",
+        "moonShine",
+        "sednaGold",
+        "yellowGold"
+      ],
+      "strapOption": "",
+      "description": "Editor's Note\nFull Specification\nVideo\nAbout the collection\nMOVEMENT\nThe Brilliant One Row Rose Gold 38mm is a timepiece that offers a sleek aesthetic that merges ergonomic comfort with unparalleled elegance. The 18K rose gold case is set with a single row of bright colours of gems in the watch’s indexes adding a touch of vitality and sophistication. At the centre of the mother-of-pearl dial lies a medallion adorned with diamonds, enhancing the watch’s luxurious appeal. The bezel, meticulously set with diamonds, complements the tone-on-tone interplay of precious materials. This model’s versatility is equally noteworthy. Paired with a white satin strap, this model achieves a perfect balance between elegance and versatility, ensuring comfort while complementing its luxurious appeal. The Brilliant One Row is designed to seamlessly adapt to any occasion, from casual outings to formal events. Jacob & Co.’s dedication to craftsmanship is evident in every detail, from the intricate gem-setting to the harmonious proportions of the design. This timepiece embodies the brand’s philosophy of transforming functional objects into wearable works of art.",
+      "src": "extractimages_30042025_14360-400x400.png",
+      "moreImgs": [],
+      
+      "videos": "RainbowSapphires.webm",
+      "serialNumber": "BQ020.40.RO.KR.ABALA",
+      "gender": "female",
+      "catalogue": "Jacob&co",
+      "technicalData": {
+        "reference": "JCGQ01 ETA",
+        "caseDiameter": "38 mm",
+        "thickness": "10.75 mm",
+        "waterResistance": "30",
+        "movement": "",
+        "batteryLife": "",
+        "crystal": "",
+        "weight": ""
+      },
+      "features": [
+        "diamand"
+      ]
+    },
+    {
+      "id": "ccd7",
+      "title": " Constellation",
+      "underTitle": "29 mm, steel ‑ Sedna™ gold on steel ‑ Sedna™ gold",
+      "price": "1200",
+      "review": "2",
+      "colorOfWatch": "#e3e3e3",
+      "DialColor": "#F2F2F2",
+      "madeIn": "Swiss Made",
+      "warranty": "5",
+      "stoque": "1",
+      "date": "2025-05-24",
+      "Size": "",
+      "caseMaterial": [
+        "sednaGold",
+        "stainlessSteel",
+        "diamonds",
+        "sapphireCrystal"
+      ],
+      "description": "\nConstellation\n29 mm, steel ‑ Sedna™ gold on steel ‑ Sedna™ gold\nSorry, the price is not available in your country. Please contact a Boutique.\n\nContact a boutique\nConstellation 29 mm, steel - Sedna™ gold on steel - Sedna™ gold - 13125292099001\nConstellation 29 mm, steel - Sedna™ gold on steel - Sedna™ gold - 13125292063001\nConstellation 29 mm, steel - Sedna™ gold on leather strap - 13128292099001\nConstellation 29 mm, steel - Sedna™ gold on leather strap - 13128292099002\nConstellation 29 mm, steel - Sedna™ gold on leather strap - 13128292099003\nConstellation 29 mm, steel - Sedna™ gold on steel - Sedna™ gold - 13125292053002\n+69See 69 more, click to open.\n\n5-Year Warranty\n\nSwiss Made\nDescription\nSince 1952, the OMEGA Constellation has been inspired by the precise movement of the stars. For this special model, that stellar theme is taken one step further, with the introduction of a captivating meteorite dial.\n\nThe 29 mm watch is presented with a case and mono-rang bracelet created from stainless steel and 18K Sedna™ Gold, with signature Constellation features including the polished claws, half-moon facets, and a diamond-paved bezel.\n\nThe astonishing dial is formed from a genuine piece of iron meteorite, which has been given a rhodium-grey galvanic colour treatment. The natural pattern within the meteorite is unique to each model, meaning that no two dials are ever the same. It is completed with a date window at 6H, along with diamond hour markers, and a Constellation star in 18K Sedna™ Gold.\n\nBehind the sapphire crystal on the caseback, this impressive watch is driven by the Co-Axial Master Chronometer Calibre 8700, guaranteeing the highest standards of precision, performance and magnetic resistance, as certified by the Swiss Federal Institute of Metrology (METAS).",
+      "src": "conseltation.png",
+      "moreImgs": [
+        "conseltationMore.webp"
+      ],
+      "video": "",
+      "serialNumber": "",
+      "gender": "women",
+      "catalogue": "constellation",
+      "technicalData": {
+        "reference": "131.25.29.20.99.001",
+        "caseDiameter": " 29 mm",
+        "thickness": " 12.0 mm",
+        "waterResistance": "5 bar (50 metres / 165 feet)",
+        "movement": " Self winding",
+        "batteryLife": " 50 hours",
+        "crystal": "Domed scratch‑resistant sapphire crystal with anti‑reflective treatment on both sides",
+        "weight": " 97 g"
+      },
+      "features": [
+        "diamand",
+        "antiMagnetique"
+      ],
+      "size": "discreet"
     }
   ],
   "cart": [
@@ -107,7 +253,10 @@
       "title": "Omega Speedmaster",
       "ownerName": "Marie Laurent",
       "numLikes": 189,
-      "comments": ["nice", "looks fantastic"]
+      "comments": [
+        "nice",
+        "looks fantastic"
+      ]
     },
     {
       "id": "2",
@@ -116,7 +265,11 @@
       "title": "Patek Philippe",
       "ownerName": "Pierre Martin",
       "numLikes": 312,
-      "comments": ["nice", "looks fantastic", "great choose"]
+      "comments": [
+        "nice",
+        "looks fantastic",
+        "great choose"
+      ]
     },
     {
       "id": "3",
@@ -125,7 +278,10 @@
       "title": "Omega Speedmaster",
       "ownerName": "Marie Laurent",
       "numLikes": 189,
-      "comments": ["nice", "looks fantastic"]
+      "comments": [
+        "nice",
+        "looks fantastic"
+      ]
     },
     {
       "id": "4",
@@ -134,7 +290,11 @@
       "title": "Patek Philippe",
       "ownerName": "Pierre Martin",
       "numLikes": 312,
-      "comments": ["nice", "looks fantastic", "great choose"]
+      "comments": [
+        "nice",
+        "looks fantastic",
+        "great choose"
+      ]
     }
   ],
   "auctions": [
@@ -231,6 +391,16 @@
       "title": "CERAMIC",
       "description": "Ceramic is a naturally occurring mineral that is often used in watchmaking for its hardness and scratch-resistance, commonly used for watch faces and exhibition case backs.",
       "img": "Ceramic.webp"
+    },
+    "Aluminium": {
+      "title": "ALUMINIUM",
+      "description": "Aluminium has the advantage of being a truly lightweight material used for decorative components. Through anodisation, it offers an extensive range of colours for the creation of eye-catching watch parts such as bezel rings, applied elements on the dial, and hands. In particular.",
+      "img": "Aluminium.webp"
+    },
+    "Titanium": {
+      "title": "Grade 2 Titanium",
+      "description": "Titanium alloys are light, corrosion-resistant, biochemically inert and able to withstand extreme temperatures. These properties make them particularly appropriate for products in the aircraft, spacecraft and medical sectors. They achieve the perfect balance between solidity, corrosion-resistance and workability. Grade 2 titanium offers a dim grey colour and suits mostly brushed finished pieces",
+      "img": "Titanium.webp"
     }
   }
 }

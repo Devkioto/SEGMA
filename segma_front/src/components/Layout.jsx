@@ -8,6 +8,7 @@ function Layout({ children }) {
       <Header />
       <main className="min-h-dvh overflow-hidden">{children}</main>
       <Footer />   
+      
     </div>
   );
 }

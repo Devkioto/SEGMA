@@ -16,7 +16,7 @@ import SideMenu_Link from "./SideMenu_Link";
 import Header_IconLink from "./Header_IconLink";
 import Badge from "./Badge";
 import { useCart } from "../hooks/useCart";
-import { Link } from "react-router-dom";
+import { Link ,Outlet } from "react-router-dom";
 
 function Header() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -93,7 +93,7 @@ function Header() {
       {/* Header */}
       <motion.div
         id="header"
-        className="h-14 bg-white shadow-md fixed w-full top-0 z-50 px-5 flex items-center justify-between select-none"
+        className="h-14 bg-[#F9FAFB] shadow-md fixed w-full top-0 z-50 px-5 flex items-center justify-between select-none"
         animate={{ y: showNavbar ? 0 : -100 }}
         transition={{ duration: 0.5 }}
       >

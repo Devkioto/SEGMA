@@ -12,7 +12,7 @@ import KeyMaterials from './KeyMaterials';
 
 import { useWatch } from '../hooks/useWatch';
 import { getImage } from '../utils/imgUtils';
-
+import {getVideo} from '../utils/imgUtils';
 
 // const Caracteristique = ['description', 'features', 'technical_data'];
 
@@ -53,6 +53,9 @@ function WatchDetails() {
 
   const imageSrc = getImage(watch.src);
   const moreImgs = getImage(watch.moreImgs);
+
+  const videoSrc = getVideo(watch.videos); // if watch.videos = "video1.mp4"
+  console.log(videoSrc);
   return (
     <>
     <Layout>
@@ -61,7 +64,7 @@ function WatchDetails() {
             <div className='flex flex-row flex-wrap  my-20 mx-auto w-full justify-between md:justify-center gap-4' style={{ padding: '1rem', paddingLeft: '10px', paddingRight: '10px' }}>
               {/*//! middle Circle */}
               <motion.div
-                className="circle absolute top-[-22%] right-[-15%]"
+                className="circle absolute top-[-22%] right-[-15%] md:block hidden"
                 style={{ width: '500px', height: '500px', borderRadius: '50%', backgroundColor: watch.colorOfWatch }}
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
@@ -165,10 +168,36 @@ function WatchDetails() {
           <div>
         </div>
 
+
+
         {watch.caseMaterial && (
           <KeyMaterials  caseMaterial={watch.caseMaterial} />
         )}
         
+
+
+        {videoSrc && (
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 20 }}
+          transition={{ duration: 0.5 }}
+          className="video-container w-full max-w-4xl mx-auto my-10 h-[80vh]"
+        >
+          <video
+            controls
+            width="100%"
+            style={{ borderRadius: "10px" }}
+            autoPlay
+            loop
+          >
+            <source src={videoSrc} />
+            Your browser does not support the video tag.
+          </video>
+        </motion.div>
+      )}
+
+
           </Layout>
     </>
   );
