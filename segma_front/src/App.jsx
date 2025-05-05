@@ -15,28 +15,30 @@ import DashBoard from "./pages/Admin/DashBoard";
 import Login from "./components/Login";
 import SignUpForm from "./components/SignUpForm";
 import Catalogue from "./pages/Catalogue";
+import { AnimatePresence } from 'framer-motion';
+
 function App() {
   return (
-    // <DashBoard />
     <BrowserRouter>
       <ScrollToTop />
-      <Routes>
-        <Route path="/" element={<Home />}></Route>
-        <Route path="details/:id" element={<WatchDetails />} />
-
-        <Route path="/community" element={<Community />} />
-        <Route path="/auctions" element={<Auctions />}>
-          <Route path=":id" element={<Stream />} />
-        </Route>
-        <Route path="/model" element={<Model />} />
-        <Route path="/catalogue" element={<Catalogue/>} />
-        <Route path="/about_us" element={<AboutUs />} />
-        <Route path="/mycart" element={<Cart />} />
-        <Route path="*" element={<NotFound />} />
-        <Route path="/dashboard" element={<DashBoard />} />
-        <Route path="/myprofile" element={<Login />}></Route>
-        <Route path="/signup" element={<SignUpForm />} />
-      </Routes>
+      <AnimatePresence mode="wait">
+        <Routes>
+          <Route path="/" element={<Home />}></Route>
+          <Route path="details/:id" element={<WatchDetails />} />
+          <Route path="/community" element={<Community />} />
+          <Route path="/auctions" element={<Auctions />}>
+            <Route path=":id" element={<Stream />} />
+          </Route>
+          <Route path="/model" element={<Model />} />
+          <Route path="/catalogue" element={<Catalogue/>} />
+          <Route path="/about_us" element={<AboutUs />} />
+          <Route path="/mycart" element={<Cart />} />
+          <Route path="*" element={<NotFound />} />
+          <Route path="/dashboard" element={<DashBoard />} />
+          <Route path="/myprofile" element={<Login />}></Route>
+          <Route path="/signup" element={<SignUpForm />} />
+        </Routes>
+      </AnimatePresence>
     </BrowserRouter>
   );
 }

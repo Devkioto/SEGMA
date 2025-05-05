@@ -1,9 +1,8 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { getImage } from '../utils/imgUtils';
 
-// Custom hook for responsive screen check with debounce
 function useIsMobile(threshold = 800) {
   const [isMobile, setIsMobile] = useState(window.innerWidth <= threshold);
 
@@ -26,6 +25,7 @@ function useIsMobile(threshold = 800) {
 }
 
 function Watch({ WatchList, title, subtitle }) {
+  const navigate = useNavigate();
   const isMobile = useIsMobile();
   const displayedWatches = useMemo(() => (isMobile ? WatchList.slice(0, 6) : WatchList), [isMobile, WatchList]);
 
@@ -41,6 +41,20 @@ function Watch({ WatchList, title, subtitle }) {
       },
     }),
   }), []);
+
+  const handleWatchClick = (e, item) => {
+    const img = e.currentTarget.querySelector('img');
+    const rect = img.getBoundingClientRect();
+    
+    navigate(`/details/${item.id}`, {
+      state: {
+        rect,
+        src: item.src,
+        name: item.title,
+        price: item.price
+      }
+    });
+  };
 
   return (
     <motion.div
@@ -70,35 +84,33 @@ function Watch({ WatchList, title, subtitle }) {
       )}
 
       {displayedWatches.map((item, index) => (
-        <Link to={`/Details/${item.id}`} key={item.id || index}>
-          <motion.div
-            className="cursor-pointer w-[190px] justify-self-center group"
-            id="exclusive__watch__card"
-            custom={index}
-            variants={fadeInUp}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
-          >
-            <img
-              src={getImage(item.src)}
-              loading="lazy"
-              style={{width: '200px', height: 'auto'}}
-              
-              className="w-auto h-auto transition duration-300 ease-in-out group-hover:scale-110"
-              alt={item.name}
-            />
-            <br />
+        <motion.div
+          key={item.id || index}
+          className="cursor-pointer w-[190px] justify-self-center group"
+          id="exclusive__watch__card"
+          custom={index}
+          variants={fadeInUp}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.3 }}
+          onClick={(e) => handleWatchClick(e, item)}
+        >
+          <img
+            src={getImage(item.src)}
+            loading="lazy"
+            style={{width: '200px', height: 'auto'}}
+            className="w-auto h-auto transition duration-300 ease-in-out group-hover:scale-110"
+            alt={item.name}
+          />
+          <br />
 
-            <p className={`w-full text-center transition-transform duration-300 ease-in-out group-hover:scale-110 ${item.title.length > 20 ? 'text-sm' : 'text-lg'} font-semibold text-gray-600`}>
-              {item.title}
-            </p>
-            <p className="text-gray-600 text-lg text-center transition-transform duration-300 ease-in-out group-hover:scale-110">
-              {item.price} $
-            </p>
-
-          </motion.div>
-        </Link>
+          <p className={`w-full text-center transition-transform duration-300 ease-in-out group-hover:scale-110 ${item.title.length > 20 ? 'text-sm' : 'text-lg'} font-semibold text-gray-600`}>
+            {item.title}
+          </p>
+          <p className="text-gray-600 text-lg text-center transition-transform duration-300 ease-in-out group-hover:scale-110">
+            {item.price} $
+          </p>
+        </motion.div>
       ))}
     </motion.div>
   );
