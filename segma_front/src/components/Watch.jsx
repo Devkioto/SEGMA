@@ -98,7 +98,7 @@ function Watch({ WatchList, title, subtitle }) {
           <img
             src={getImage(item.src)}
             loading="lazy"
-            style={{width: '200px', height: 'auto'}}
+            style={{width: '200px', height: '200px'}}
             className="w-auto h-auto transition duration-300 ease-in-out group-hover:scale-110"
             alt={item.name}
           />

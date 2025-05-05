@@ -1,13 +1,11 @@
+body::-webkit-scrollbar {
+    display: none; /* Hide the default scrollbar */
+}
 #horizontal {
     display: flex;
     overflow-x: hidden; /* Hide horizontal overflow */
     min-width: 100vw;
 }
-
-body::-webkit-scrollbar {
-    display: none; /* Hide the default scrollbar */
-}
-
 .content {
     width: 100vw; /* Take full viewport width */
     height: 100vh; /* Take full viewport height */
@@ -28,6 +26,7 @@ body::-webkit-scrollbar {
 .content:nth-child(3) {
     background-color: #F5F5F5;
 }
+
 @media screen and (max-width: 900px) {
     #container__horizontal #horizontal .content_1 img {
         width: 150px;

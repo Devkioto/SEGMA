@@ -14,7 +14,7 @@ import { motion } from "framer-motion";
 import ScrollVedio from "../components/ScrollVedio";
 import RolexHome from "../components/RolexHome";
 import FeaturesHome from "../components/FeaturesHome";
-
+import HorizontalSection from "./HorizontalSection";
 function Home() {
   const [dataWatch, setDataWatch] = useState([]);
 
@@ -92,29 +92,7 @@ function Home() {
         </div>
           {/*//! Horizontale   */}
 
-        <section id="horizontal" className="section">
-          <div className="content content_1">
-            <Watch
-              WatchList={dataWatch}
-              subtitle="Featured Collections"
-              title="Exclusive"
-            />
-          </div>
-          <div className="content">
-            <Watch
-              WatchList={dataWatch}
-              subtitle="Nouveautés"
-              title="New Arrivals"
-            />
-          </div>
-          <div className="content">
-            <Watchbit
-              WatchList={dataWatch}
-              title="Exclusive Auctions"
-              subtitle="Limited Edition Watches"
-            />
-          </div>
-        </section>
+          <HorizontalSection dataWatch={dataWatch} />
       </div>
 
     {/*//! Features Home */}
