@@ -13,7 +13,7 @@ export const fetchCartItems = createAsyncThunk(
       };
     } catch (error) {
       return thunkAPI.rejectWithValue(
-        error.response?.data || "Failed to fetch cart"
+        error.response?.data || "Failed to get your Items!"
       );
     }
   }

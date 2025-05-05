@@ -2,12 +2,18 @@ import React from "react";
 import Layout from "../components/Layout";
 import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowLeft, faCartShopping } from "@fortawesome/free-solid-svg-icons";
+import {
+  faArrowLeft,
+  faCartShopping,
+  faCircleExclamation,
+} from "@fortawesome/free-solid-svg-icons";
 import Cart_Summary from "../components/Cart_Summary";
 import { useCart } from "../hooks/useCart";
 import Loading from "../components/Loading";
 import Cart_watch from "../components/Cart_watch";
+import { motion } from "framer-motion";
 import { getImage } from "../utils/imgUtils";
+import segma_error from "/segma_icons/error-segma.svg";
 
 const Cart = () => {
   const { items, loading, error, total, clearAll } = useCart();
@@ -22,11 +28,10 @@ const Cart = () => {
       </Layout>
     );
   }
-  if (error) return <p>Failed to load cart: {error}</p>;
 
   return (
     <Layout>
-      <div className="relative p-8 top-14">
+      <div className="h-full relative p-8 top-14">
         <div className="w-full flex flex-col items-start gap-2 mb-8 ">
           <Link
             to="/catalogue"
@@ -43,7 +48,18 @@ const Cart = () => {
         </div>
         <div className="w-full min-h-[700px] mb-8 flex flex-col lg:flex-row gap-6">
           <div className="w-full lg:w-2/3 mb-5 flex flex-col bg-white gap-0.5 overflow-hidden">
-            {items.length === 0 ? (
+            {error ? (
+              <div className="w-full h-full p-8 flex flex-col items-center justify-center text-[#6B7280]">
+                <img
+                  src={segma_error}
+                  alt="segma_error"
+                  className="w-[40px] "
+                />
+                <div className="mt-2 text-2xl text-[#C40D2E] animate-pulse">
+                  <p>Oops time out: {error}</p>
+                </div>
+              </div>
+            ) : items.length === 0 ? (
               <div className="w-full h-full p-8 flex flex-col items-center justify-center text-[#6B7280]">
                 <FontAwesomeIcon
                   icon={faCartShopping}
@@ -67,7 +83,7 @@ const Cart = () => {
                     ref={item.ref}
                     price={item.price}
                     quantity={item.quantity}
-                    img={getImage(item.watchImg,'WatchImgs')}
+                    img={getImage(item.watchImg, "WatchImgs")}
                   />
                 );
               })
@@ -77,11 +93,17 @@ const Cart = () => {
 
           <div className="w-full lg:w-1/3 h-full">
             {items.length > 0 && (
-              <button
+              <motion.button
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.5, delay: 0.6 }}
+                aria-label="Clear cart"
                 onClick={clearAll}
-                className="w-full mb-4 py-2 text-center text-[#C40D2E] border border-[#C40D2E] rounded-xs hover:bg-[#C40D2E] hover:text-white transition-colors duration-300 ">
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.95 }}
+                className="w-full mb-4 py-2 text-center text-[#C40D2E] border border-[#C40D2E] rounded-xs hover:bg-[#C40D2E] hover:text-white transition-colors duration-300">
                 Clear Cart
-              </button>
+              </motion.button>
             )}
             <Cart_Summary subTotal={total} />
           </div>

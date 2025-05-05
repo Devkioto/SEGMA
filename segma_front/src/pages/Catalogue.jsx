@@ -102,8 +102,7 @@ function Catalogue() {
   };
 
   return (
-    <>
-      <Header />
+    <Layout>
       <div className="flex flex-col h-[200vh] lg:h-h-screen lg:flex-row">
         {/* Sidebar Filters */}
         <div className="w-full pr-10 pl-10 mt-15 h-auto lg:w-1/4 h-[auto] bg-[#f5f5f5] sticky top-0 shadow-lg">
@@ -260,8 +259,7 @@ function Catalogue() {
 
 
       </div>
-    
-    </>
+    </Layout>
   );
 }
 
