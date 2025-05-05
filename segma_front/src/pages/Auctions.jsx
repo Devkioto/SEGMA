@@ -32,6 +32,13 @@ const Auctions = () => {
 
   useEffect(() => {
     handleBrandChange(selectedBrands);
+        // Set an interval to auto-move the slider
+        const interval = setInterval(() => {
+          setActiveIndex((prevIndex) => (prevIndex + 1) % 3); // Assuming you have 3 slides
+        }, 5000); // Change every 5 seconds
+    
+        // Clear the interval when the component unmounts
+        return () => clearInterval(interval);
   }, [selectedBrands]);
 
   return (
