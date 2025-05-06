@@ -49,7 +49,7 @@ function WatchDetails() {
   const { rect, src } = state || {};
   const imageSrc = getImage(watch.src);
   const moreImgs = getImage(watch.moreImgs);
-  const videoSrc = getVideo(watch.videos);
+  const videoSrc = getVideo(watch.video);
 
   return (
     <Layout>
@@ -161,7 +161,13 @@ function WatchDetails() {
           </div>
           
           {/* Right Column - Product Info */}
-          <div className='w-full md:w-[600px] z-10'>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            transition={{ duration: 0.3 }}
+            className='w-full md:w-[600px] z-10'
+          >
             <h2 className='text-3xl font-bold'>{watch.title}</h2>
             <p className='text-sm text-[#6B7280] mb-4'>{watch.underTitle}</p>
             <p className='mb-2 text-[#C40D2E] text-[25px]'> ${watch.price} <span className='text-sm text-[#6B7280]'>USD</span></p>
@@ -169,14 +175,28 @@ function WatchDetails() {
               <span className='text-[#6B7280]'>Review:</span> <span className='text-[13px]'>{watch.review} {renderStars(watch.review)}</span>
             </p>
             
-            <div className="btn__Add from-center mt-10 mb-8 rounded-[10px] w-full md:w-[400px]">Add to Cart</div>
+            <motion.div
+              initial={{ y: 20, scale: 0.8 }}
+              animate={{ y: 0, scale: 1 }}
+              exit={{ y: 20, scale: 0.8 }}
+              transition={{ duration: 0.3 }}
+              className="btn__Add from-center mt-10 mb-8 rounded-[10px] w-full md:w-[400px]"
+            >
+              Add to Cart
+            </motion.div>
             
             <div className='flex flex-wrap Made__in w-[400px] justify-center md:justify-between'>
               <div className='mr-4 text-[18px]'><FontAwesomeIcon icon={faCheck} className='mr-2 text-[gray]' /> {watch.warranty}-years warranty</div>
               <div className='mr-4 text-[18px]'> <FontAwesomeIcon className='mr-2 text-[gray]' icon={faCheck} /> {watch.madeIn}</div>
             </div>
             
-            <div className="mx-auto mt-5">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3 }}
+              className="mx-auto mt-5"
+            >
               <AccordionItem
                 title="Description"
                 content={watch.description}
@@ -209,8 +229,8 @@ function WatchDetails() {
                   iconClass="plus-icon"
                 />
               )}
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
         </div>
         
         {/* Additional Sections */}
@@ -236,6 +256,7 @@ function WatchDetails() {
             </video>
           </motion.div>
         )}
+        
         {!showAnimatedImage && (
           <div style={{ overflow: 'hidden' }}>
             <motion.div
