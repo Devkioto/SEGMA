@@ -4,21 +4,25 @@ import { motion } from "framer-motion";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowRight } from "@fortawesome/free-solid-svg-icons";
 import { forgetMypassword } from "../services/authApi";
+import useFeedback from "../hooks/useFeedback";
 
 const ForgetPassword = () => {
   const [email, setEmail] = useState("");
+  const {triggerFeedback} = useFeedback()
   const handleForgetPassword = async (e) => {
     e.preventDefault();
     try {
       const res = await forgetMypassword(email);
         if (res.status === 200) {
-            alert(res.data.status);
-        } else {
-            alert("Failed to send password reset link. Please try again.");// will change later
+            triggerFeedback({ message: res.data.status });
         }
     } catch (error) {
       console.error("Error resetting password:", error);
-      alert("Failed to reset password. Please try again.");// will change later
+      if (error.response && error.response.status === 403) {
+        triggerFeedback({ message: "You are already logged in. Please log out to reset your password.", type: "error" });
+      } else {
+        triggerFeedback({ message: error.message || "An unexpected error occurred.", type: "error" });
+      }
     }
   };
 
@@ -57,7 +61,7 @@ const ForgetPassword = () => {
 
           <motion.button
             type="submit"
-            className="mt-6 w-full py-3 border border-gray-400 hover:bg-gray-100 transition rounded text-gray-800 cursor-pointer"
+            className="mt-6 w-full py-3 border border-gray-400 hover:bg-gray-100 hover:text-[#CD402E] hover:border-[#C40D2E] transition rounded text-gray-800 cursor-pointer"
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 1 }}

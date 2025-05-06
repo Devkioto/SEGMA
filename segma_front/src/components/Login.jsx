@@ -60,7 +60,7 @@ function Login(props) {
                 Forgot Your Password?
               </Link>
 
-              <button className="mt-6 w-full py-3 border border-gray-400 hover:bg-gray-100 transition rounded text-gray-800 cursor-pointer">
+              <button className="mt-6 w-full py-3 border border-gray-400 hover:bg-gray-100 hover:text-[#C40D2E] hover:border-[#C40D2E] transition rounded text-gray-800 cursor-pointer">
                 LOGIN
               </button>
             </div>
@@ -82,7 +82,7 @@ function Login(props) {
             </p>
 
             <Link to="/signup">
-              <h1 className="w-full py-3 border border-gray-400 hover:bg-gray-100 transition rounded text-gray-800 text-center">
+              <h1 className="w-full py-3 border border-gray-400 hover:bg-gray-100 hover:text-[#C40D2E] hover:border-[#C40D2E] transition rounded text-gray-800 text-center">
                 SIGN UP
               </h1>
             </Link>

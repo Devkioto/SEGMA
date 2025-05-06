@@ -25,7 +25,7 @@ class AllowGoogleUserWithoutPassword
             }
 
             // Redirect other authenticated users
-            return redirect('/');
+            return redirect()->to(env('FRONTEND_URL') . 'http://localhost:5173');
         }
 
         // Allow guests

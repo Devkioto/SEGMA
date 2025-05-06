@@ -19,6 +19,7 @@ import { AnimatePresence } from "framer-motion";
 import ResetPassword from "./pages/ResetPassword";
 import api from "./services/api";
 import ForgetPassword from "./pages/ForgetPassword";
+import Feedback from "./components/FeedBack";
 
 function App() {
   useEffect(() => {
@@ -33,6 +34,7 @@ function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <Feedback />
       <AnimatePresence mode="wait">
         <Routes>
           <Route path="/" element={<Home />}></Route>
@@ -48,7 +50,7 @@ function App() {
           <Route path="/dashboard" element={<DashBoard />} />
           <Route path="/myprofile" element={<Login />}></Route>
           <Route path="/signup" element={<SignUpForm />} />
-          <Route path="/forgot-password" element={<ForgetPassword/>} />
+          <Route path="/forgot-password" element={<ForgetPassword />} />
           <Route path="/password-reset/:token" element={<ResetPassword />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
