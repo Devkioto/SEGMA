@@ -38,5 +38,6 @@ export const useUser = () => {
     getUser,
     updateUser,
     removeUser,
+    isLoggedIn: !!user,
   };
 };

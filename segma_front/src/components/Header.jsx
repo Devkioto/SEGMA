@@ -16,7 +16,7 @@ import SideMenu_Link from "./SideMenu_Link";
 import Header_IconLink from "./Header_IconLink";
 import Badge from "./Badge";
 import { useCart } from "../hooks/useCart";
-import { Link ,Outlet } from "react-router-dom";
+import { useUser } from "../hooks/useUser";
 
 function Header() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -25,6 +25,7 @@ function Header() {
   const sidebarRef = useRef(null);
   const scrollTimeout = useRef(null);
   const { items } = useCart();
+  const {user} = useUser();
 
   const toggleSidebar = () => {
     setIsSidebarOpen(!isSidebarOpen);
@@ -149,7 +150,7 @@ function Header() {
             <FontAwesomeIcon icon={faShoppingCart} />
             {items.length > 0 && <Badge num={items.length} />}
           </Header_IconLink>
-          <Header_IconLink linkTo="/myprofile">
+          <Header_IconLink linkTo={user ? "/myprofile" : "/login"}>
             <FontAwesomeIcon icon={faUser} />
           </Header_IconLink>
         </div>

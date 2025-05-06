@@ -1,14 +1,13 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { getUser } from "../../services/userApi";
 
-
 export const fetchUser = createAsyncThunk(
   "user/fetchUser",
   async (_, thunkAPI) => {
     try {
       const response = await getUser();
       return {
-        user: response.data,
+        user: response.data.user,
       };
     } catch (error) {
       return thunkAPI.rejectWithValue(
@@ -18,20 +17,24 @@ export const fetchUser = createAsyncThunk(
   }
 );
 
+const initialState = {
+  user: JSON.parse(localStorage.getItem("user")) || null, // Load user data from localStorage
+  loading: true,
+  error: null,
+  hasFetched: false,
+};
+
 const userSlice = createSlice({
   name: "user",
-  initialState: {
-    user: null,
-    loading: true,
-    error: null,
-    hasFetched: false,
-  },
+  initialState,
   reducers: {
     setUser(state, action) {
       state.user = action.payload;
+      localStorage.setItem("user", JSON.stringify(action.payload)); // Save to localStorage
     },
     clearUser(state) {
       state.user = null;
+      localStorage.removeItem("user"); // Remove from localStorage
     },
   },
   extraReducers: (builder) => {
@@ -44,6 +47,9 @@ const userSlice = createSlice({
         state.user = action.payload.user;
         state.loading = false;
         state.hasFetched = true;
+
+        // Save user data to localStorage
+        localStorage.setItem("user", JSON.stringify(action.payload.user));
       })
       .addCase(fetchUser.rejected, (state, action) => {
         state.loading = false;
@@ -52,6 +58,5 @@ const userSlice = createSlice({
   },
 });
 
-export const { setUser , clearUser} =
-  userSlice.actions;
+export const { setUser, clearUser } = userSlice.actions;
 export default userSlice.reducer;

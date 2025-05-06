@@ -42,17 +42,11 @@ class SocialAuthController extends Controller
             Mail::to($user->email)->send(new WelcomeMail($user));
         }
 
-        $user = Auth::user();
+        Auth::login($user);
+
+        cookie()->queue(cookie('googleAuth', true, 5)); // expires in 5 minutes
 
         // You can include the id, name, email, and other basic profile info
-        return response()->json([
-            'user' => [
-                'id' => $user->id,
-                'first_name' => $user->first_name,
-                'email' => $user->email,
-                'profile_img' => $user->profile_img,
-            ],
-            'message' => 'Successfully logged in',
-        ]);
+        return redirect(config('app.frontend_url'));
     }
 }

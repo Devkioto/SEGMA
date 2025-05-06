@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import api from "../services/api";
-import { getCookie } from "../utils/cookieUtils";
+import { getCookie, deleteCookie } from "../utils/cookieUtils";
 import useFeedback from "./useFeedback";
 
 const useAppBootstrap = () => {
@@ -15,10 +15,14 @@ const useAppBootstrap = () => {
         console.error("Error setting CSRF cookie:", error);
       }
 
-      if (getCookie("reset_email_sent")) {
+      const resetEmailSent = decodeURIComponent(getCookie("reset_email_sent") || "");
+
+      if (resetEmailSent) {
         triggerFeedback({
           message: "We have sent you an email to set a password.",
         });
+
+        deleteCookie("reset_email_sent");
       }
     };
 

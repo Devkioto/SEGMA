@@ -20,6 +20,7 @@ import ResetPassword from "./pages/ResetPassword";
 import ForgetPassword from "./pages/ForgetPassword";
 import Feedback from "./components/FeedBack";
 import useAppBootstrap from "./hooks/useAppBootstrap";
+import Profile from "./pages/Profile";
 
 function App() {
   useAppBootstrap();
@@ -41,7 +42,8 @@ function App() {
           <Route path="/about_us" element={<AboutUs />} />
           <Route path="/mycart" element={<Cart />} />
           <Route path="/dashboard" element={<DashBoard />} />
-          <Route path="/myprofile" element={<Login />}></Route>
+          <Route path="/myprofile" element={<Profile />} />
+          <Route path="/login" element={<Login />}></Route>
           <Route path="/signup" element={<SignUpForm />} />
           <Route path="/forgot-password" element={<ForgetPassword />} />
           <Route path="/password-reset/:token" element={<ResetPassword />} />

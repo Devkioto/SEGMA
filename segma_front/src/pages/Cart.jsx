@@ -5,7 +5,6 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faArrowLeft,
   faCartShopping,
-  faCircleExclamation,
 } from "@fortawesome/free-solid-svg-icons";
 import Cart_Summary from "../components/Cart_Summary";
 import { useCart } from "../hooks/useCart";

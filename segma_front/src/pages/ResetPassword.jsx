@@ -36,7 +36,7 @@ const ResetPassword = () => {
       if (already_logged_in) {
         navigate("/");
       } else {
-        navigate("/myprofile");
+        navigate("/login");//pending modification
       }
     } catch (error) {
       console.error("Error resetting password:", error);

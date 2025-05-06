@@ -7,17 +7,18 @@ import { faFacebookF, faGoogle } from "@fortawesome/free-brands-svg-icons";
 import { useUser } from "../hooks/useUser";
 import { login } from "../services/authApi";
 import useFeedback from "../hooks/useFeedback";
+import ManageSuccessLogin from "./ManageSuccessLogin";
 function Login(props) {
   const segma_api_url = import.meta.env.VITE_API_URL;
   const [user, setuser] = useState({ email: "", password: "" });
-  const { setUser } = useUser();
+  const { updateUser } = useUser();
   const { triggerFeedback } = useFeedback();
   const handleLogin = async (e) => {
     e.preventDefault();
     try {
       const res = await login(user);
       if (res.status === 200) {
-        setUser(res.data.user);
+        updateUser(res.data.user);
         Navigate("/", { replace: true });
       } else {
         console.error("Login failed:", res.data.message);
@@ -44,6 +45,7 @@ function Login(props) {
 
   return (
     <Layout>
+      <ManageSuccessLogin />
       <motion.div
         className="flex flex-col items-center min-h-[100vh] bg-white font-sans pt-12"
         initial={{ opacity: 0 }}
@@ -87,6 +89,7 @@ function Login(props) {
                 <input
                   type="password"
                   id="password"
+                  autoComplete="current-password"
                   value={user.password}
                   onChange={(e) =>
                     setuser({ ...user, password: e.target.value })
