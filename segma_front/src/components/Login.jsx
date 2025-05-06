@@ -1,11 +1,47 @@
-import React from "react";
+import React, { useState } from "react";
 import Layout from "./Layout";
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFacebookF, faGoogle } from "@fortawesome/free-brands-svg-icons";
+import { useUser } from "../hooks/useUser";
+import { login } from "../services/authApi";
+import useFeedback from "../hooks/useFeedback";
 function Login(props) {
   const segma_api_url = import.meta.env.VITE_API_URL;
+  const [user, setuser] = useState({ email: "", password: "" });
+  const { setUser } = useUser();
+  const { triggerFeedback } = useFeedback();
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    try {
+      const res = await login(user);
+      if (res.status === 200) {
+        setUser(res.data.user);
+        Navigate("/", { replace: true });
+      } else {
+        console.error("Login failed:", res.data.message);
+      }
+    } catch (error) {
+      console.error("Login error:", error);
+      if (error.response && error.response.status === 422) {
+        triggerFeedback({
+          message: "Invalid credentials. Please try again.",
+          type: "error",
+        });
+      } else if (error.response && error.response.status === 403) {
+        triggerFeedback({
+          message: "You are already logged in.",
+          type: "error",
+        });
+      } else
+        triggerFeedback({
+          message: error.message || "An unexpected error occurred.",
+          type: "error",
+        });
+    }
+  };
+
   return (
     <Layout>
       <motion.div
@@ -27,7 +63,7 @@ function Login(props) {
               I HAVE AN ACCOUNT
             </h2>
 
-            <div className="flex flex-col gap-4">
+            <form className="flex flex-col gap-4">
               <div className="flex flex-col">
                 <label htmlFor="email" className="text-sm text-gray-600 mb-1">
                   Email *
@@ -35,6 +71,8 @@ function Login(props) {
                 <input
                   type="email"
                   id="email"
+                  value={user.email}
+                  onChange={(e) => setuser({ ...user, email: e.target.value })}
                   placeholder="Enter your email"
                   className="p-3 border border-gray-300 rounded bg-gray-100 focus:outline-none focus:ring-2 focus:ring-red-400"
                 />
@@ -49,6 +87,10 @@ function Login(props) {
                 <input
                   type="password"
                   id="password"
+                  value={user.password}
+                  onChange={(e) =>
+                    setuser({ ...user, password: e.target.value })
+                  }
                   placeholder="Enter your password"
                   className="p-3 border border-gray-300 rounded bg-gray-100 focus:outline-none focus:ring-2 focus:ring-red-400"
                 />
@@ -60,10 +102,13 @@ function Login(props) {
                 Forgot Your Password?
               </Link>
 
-              <button className="mt-6 w-full py-3 border border-gray-400 hover:bg-gray-100 hover:text-[#C40D2E] hover:border-[#C40D2E] transition rounded text-gray-800 cursor-pointer">
+              <button
+                onClick={handleLogin}
+                type="button"
+                className="mt-6 w-full py-3 border border-gray-400 hover:bg-gray-100 hover:text-[#C40D2E] hover:border-[#C40D2E] transition rounded text-gray-800 cursor-pointer">
                 LOGIN
               </button>
-            </div>
+            </form>
           </motion.div>
 
           {/* Sign Up Section */}

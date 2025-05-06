@@ -4,7 +4,7 @@ import postReducer from "../features/post/postSlice";
 import watchReducer from "../features/watch/watchSlice";
 import auctionReducer from "../features/auction/auctionSlice"
 import feedbackReducer from "../features/feedback/feedbackSlice";
-// import userReducer from '../features/user/userSlice';
+import userReducer from '../features/user/userSlice';
 // import productReducer from '../features/products/productSlice';
 export const store = configureStore({
   reducer: {
@@ -13,7 +13,7 @@ export const store = configureStore({
     post: postReducer,
     auction:auctionReducer,
     feedback: feedbackReducer,
-    // user: userReducer,
+    user: userReducer,
     // products: productReducer,
   },
 });

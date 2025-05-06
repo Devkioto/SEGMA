@@ -27,7 +27,7 @@ class CustomAuthenticate
             }
 
             // Fallback for non-JSON requests (redirect to login)
-            return redirect()->route('login');
+            return redirect()->to(env('FRONTEND_URL','localhost:5173').'/myprofile');
         }
 
         return $next($request);

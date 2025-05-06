@@ -17,20 +17,13 @@ import SignUpForm from "./components/SignUpForm";
 import Catalogue from "./pages/Catalogue";
 import { AnimatePresence } from "framer-motion";
 import ResetPassword from "./pages/ResetPassword";
-import api from "./services/api";
 import ForgetPassword from "./pages/ForgetPassword";
 import Feedback from "./components/FeedBack";
+import useAppBootstrap from "./hooks/useAppBootstrap";
 
 function App() {
-  useEffect(() => {
-    try {
-      api.get("/sanctum/csrf-cookie").then(() => {
-        console.log("CSRF cookie set successfully.");
-      });
-    } catch (error) {
-      console.error("Error setting CSRF cookie:", error);
-    }
-  });
+  useAppBootstrap();
+
   return (
     <BrowserRouter>
       <ScrollToTop />

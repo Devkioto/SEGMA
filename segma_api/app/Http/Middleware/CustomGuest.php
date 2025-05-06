@@ -20,7 +20,7 @@ class CustomGuest
             }
 
             // Redirect to a default page for guests
-            return redirect()->route('home'); // Or any route you want for authenticated users
+            return redirect()->to(env('FRONTEND_URL','localhost:5173')); // Or any route you want for authenticated users
         }
 
         return $next($request);

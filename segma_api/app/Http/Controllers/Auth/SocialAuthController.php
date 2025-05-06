@@ -14,37 +14,45 @@ use Illuminate\Support\Facades\Password;
 class SocialAuthController extends Controller
 {
 
-public function redirectToGoogle()
-{
-    return Socialite::driver('google')->redirect();
-}
-
-public function handleGoogleCallback()
-{
-    $googleUser = Socialite::driver('google')->stateless()->user();
-
-    $user = User::updateOrCreate(
-        ['email' => $googleUser->getEmail()],
-        [
-            'first_name' => $googleUser->getName(),
-            'google_id' => $googleUser->getId(),
-            'profile_img' => $googleUser->getAvatar(),
-            'email_verified_at' => now(), // Mark email as verified
-        ]
-    );
-    
-    if ($user->password === null){
-        Password::sendResetLink(['email' => $user->email]);
-        cookie()->queue(cookie('reset_email_sent', true, 5)); // expires in 5 minutes
-    }
-    if ($user->wasRecentlyCreated) {
-        // Send welcome mail
-        Mail::to($user->email)->send(new WelcomeMail($user));
+    public function redirectToGoogle()
+    {
+        return Socialite::driver('google')->redirect();
     }
 
-    Auth::login($user);
+    public function handleGoogleCallback()
+    {
+        $googleUser = Socialite::driver('google')->user();
 
-    return redirect()->to(env('FRONTEND_URL','http://localhost:5173')); 
-}
+        $user = User::updateOrCreate(
+            ['email' => $googleUser->getEmail()],
+            [
+                'first_name' => $googleUser->getName(),
+                'google_id' => $googleUser->getId(),
+                'profile_img' => $googleUser->getAvatar(),
+                'email_verified_at' => now(), // Mark email as verified
+            ]
+        );
 
+        if ($user->password === null) {
+            Password::sendResetLink(['email' => $user->email]);
+            cookie()->queue(cookie('reset_email_sent', true, 5)); // expires in 5 minutes
+        }
+        if ($user->wasRecentlyCreated) {
+            // Send welcome mail
+            Mail::to($user->email)->send(new WelcomeMail($user));
+        }
+
+        $user = Auth::user();
+
+        // You can include the id, name, email, and other basic profile info
+        return response()->json([
+            'user' => [
+                'id' => $user->id,
+                'first_name' => $user->first_name,
+                'email' => $user->email,
+                'profile_img' => $user->profile_img,
+            ],
+            'message' => 'Successfully logged in',
+        ]);
+    }
 }
