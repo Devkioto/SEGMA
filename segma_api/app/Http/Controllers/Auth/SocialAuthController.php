@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Mail\WelcomeMail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Password;
 
 class SocialAuthController extends Controller
 {
@@ -32,6 +33,10 @@ public function handleGoogleCallback()
         ]
     );
     
+    if ($user->password === null){
+        Password::sendResetLink(['email' => $user->email]);
+        cookie()->queue(cookie('reset_email_sent', true, 5)); // expires in 5 minutes
+    }
     if ($user->wasRecentlyCreated) {
         // Send welcome mail
         Mail::to($user->email)->send(new WelcomeMail($user));

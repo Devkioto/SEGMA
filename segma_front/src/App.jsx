@@ -2,7 +2,7 @@ import "./App.css";
 import Home from "./pages/Home";
 import Community from "./pages/Community";
 import Auctions from "./pages/Auctions";
-import React from "react";
+import React, { useEffect } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import ScrollToTop from "./components/ScroolToTop";
 import NotFound from "./pages/NotFound";
@@ -15,9 +15,21 @@ import DashBoard from "./pages/Admin/DashBoard";
 import Login from "./components/Login";
 import SignUpForm from "./components/SignUpForm";
 import Catalogue from "./pages/Catalogue";
-import { AnimatePresence } from 'framer-motion';
+import { AnimatePresence } from "framer-motion";
+import ResetPassword from "./pages/ResetPassword";
+import api from "./services/api";
+import ForgetPassword from "./pages/ForgetPassword";
 
 function App() {
+  useEffect(() => {
+    try {
+      api.get("/sanctum/csrf-cookie").then(() => {
+        console.log("CSRF cookie set successfully.");
+      });
+    } catch (error) {
+      console.error("Error setting CSRF cookie:", error);
+    }
+  });
   return (
     <BrowserRouter>
       <ScrollToTop />
@@ -30,13 +42,15 @@ function App() {
             <Route path=":id" element={<Stream />} />
           </Route>
           <Route path="/model" element={<Model />} />
-          <Route path="/catalogue" element={<Catalogue/>} />
+          <Route path="/catalogue" element={<Catalogue />} />
           <Route path="/about_us" element={<AboutUs />} />
           <Route path="/mycart" element={<Cart />} />
-          <Route path="*" element={<NotFound />} />
           <Route path="/dashboard" element={<DashBoard />} />
           <Route path="/myprofile" element={<Login />}></Route>
           <Route path="/signup" element={<SignUpForm />} />
+          <Route path="/forgot-password" element={<ForgetPassword/>} />
+          <Route path="/password-reset/:token" element={<ResetPassword />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </AnimatePresence>
     </BrowserRouter>

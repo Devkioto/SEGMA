@@ -1,12 +1,14 @@
 import axios from "axios";
+import { getCookie } from "../utils/cookieUtils";
 
 const baseURL = import.meta.env.VITE_API_URL;
 const api = axios.create({
-  baseURL: baseURL, // or just '/api' in dev
-//   withCredentials: true, // if you use cookies / sessions
+  baseURL: baseURL, 
+  withCredentials: true,
   headers: {
     "Content-Type": "application/json",
-    // send token
+    "Accept":"application/json",
+    "X-XSRF-TOKEN": decodeURIComponent(getCookie("XSRF-TOKEN")),
   },
 });
 

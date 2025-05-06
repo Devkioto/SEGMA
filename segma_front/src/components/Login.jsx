@@ -1,31 +1,37 @@
-import React from 'react';
-import Layout from './Layout';
-import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
+import React from "react";
+import Layout from "./Layout";
+import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faFacebookF, faGoogle } from "@fortawesome/free-brands-svg-icons";
 function Login(props) {
+  const segma_api_url = import.meta.env.VITE_API_URL;
   return (
     <Layout>
       <motion.div
         className="flex flex-col items-center min-h-[100vh] bg-white font-sans pt-12"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.5 }}
-      >
-        <h1 className="text-[36px]  text-[#C6002F] mt-18 tracking-[0.2em]">MY SEGMA</h1>
+        transition={{ duration: 0.5 }}>
+        <h1 className="text-[36px]  text-[#C6002F] mt-18 tracking-[0.2em]">
+          MY SEGMA
+        </h1>
 
         <div className="flex flex-col md:flex-row justify-center mt-12 w-11/12 max-w-5xl">
-          {/* Login Section */}
           <motion.div
             className="flex-1 p-6"
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-          >
-            <h2 className="text-lg font-semibold text-gray-800 mb-6">I HAVE AN ACCOUNT</h2>
+            transition={{ duration: 0.5, delay: 0.2 }}>
+            <h2 className="text-lg font-semibold text-gray-800 mb-6">
+              I HAVE AN ACCOUNT
+            </h2>
 
             <div className="flex flex-col gap-4">
               <div className="flex flex-col">
-                <label htmlFor="email" className="text-sm text-gray-600 mb-1">Email *</label>
+                <label htmlFor="email" className="text-sm text-gray-600 mb-1">
+                  Email *
+                </label>
                 <input
                   type="email"
                   id="email"
@@ -35,7 +41,11 @@ function Login(props) {
               </div>
 
               <div className="flex flex-col">
-                <label htmlFor="password" className="text-sm text-gray-600 mb-1">Password *</label>
+                <label
+                  htmlFor="password"
+                  className="text-sm text-gray-600 mb-1">
+                  Password *
+                </label>
                 <input
                   type="password"
                   id="password"
@@ -44,9 +54,13 @@ function Login(props) {
                 />
               </div>
 
-              <a href="#" className="text-sm text-gray-700 underline mt-2 w-max hover:text-[#C6002F] transition">Forgot Your Password?</a>
+              <Link
+                to="/forgot-password"
+                className="text-sm text-gray-700 underline mt-2 w-max hover:text-[#C6002F] transition">
+                Forgot Your Password?
+              </Link>
 
-              <button className="mt-6 w-full py-3 border border-gray-400 hover:bg-gray-100 transition rounded text-gray-800">
+              <button className="mt-6 w-full py-3 border border-gray-400 hover:bg-gray-100 transition rounded text-gray-800 cursor-pointer">
                 LOGIN
               </button>
             </div>
@@ -57,17 +71,40 @@ function Login(props) {
             className="flex-1 p-6"
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.4 }}
-          >
-            <h2 className="text-lg font-semibold text-gray-800 mb-6">I DON'T HAVE AN ACCOUNT</h2>
+            transition={{ duration: 0.5, delay: 0.4 }}>
+            <h2 className="text-lg font-semibold text-gray-800 mb-6">
+              I DON'T HAVE AN ACCOUNT
+            </h2>
 
             <p className="text-gray-600 text-base mb-8">
-              Create an account to benefit from our exclusive services and keep up to date with our latest publications.
+              Create an account to benefit from our exclusive services and keep
+              up to date with our latest publications.
             </p>
 
             <Link to="/signup">
-             <h1 className='w-full py-3 border border-gray-400 hover:bg-gray-100 transition rounded text-gray-800 text-center'>SIGN UP</h1>
+              <h1 className="w-full py-3 border border-gray-400 hover:bg-gray-100 transition rounded text-gray-800 text-center">
+                SIGN UP
+              </h1>
             </Link>
+            <div className="flex gap-4 mt-4">
+              <a href={`${segma_api_url}/login/google`} className="w-full">
+                <button
+                  type="button"
+                  className="w-full py-3 border border-gray-400 hover:bg-gray-100 hover:text-[#C40D2E] hover:border-[#C40D2E] transition rounded text-gray-800 flex items-center justify-center gap-2 cursor-pointer">
+                  <FontAwesomeIcon icon={faGoogle} />
+                  Google
+                </button>
+              </a>
+
+              <a href={`${segma_api_url}/login/facebook`} className="w-full">
+                <button
+                  type="button"
+                  className="w-full py-3 border border-gray-400 hover:bg-gray-100  hover:text-[#C40D2E] hover:border-[#C40D2E] transition rounded text-gray-800 flex items-center justify-center gap-2 cursor-pointer">
+                  <FontAwesomeIcon icon={faFacebookF} />
+                  Facebook
+                </button>
+              </a>
+            </div>
           </motion.div>
         </div>
       </motion.div>
