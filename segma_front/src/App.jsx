@@ -19,15 +19,15 @@ import { AnimatePresence } from "framer-motion";
 import ResetPassword from "./pages/ResetPassword";
 import ForgetPassword from "./pages/ForgetPassword";
 import Feedback from "./components/FeedBack";
-import useAppBootstrap from "./hooks/useAppBootstrap";
 import Profile from "./pages/Profile";
+import ManageSuccessLogin from "./components/ManageSuccessLogin";
+import UserWatcher from "./components/UserWatcher";
 
 function App() {
-  useAppBootstrap();
-
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <UserWatcher />
       <Feedback />
       <AnimatePresence mode="wait">
         <Routes>
@@ -43,7 +43,11 @@ function App() {
           <Route path="/mycart" element={<Cart />} />
           <Route path="/dashboard" element={<DashBoard />} />
           <Route path="/myprofile" element={<Profile />} />
-          <Route path="/login" element={<Login />}></Route>
+          <Route path="/login" element={<Login />} />
+          <Route
+            path="/login-google-success"
+            element={<ManageSuccessLogin />}
+          />
           <Route path="/signup" element={<SignUpForm />} />
           <Route path="/forgot-password" element={<ForgetPassword />} />
           <Route path="/password-reset/:token" element={<ResetPassword />} />

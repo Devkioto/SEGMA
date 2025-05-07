@@ -1,19 +1,16 @@
 import { useEffect } from "react";
-import api from "../services/api";
 import { getCookie, deleteCookie } from "../utils/cookieUtils";
-import useFeedback from "./useFeedback";
+import useFeedback from "../hooks/useFeedback";
+import { useUser } from "../hooks/useUser";
+import fetchCsrf from "../utils/fetchCsrf";
 
-const useAppBootstrap = () => {
+const UserWatcher = () => {
   const { triggerFeedback } = useFeedback();
+  const { user } = useUser();
 
   useEffect(() => {
-    const init = async () => {
-      try {
-        await api.get("/sanctum/csrf-cookie");
-        console.log("CSRF cookie set successfully.");
-      } catch (error) {
-        console.error("Error setting CSRF cookie:", error);
-      }
+    const bootstrap = async () => {
+      await fetchCsrf(); // fetch fresh CSRF cookie when user changes
 
       const resetEmailSent = decodeURIComponent(getCookie("reset_email_sent") || "");
 
@@ -26,8 +23,10 @@ const useAppBootstrap = () => {
       }
     };
 
-    init();
-  }, []);
+    bootstrap();
+  }, [user]);
+
+  return null;
 };
 
-export default useAppBootstrap;
+export default UserWatcher;

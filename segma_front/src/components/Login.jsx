@@ -1,17 +1,17 @@
 import React, { useState } from "react";
 import Layout from "./Layout";
 import { motion } from "framer-motion";
-import { Link, Navigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFacebookF, faGoogle } from "@fortawesome/free-brands-svg-icons";
 import { useUser } from "../hooks/useUser";
 import { login } from "../services/authApi";
 import useFeedback from "../hooks/useFeedback";
-import ManageSuccessLogin from "./ManageSuccessLogin";
-function Login(props) {
+function Login() {
   const segma_api_url = import.meta.env.VITE_API_URL;
   const [user, setuser] = useState({ email: "", password: "" });
   const { updateUser } = useUser();
+  const navigate = useNavigate();
   const { triggerFeedback } = useFeedback();
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -19,7 +19,7 @@ function Login(props) {
       const res = await login(user);
       if (res.status === 200) {
         updateUser(res.data.user);
-        Navigate("/", { replace: true });
+        navigate("/", { replace: true });
       } else {
         console.error("Login failed:", res.data.message);
       }
@@ -45,7 +45,6 @@ function Login(props) {
 
   return (
     <Layout>
-      <ManageSuccessLogin />
       <motion.div
         className="flex flex-col items-center min-h-[100vh] bg-white font-sans pt-12"
         initial={{ opacity: 0 }}

@@ -47,6 +47,6 @@ class SocialAuthController extends Controller
         cookie()->queue(cookie('googleAuth', true, 5)); // expires in 5 minutes
 
         // You can include the id, name, email, and other basic profile info
-        return redirect(config('app.frontend_url'));
+        return redirect(config('app.frontend_url').'/login-google-success');
     }
 }

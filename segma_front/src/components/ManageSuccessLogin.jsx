@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { useUser } from "../hooks/useUser";
 import useFeedback from "../hooks/useFeedback";
 import { deleteCookie, getCookie } from "../utils/cookieUtils";
@@ -6,13 +7,16 @@ import { deleteCookie, getCookie } from "../utils/cookieUtils";
 const ManageSuccessLogin = () => {
   const { getUser, error } = useUser();
   const { triggerFeedback } = useFeedback();
+  const navigate = useNavigate();
 
   useEffect(() => {
-    if (decodeURIComponent(getCookie("googleAuth"))) {
+    const cookie = getCookie("googleAuth");
+    if (decodeURIComponent(cookie)) {
       getUser();
       deleteCookie("googleAuth");
+      navigate("/", { replace: true });
     }
-  }, []);
+  }, [getUser, navigate]);
 
   useEffect(() => {
     if (error) {
@@ -21,7 +25,7 @@ const ManageSuccessLogin = () => {
         type: "error",
       });
     }
-  }, [error]);
+  }, [error, triggerFeedback]);
 
   return null;
 };
