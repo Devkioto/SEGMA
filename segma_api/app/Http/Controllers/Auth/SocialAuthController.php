@@ -44,9 +44,43 @@ class SocialAuthController extends Controller
 
         Auth::login($user);
 
-        cookie()->queue(cookie('googleAuth', true, 5)); // expires in 5 minutes
+        cookie()->queue(cookie('socialAuth', true, 5)); // expires in 5 minutes
 
         // You can include the id, name, email, and other basic profile info
-        return redirect(config('app.frontend_url').'/login-google-success');
+        return redirect(config('app.frontend_url').'/login-social-success');
+    }
+
+    public function redirectToFacebook()  {
+        return Socialite::driver(('facebook'))->redirect();
+    }
+
+    public function handleFacebookCallback() {
+        $facebookUser = Socialite::driver('facebook')->user();
+
+        $user = User::updateOrCreate(
+            ['email' => $facebookUser->getEmail()],
+            [
+                'first_name' => $facebookUser->getName(),
+                'facebook_id' => $facebookUser->getId(),
+                'profile_img' => $facebookUser->getAvatar(),
+                'email_verified_at' => now(), // Mark email as verified
+            ]
+        );
+
+        if ($user->password === null) {
+            Password::sendResetLink(['email' => $user->email]);
+            cookie()->queue(cookie('reset_email_sent', true, 5)); // expires in 5 minutes
+        }
+        if ($user->wasRecentlyCreated) {
+            // Send welcome mail
+            Mail::to($user->email)->send(new WelcomeMail($user));
+        }
+
+        Auth::login($user);
+
+        cookie()->queue(cookie('socialAuth', true, 5)); // expires in 5 minutes
+
+        // You can include the id, name, email, and other basic profile info
+        return redirect(config('app.frontend_url').'/login-social-success');
     }
 }

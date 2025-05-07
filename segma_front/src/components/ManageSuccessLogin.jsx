@@ -10,10 +10,10 @@ const ManageSuccessLogin = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const cookie = getCookie("googleAuth");
+    const cookie = getCookie("socialAuth");
     if (decodeURIComponent(cookie)) {
       getUser();
-      deleteCookie("googleAuth");
+      deleteCookie("socialAuth");
       navigate("/", { replace: true });
     }
   }, [getUser, navigate]);

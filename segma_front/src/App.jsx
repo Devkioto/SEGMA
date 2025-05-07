@@ -45,7 +45,7 @@ function App() {
           <Route path="/myprofile" element={<Profile />} />
           <Route path="/login" element={<Login />} />
           <Route
-            path="/login-google-success"
+            path="/login-social-success"
             element={<ManageSuccessLogin />}
           />
           <Route path="/signup" element={<SignUpForm />} />
