@@ -28,12 +28,12 @@ public function handleGoogleCallback()
             'first_name' => $googleUser->getName(),
             'google_id' => $googleUser->getId(),
             'profile_img' => $googleUser->getAvatar(),
-            'email_verified_at' => now(), // Mark email as verified
+            'email_verified_at' => now(), //? Mark email as verified
         ]
     );
     
     if ($user->wasRecentlyCreated) {
-        // Send welcome mail
+        // Send welcome mail 
         Mail::to($user->email)->send(new WelcomeMail($user));
     }
 

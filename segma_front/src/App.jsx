@@ -16,13 +16,16 @@ import Login from "./components/Login";
 import SignUpForm from "./components/SignUpForm";
 import Catalogue from "./pages/Catalogue";
 import { AnimatePresence } from 'framer-motion';
-
+import ChatBox from "./components/ChatBox";
+// import JewelryTryOn from "./components/JewelryTryOn";
 function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
       <AnimatePresence mode="wait">
         <Routes>
+
+          <Route path="Chatbox" element={<ChatBox />}></Route>
           <Route path="/" element={<Home />}></Route>
           <Route path="details/:id" element={<WatchDetails />} />
           <Route path="/community" element={<Community />} />

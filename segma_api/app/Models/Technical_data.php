@@ -10,8 +10,17 @@ class Technical_data extends Model
 
     protected $guarded = ['id'];
 
+    protected $fillable = [
+        'description',
+        'case_material',
+        'technical_data',
+        'feature',
+    ];
+
     public function watch()
     {
         return $this->belongsTo(Watch::class);
     }
 }
+
+
