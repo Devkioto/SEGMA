@@ -1,23 +1,23 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { getCartItems } from "../../services/cartApi";
-import { calculateTotal } from "../../utils/cartUtils";
+import { calculateTotal, getCartItemsFromCookie, syncToCookie } from "../../utils/cartUtils";
 
 export const fetchCartItems = createAsyncThunk(
   "cart/fetchCartItems",
   async (_, thunkAPI) => {
     try {
-      const response = await getCartItems();
+      const items = getCartItemsFromCookie();
       return {
-        items: response.data,
-        total: calculateTotal(response.data),
+        items,
+        total: calculateTotal(items),
       };
     } catch (error) {
-      return thunkAPI.rejectWithValue(
-        error.response?.data || "Failed to get your Items!"
-      );
+      return thunkAPI.rejectWithValue("Failed to read cart from cookie.");
     }
   }
 );
+
+
 
 const cartSlice = createSlice({
   name: "cart",
@@ -31,9 +31,12 @@ const cartSlice = createSlice({
   reducers: {
     addToCart(state, action) {
       state.items.push(action.payload);
+      syncToCookie(state.items);
+      state.total = calculateTotal(state.items);
     },
     removeFromCart(state, action) {
       state.items = state.items.filter((item) => item.id !== action.payload);
+      syncToCookie(state.items);
       state.total = calculateTotal(state.items);
     },
     updateQuantity: (state, action) => {
