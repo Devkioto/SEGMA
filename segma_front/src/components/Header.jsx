@@ -25,7 +25,7 @@ function Header() {
   const sidebarRef = useRef(null);
   const scrollTimeout = useRef(null);
   const { items } = useCart();
-  const {user} = useUser();
+  const { user, isLoggedIn } = useUser();
 
   const toggleSidebar = () => {
     setIsSidebarOpen(!isSidebarOpen);
@@ -96,25 +96,19 @@ function Header() {
         id="header"
         className="h-14 bg-[#F9FAFB] shadow-md fixed w-full top-0 z-50 px-5 flex items-center justify-between select-none"
         animate={{ y: showNavbar ? 0 : -100 }}
-        transition={{ duration: 0.5 }}
-      >
+        transition={{ duration: 0.5 }}>
         {/* Left Side */}
         <div className="flex items-center gap-4 mr-2">
           <motion.button
             className="text-[#C40D2E] text-xl cursor-pointer"
-            onClick={toggleSidebar}
-          >
+            onClick={toggleSidebar}>
             <motion.div
               animate={{
                 rotate: isSidebarOpen ? 180 : 0,
                 scale: isSidebarOpen ? 1.2 : 1,
               }}
-              transition={{ duration: 0.3 }}
-            >
-              <FontAwesomeIcon
-                className="w-6 h-6"
-                icon={faBars}
-              />
+              transition={{ duration: 0.3 }}>
+              <FontAwesomeIcon className="w-6 h-6" icon={faBars} />
             </motion.div>
           </motion.button>
 
@@ -150,8 +144,16 @@ function Header() {
             <FontAwesomeIcon icon={faShoppingCart} />
             {items.length > 0 && <Badge num={items.length} />}
           </Header_IconLink>
-          <Header_IconLink linkTo={user ? "/myprofile" : "/login"}>
-            <FontAwesomeIcon icon={faUser} />
+          <Header_IconLink linkTo="/myprofile">
+            {isLoggedIn ? (
+              <img
+                src={user.profile_img}
+                alt="Profile"
+                className="w-6 h-6 rounded-full"
+              />
+            ) : (
+              <FontAwesomeIcon icon={faUser}/>
+            )}
           </Header_IconLink>
         </div>
       </motion.div>
@@ -186,13 +188,11 @@ function Header() {
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ duration: 0.3 }}
-              className="w-full h-screen sm:w-85 bg-white fixed z-960 p-6 shadow-md select-none"
-            >
+              className="w-full h-screen sm:w-85 bg-white fixed z-960 p-6 shadow-md select-none">
               <div className="flex justify-end">
                 <button
                   onClick={toggleSidebar}
-                  className="text-[#C40D2E] text-2xl cursor-pointer"
-                >
+                  className="text-[#C40D2E] text-2xl cursor-pointer">
                   <FontAwesomeIcon icon={faTimes} />
                 </button>
               </div>
@@ -212,8 +212,7 @@ function Header() {
                       initial={{ opacity: 0, x: -20 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ duration: 0.3, delay: i * 0.1 }}
-                      key={i}
-                    >
+                      key={i}>
                       <SideMenu_Link
                         linkKey={i}
                         linkName={item[0]}
@@ -230,8 +229,7 @@ function Header() {
                   <motion.div
                     initial={{ opacity: 0, x: -20 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.3, delay: 0.6 }}
-                  >
+                    transition={{ duration: 0.3, delay: 0.6 }}>
                     <SideMenu_Link
                       linkKey="dashboard"
                       linkName="Add Watch"

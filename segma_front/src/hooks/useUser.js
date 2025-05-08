@@ -18,7 +18,7 @@ export const useUser = () => {
 
   const getUser = useCallback(() => {
     dispatch(fetchUser());
-  }, [dispatch, hasFetched]);
+  }, [dispatch]);
 
   const updateUser = useCallback(
     (user) => {
@@ -38,6 +38,6 @@ export const useUser = () => {
     getUser,
     updateUser,
     removeUser,
-    isLoggedIn: !!user,
+    isLoggedIn: hasFetched && user !== null,
   };
 };

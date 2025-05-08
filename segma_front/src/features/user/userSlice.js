@@ -19,7 +19,7 @@ export const fetchUser = createAsyncThunk(
 
 const initialState = {
   user: JSON.parse(localStorage.getItem("user")) || null, // Load user data from localStorage
-  loading: true,
+  loading: !localStorage.getItem("user"),
   error: null,
   hasFetched: false,
 };
@@ -30,11 +30,13 @@ const userSlice = createSlice({
   reducers: {
     setUser(state, action) {
       state.user = action.payload;
+      state.hasFetched = true; // Set hasFetched to true when user is set
       localStorage.setItem("user", JSON.stringify(action.payload)); // Save to localStorage
     },
     clearUser(state) {
       state.user = null;
-      localStorage.removeItem("user"); // Remove from localStorage
+      state.hasFetched = false; // Reset this too
+      localStorage.removeItem("user");
     },
   },
   extraReducers: (builder) => {

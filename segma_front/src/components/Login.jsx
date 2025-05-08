@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import Layout from "./Layout";
 import { motion } from "framer-motion";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFacebookF, faGoogle } from "@fortawesome/free-brands-svg-icons";
 import { useUser } from "../hooks/useUser";
@@ -13,13 +13,14 @@ function Login() {
   const { updateUser } = useUser();
   const navigate = useNavigate();
   const { triggerFeedback } = useFeedback();
+
   const handleLogin = async (e) => {
     e.preventDefault();
     try {
       const res = await login(user);
       if (res.status === 200) {
         updateUser(res.data.user);
-        navigate("/", { replace: true });
+        navigate("/myprofile", { replace: true });
       } else {
         console.error("Login failed:", res.data.message);
       }

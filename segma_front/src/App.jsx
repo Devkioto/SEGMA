@@ -3,7 +3,7 @@ import Home from "./pages/Home";
 import Community from "./pages/Community";
 import Auctions from "./pages/Auctions";
 import React, { useEffect } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import ScrollToTop from "./components/ScroolToTop";
 import NotFound from "./pages/NotFound";
 import AboutUs from "./pages/AboutUs";
@@ -20,8 +20,8 @@ import ResetPassword from "./pages/ResetPassword";
 import ForgetPassword from "./pages/ForgetPassword";
 import Feedback from "./components/FeedBack";
 import Profile from "./pages/Profile";
-import ManageSuccessLogin from "./components/ManageSuccessLogin";
 import UserWatcher from "./components/UserWatcher";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
   return (
@@ -42,12 +42,12 @@ function App() {
           <Route path="/about_us" element={<AboutUs />} />
           <Route path="/mycart" element={<Cart />} />
           <Route path="/dashboard" element={<DashBoard />} />
-          <Route path="/myprofile" element={<Profile />} />
+          <Route path="/myprofile" element={
+            <ProtectedRoute>
+              <Profile />
+            </ProtectedRoute>
+          } />
           <Route path="/login" element={<Login />} />
-          <Route
-            path="/login-social-success"
-            element={<ManageSuccessLogin />}
-          />
           <Route path="/signup" element={<SignUpForm />} />
           <Route path="/forgot-password" element={<ForgetPassword />} />
           <Route path="/password-reset/:token" element={<ResetPassword />} />

@@ -6,13 +6,15 @@ import fetchCsrf from "../utils/fetchCsrf";
 
 const UserWatcher = () => {
   const { triggerFeedback } = useFeedback();
-  const { user } = useUser();
+  const { getUser } = useUser();
 
   useEffect(() => {
     const bootstrap = async () => {
       await fetchCsrf(); // fetch fresh CSRF cookie when user changes
-
-      const resetEmailSent = decodeURIComponent(getCookie("reset_email_sent") || "");
+      getUser(); // Fetch user data when the component mounts
+      const resetEmailSent = decodeURIComponent(
+        getCookie("reset_email_sent") || ""
+      );
 
       if (resetEmailSent) {
         triggerFeedback({
@@ -24,7 +26,7 @@ const UserWatcher = () => {
     };
 
     bootstrap();
-  }, [user]);
+  }, []);
 
   return null;
 };
