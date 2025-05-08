@@ -13,8 +13,9 @@ class VerifyCsrfToken
      * @var array<int, string>
      */
     protected $except = [
-        'api/*',  // Exclude all API routes
-        'ask',    // Or specifically exclude your ask route
+        'ask',                // Exact route
+        'api/*',              // All API routes
+        'api/ask',            // If your route is prefixed with api/
     ];
 
     public function handle(Request $request, Closure $next): Response
