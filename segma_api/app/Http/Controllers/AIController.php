@@ -17,7 +17,7 @@ class AIController extends Controller
             ]);
 
             $client = new Client([
-                'timeout' => 30.0, // 30 second timeout
+                'timeout' => 60, // 30 second timeout
                 'verify' => false // Only for development!
             ]);
 

@@ -45,6 +45,11 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        return response()->json(['message' => 'User created and logged in successfully.'], 201);
+        return response()->json(['user' => [
+            'id' => $user->id,
+            'first_name' => $user->first_name,
+            'email' => $user->email,
+            'profile_img' => $user->profile_img,
+        ], 'message' => 'User created and logged in successfully.'], 200);
     }
 }

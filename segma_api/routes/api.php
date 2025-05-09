@@ -5,7 +5,16 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AIController;
 
 Route::middleware(['auth:sanctum'])->get('/user', function (Request $request) {
-    return $request->user();
-});
-
-Route::post('/ask', [AIController::class, 'ask'])->middleware('api');
+    $user = $request->user();
+    return response()->json([
+        'user' => [
+            'id' => $user->id,
+            'first_name' => $user->first_name,
+            'email' => $user->email,
+            'profile_img' => $user->profile_img,
+        ],
+        'message' => 'Successfully logged in',
+    ]);
+}
+);
+Route::post('/ask', [AIController::class, 'ask']);

@@ -1,17 +1,28 @@
 import axios from "axios";
+import { getCookie } from "../utils/cookieUtils";
 
 const baseURL = import.meta.env.VITE_API_URL;
+
 const api = axios.create({
-  baseURL: baseURL, // or just '/api' in dev
-//   withCredentials: true, // if you use cookies / sessions
+  baseURL,
+  withCredentials: true,
   headers: {
     "Content-Type": "application/json",
-    // send token
+    Accept: "application/json",
+    "X-Requested-With": "XMLHttpRequest", // Required for Sanctum
   },
 });
 
-// Optional: global response error handler
+// ✅ Dynamically attach CSRF token before each request
+api.interceptors.request.use((config) => {
+  const token = getCookie("XSRF-TOKEN");
+  if (token) {
+    config.headers["X-XSRF-TOKEN"] = decodeURIComponent(token);
+  }
+  return config;
+});
 
+// Optional: Global response error handler
 api.interceptors.response.use(
   (response) => response,
   (error) => {

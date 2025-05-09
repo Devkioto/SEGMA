@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 import ReactMarkdown from 'react-markdown';
+import api from '../services/api';
 
 const ChatBox = () => {
   const [question, setQuestion] = useState('');
@@ -20,16 +21,7 @@ const ChatBox = () => {
     setAnswer('');
 
     try {
-      const response = await axios.post(
-        'http://localhost:8000/api/ask',
-        { question },
-        {
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-          }
-        }
-      );
+      const response = await api.post('/api/ask', { question });
       
       setAnswer(response.data.answer);
     } catch (err) {
