@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class CaseMaterial extends Model
 {
-    protected $guarded = ['id'];
+    use HasFactory;
+    protected $fillable = ['material'];
 
     public function watches()
     {
