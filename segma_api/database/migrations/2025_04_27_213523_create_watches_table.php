@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('watches', function (Blueprint $table) {
             $table->id();
             $table->string('title',200);
+            $table->string('subTitle',200);
             $table->string('brand',100);
             $table->decimal('price');
             $table->float('review');

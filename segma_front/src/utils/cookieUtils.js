@@ -1,9 +1,12 @@
-export const getCookie = (name) => {
-  const value = `; ${document.cookie}`;
-  const parts = value.split(`; ${name}=`);
-  if (parts.length === 2) return parts.pop().split(";").shift();
-};
+import Cookies from "js-cookie";
+
+export const getCookie = (name) => Cookies.get(name) || null;
+
+export const setCookie = (name, value, options = {expires : 7}) => {
+  Cookies.set(name, value, { ...options, path: "/" });
+}
 
 export const deleteCookie = (name) => {
-  document.cookie = `${name}=; Max-Age=0; path=/;`;
+  Cookies.remove(name, { path: "/" });
 };
+

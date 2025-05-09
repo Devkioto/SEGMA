@@ -2,13 +2,31 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Watch extends Model
 {
+    use HasFactory;
     protected $table = 'watches';
 
-    protected $guarded = ['id'];
+    protected $fillable = [
+        'title',
+        'subTitle',
+        'brand',
+        'price',
+        'review',
+        'color',
+        'made_in',
+        'warranty',
+        'stock',
+        'release_date',
+        'description',
+        'main_img',
+        'serial_number',
+        'bracelet_material',
+        'bracelet_clasp_type'
+    ];
 
     public function categories()
     {

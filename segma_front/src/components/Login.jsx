@@ -9,7 +9,7 @@ import { login } from "../services/authApi";
 import useFeedback from "../hooks/useFeedback";
 function Login() {
   const segma_api_url = import.meta.env.VITE_API_URL;
-  const [user, setuser] = useState({ email: "", password: "" });
+  const [user, setuser] = useState({ email: "", password: "", remember: false });
   const { updateUser } = useUser();
   const navigate = useNavigate();
   const { triggerFeedback } = useFeedback();
@@ -98,7 +98,25 @@ function Login() {
                   className="p-3 border border-gray-300 rounded bg-gray-100 focus:outline-none focus:ring-2 focus:ring-red-400"
                 />
               </div>
-
+              
+              <div className="flex items-center gap-2">
+                 <input
+                  type="checkbox"
+                  id="remember-me"
+                  checked={user.remember}
+                  onChange={(e) =>
+                    setuser({ ...user, remember: e.target.checked })
+                  }
+                  placeholder="Enter your password"
+                  className="p-3 border border-gray-300 rounded bg-gray-100 focus:outline-none"
+                />
+                <label
+                  htmlFor="password"
+                  className="text-sm text-gray-600 mb-1">
+                  Remember me
+                </label>
+               
+              </div>
               <Link
                 to="/forgot-password"
                 className="text-sm text-gray-700 underline mt-2 w-max hover:text-[#C6002F] transition">
