@@ -8,6 +8,28 @@ use Intervention\Image\Drivers\Gd\Driver;
 
 class ImageService
 {
+    /**
+     * Returns the full URL of the image path.
+     *
+     * @param string $path The path to the image.
+     * @return string The full URL of the image.
+     */
+
+    public function getImagePath(string $path): string
+    {
+        return asset('storage/' . $path);
+    }
+
+    /**
+     * Uploads an image and converts it to WebP format.
+     *
+     * @param UploadedFile $file The uploaded file.
+     * @param string $folder The folder to save the image in.
+     * @param int $width The width of the resized image.
+     * @param int $height The height of the resized image.
+     * @param int $quality The quality of the WebP image (0-100).
+     * @return string The path to the saved image.
+     */
     public function uploadAndConvertToWebp(
         UploadedFile $file,
         string $folder = 'users/images',
@@ -15,20 +37,26 @@ class ImageService
         int $height = 300,
         int $quality = 90
     ): string {
-        $filename = time().'.webp';
+        $filename = time() . '.webp';
         $manager  = new ImageManager(new Driver());
 
         $manager->read($file)             // ← use read() instead of make()
-                ->resize($width, $height)
-                ->toWebp($quality)       // you can also use ->toWebp() shorthand
-                ->save(storage_path('app/public/'.$folder.'/'.$filename));
+            ->resize($width, $height)
+            ->toWebp($quality)       // you can also use ->toWebp() shorthand
+            ->save(storage_path('app/public/' . $folder . '/' . $filename));
 
-        return $folder.'/'.$filename;
+        return $folder . '/' . $filename;
     }
 
+    /**
+     * Deletes an old image from storage.
+     *
+     * @param string $path The path to the image to delete.
+     * @return void
+     */
     public function deleteOldImage(string $path): void
     {
-        $full = storage_path('app/public/'.$path);
+        $full = storage_path('app/public/' . $path);
         if (file_exists($full)) {
             unlink($full);
         }

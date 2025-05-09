@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import "./SignUpForm.css";
 import Layout from "./Layout";
-import { Link, Navigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { register } from "../services/authApi";
 import { useUser } from "../hooks/useUser";
 import useFeedback from "../hooks/useFeedback";
@@ -21,7 +21,7 @@ export default function SignupForm() {
     terms: false,
     privacy: false,
   });
-
+  const navigate = useNavigate();
   const [birthDateParts, setBirthDateParts] = useState({
     day: "",
     month: "",
@@ -79,9 +79,10 @@ export default function SignupForm() {
       };
       const res = await register(user);
       if (res.status === 200) {
-        const { user } = res.data.user;
-        updateUser(user);
-        Navigate("/", { replace: true });
+        const { logged_user } = res.data.user;
+        console.log("User registered successfully:", logged_user);
+        updateUser(logged_user);
+        navigate("/", { replace: true });
       } else {
         triggerFeedback({
           message: "Registration failed. Please try again.",
@@ -245,7 +246,7 @@ export default function SignupForm() {
             <label className="text-sm">
               I agree that SEGMA sends me its newsletter via email and consent
               that SEGMA processes my personal data for this purpose. I confirm
-              to have read and understood the{" "}
+              to have read and understood the
               <a href="#" className="font-semibold underline">
                 Privacy Notice
               </a>

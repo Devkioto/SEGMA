@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\ImageService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -28,32 +29,48 @@ class Watch extends Model
         'bracelet_clasp_type'
     ];
 
+    protected $appends = [
+        'main_img_url'
+    ];
+
+    public function getMainImgUrlAttribute()
+    {
+        return app(ImageService::class)->getImagePath($this->main_img);
+    }
+
+
     public function categories()
     {
         return $this->belongsToMany(Category::class, 'category_watch', 'watch_id', 'category_id');
     }
 
-    public function case_materials () {
-        return $this->belongsToMany(CaseMaterial::class,'case_material_watch', 'watch_id', 'case_material_id');
+    public function case_materials()
+    {
+        return $this->belongsToMany(CaseMaterial::class, 'case_material_watch', 'watch_id', 'case_material_id');
     }
 
-    public function watch_images () {
+    public function watch_images()
+    {
         return $this->hasMany(Watch_image::class);
     }
 
-    public function watch_videos () {
+    public function watch_videos()
+    {
         return $this->hasMany(Watch_video::class);
     }
 
-    public function auctions () {
+    public function auctions()
+    {
         return $this->hasMany(Auction::class);
     }
 
-    public function technical_data () {
+    public function technical_data()
+    {
         return $this->hasOne(Technical_data::class);
     }
 
-    public function orders () {
-        return $this->belongsToMany(Order::class,'order_items','watch_id','order_id');
+    public function orders()
+    {
+        return $this->belongsToMany(Order::class, 'order_items', 'watch_id', 'order_id');
     }
 }

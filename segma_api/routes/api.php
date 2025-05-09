@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\WatchController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -18,6 +19,5 @@ Route::middleware(['auth:sanctum'])->get('/user', function (Request $request) {
 );
 
 Route::middleware('auth:sanctum')->group(function () {
-    Route::get('/watches', [App\Http\Controllers\WatchController::class, 'index']);
-    Route::get('/watches/{id}', [App\Http\Controllers\WatchController::class, 'show']);
+    Route::get('/watches', [WatchController::class, 'index']);
 });
