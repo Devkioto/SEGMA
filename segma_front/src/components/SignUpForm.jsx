@@ -21,12 +21,12 @@ export default function SignupForm() {
     terms: false,
     privacy: false,
   });
-  const navigate = useNavigate();
   const [birthDateParts, setBirthDateParts] = useState({
     day: "",
     month: "",
     year: "",
   });
+  const navigate = useNavigate();
   const { updateUser } = useUser();
   const { triggerFeedback } = useFeedback();
   const handleChange = (e) => {
@@ -79,8 +79,7 @@ export default function SignupForm() {
       };
       const res = await register(user);
       if (res.status === 200) {
-        const { logged_user } = res.data.user;
-        console.log("User registered successfully:", logged_user);
+        const logged_user = res.data.user;
         updateUser(logged_user);
         navigate("/", { replace: true });
       } else {

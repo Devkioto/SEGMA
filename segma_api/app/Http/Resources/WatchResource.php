@@ -18,7 +18,7 @@ class WatchResource extends JsonResource
         return [
             'id' => $this->id,
             'title' => $this->title,
-            'subtitle' => $this->subtitle,
+            'subtitle' => $this->subTitle,
             'brand' => $this->brand,
             'price' => $this->price,
             'review' => $this->review,
