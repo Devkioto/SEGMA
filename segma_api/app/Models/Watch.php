@@ -26,6 +26,7 @@ class Watch extends Model
         'serial_number',
         'bracelet_material',
         'bracelet_clasp_type'
+
     ];
 
     public function categories()

@@ -23,3 +23,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/watches/{id}', [App\Http\Controllers\WatchController::class, 'show']);
 });
 Route::post('/ask', [AIController::class, 'ask']);
+
+
+Route::apiResource('watches', WatchController::class);
+Route::get('watches-exclusive', [WatchController::class, 'exclusive']);
