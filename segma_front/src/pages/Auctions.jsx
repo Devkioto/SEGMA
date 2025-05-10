@@ -1,18 +1,93 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
+import { motion } from "framer-motion";
 import Layout from "../components/Layout";
 import Active_showBtn from "../components/Active_showBtn";
-import Auction_Show from "../components/Auction_Show";
 import Auction_Card from "../components/Auction_Card";
 import { getImage } from "../utils/imgUtils";
 import { useAuction } from "../hooks/useAuction";
 import Loading from "../components/Loading";
 import { formatCurrency } from "../utils/cartUtils";
 
+const Auction_Show = ({
+  title,
+  cBid,
+  tRemainig,
+  auctionImg,
+  index,
+  activeIndex,
+  dragConstraints,
+  onDragEnd,
+  onDragStart
+}) => {
+  const isActive = index === activeIndex;
+  const direction = index > activeIndex ? 1 : -1;
+
+  return (
+    <motion.div
+      className={`absolute top-0 w-full h-full`}
+      initial={{ opacity: 0, x: `${direction * 100}%` }}
+      animate={{
+        opacity: isActive ? 1 : 0,
+        x: isActive ? 0 : `${direction * 100}%`,
+        zIndex: isActive ? 20 : 10,
+      }}
+      transition={{
+        duration: 0.7,
+        ease: [0.32, 0.72, 0, 1],
+      }}
+      drag="x"
+      dragConstraints={dragConstraints}
+      onDragEnd={onDragEnd}
+      onDragStart={onDragStart}
+      dragElastic={0.1}
+    >
+      <div className="absolute inset-0 z-0">
+        <img
+          className="w-full h-full object-cover object-center brightness-50"
+          src={auctionImg}
+          loading="lazy"
+          alt={title}
+        />
+      </div>
+
+      <motion.div
+        className="h-1/2 md:h-1/3 md:w-[442px] m-8 flex flex-col justify-between text-white z-10 relative"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: isActive ? 1 : 0, y: isActive ? 0 : 20 }}
+        transition={{ delay: isActive ? 0.3 : 0 }}
+      >
+        <h2 className="text-4xl font-bold">{title}</h2>
+        <div className="flex gap-4">
+          <div>
+            <span className="text-[#D1D5DB]">Current bid</span>
+            <p className="text-2xl font-bold">${cBid.toLocaleString()}</p>
+          </div>
+          <div>
+            <span className="text-[#D1D5DB]">Time remaining</span>
+            <p className="text-2xl font-bold">
+              {tRemainig.heure}h {tRemainig.minute}m
+            </p>
+          </div>
+        </div>
+        <motion.button
+          className="w-[151px] h-[48px] bg-[#C40D2E] rounded-sm text-base font-semibold"
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+        >
+          Place Bid Now
+        </motion.button>
+      </motion.div>
+    </motion.div>
+  );
+};
+
 const Auctions = () => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [currentPrice, setCurrentPrice] = useState(500000);
   const [selectedBrands, setSelectedBrands] = useState([]);
   const [selectedCondition, setSelectedCondition] = useState(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const sliderRef = useRef(null);
 
   const {
     auctions,
@@ -30,22 +105,39 @@ const Auctions = () => {
     setSelectedCondition(null);
   };
 
+  const handleDragEnd = (event, info) => {
+    setIsDragging(false);
+    if (info.offset.x > 50) {
+      // Swiped right
+      setActiveIndex(prev => (prev - 1 + 3) % 3);
+    } else if (info.offset.x < -50) {
+      // Swiped left
+      setActiveIndex(prev => (prev + 1) % 3);
+    }
+  };
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (!isDragging) {
+        setActiveIndex(prev => (prev + 1) % 3);
+      }
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [isDragging]);
+
   useEffect(() => {
     handleBrandChange(selectedBrands);
-        // Set an interval to auto-move the slider
-        const interval = setInterval(() => {
-          setActiveIndex((prevIndex) => (prevIndex + 1) % 3); // Assuming you have 3 slides
-        }, 5000); // Change every 5 seconds
-    
-        // Clear the interval when the component unmounts
-        return () => clearInterval(interval);
-  }, [selectedBrands]);
+  }, [selectedBrands, handleBrandChange]);
 
   return (
     <Layout>
       <div className="flex flex-col items-center gap-8 p-8 relative top-10">
         {/* Carousel / Showcases */}
-        <div className="w-full h-[500px] rounded-lg relative overflow-hidden">
+        <div 
+          className="w-full h-[500px] rounded-lg relative overflow-hidden"
+          ref={sliderRef}
+        >
           <div className="h-2.5 w-[52px] flex justify-between items-center absolute bottom-8 left-1/2 -translate-x-1/2 z-40">
             {[0, 1, 2].map((i) => (
               <Active_showBtn
@@ -55,6 +147,7 @@ const Auctions = () => {
               />
             ))}
           </div>
+          
           <Auction_Show
             title="Patek Philippe Nautilus"
             cBid={1230}
@@ -62,7 +155,11 @@ const Auctions = () => {
             auctionImg={getImage("auction.png", "auction_img")}
             index={0}
             activeIndex={activeIndex}
+            dragConstraints={sliderRef}
+            onDragEnd={handleDragEnd}
+            onDragStart={() => setIsDragging(true)}
           />
+          
           <Auction_Show
             title="Segma Watch"
             cBid={2399}
@@ -70,7 +167,11 @@ const Auctions = () => {
             auctionImg={getImage("auction2.jpg", "auction_img")}
             index={1}
             activeIndex={activeIndex}
+            dragConstraints={sliderRef}
+            onDragEnd={handleDragEnd}
+            onDragStart={() => setIsDragging(true)}
           />
+          
           <Auction_Show
             title="Omega Speedmaster"
             cBid={1230}
@@ -78,6 +179,9 @@ const Auctions = () => {
             auctionImg={getImage("auction.png", "auction_img")}
             index={2}
             activeIndex={activeIndex}
+            dragConstraints={sliderRef}
+            onDragEnd={handleDragEnd}
+            onDragStart={() => setIsDragging(true)}
           />
         </div>
 
