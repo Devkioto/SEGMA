@@ -12,14 +12,12 @@ Route::middleware(['auth:sanctum'])->get('/user', function (Request $request) {
             'id' => $user->id,
             'first_name' => $user->first_name,
             'email' => $user->email,
-            'profile_img' => $user->profile_img,
+            'profile_img' => $user->profile_img_url,
         ],
         'message' => 'Successfully logged in',
     ]);
 }
 );
 
-Route::middleware('auth:sanctum')->group(function () {
-    Route::get('/watches', [WatchController::class, 'index']);
-});
+Route::get('/watches', [WatchController::class, 'index']);
 Route::post('/ask', [AIController::class, 'ask']);

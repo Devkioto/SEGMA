@@ -8,24 +8,37 @@ import useFeedback from "../hooks/useFeedback";
 
 const ForgetPassword = () => {
   const [email, setEmail] = useState("");
-  const {triggerFeedback} = useFeedback()
+  const { triggerFeedback } = useFeedback();
+  const [serving, setServing] = useState(false);
   const handleForgetPassword = async (e) => {
     e.preventDefault();
+    setServing(true);
+    triggerFeedback({
+      message: "Please wait...",
+      type: "info",
+    });
     try {
       const res = await forgetMypassword(email);
-        if (res.status === 200) {
-            triggerFeedback({ message: res.data.status });
-        }
+      if (res.status === 200) {
+        triggerFeedback({ message: res.data.status });
+      }
     } catch (error) {
       console.error("Error resetting password:", error);
       if (error.response && error.response.status === 403) {
-        triggerFeedback({ message: "You are already logged in. Please log out to reset your password.", type: "error" });
+        triggerFeedback({
+          message: "Please log out to reset your password.",
+          type: "error",
+        });
       } else {
-        triggerFeedback({ message: error.message || "An unexpected error occurred.", type: "error" });
+        triggerFeedback({
+          message: error.message || "An unexpected error occurred.",
+          type: "error",
+        });
       }
+    } finally {
+      setServing(false);
     }
   };
-
   return (
     <Layout>
       <div className="h-dvh flex flex-col justify-center items-center">

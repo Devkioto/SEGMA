@@ -1,6 +1,6 @@
 import { useDispatch, useSelector, shallowEqual } from "react-redux";
 import { useCallback } from "react";
-import { fetchWatch, fetchAllWatches } from "../features/watch/watchSlice";
+import { fetchWatch, fetchAllWatches, fetchExclusiveWatches } from "../features/watch/watchSlice";
 
 export const useWatch = () => {
   const dispatch = useDispatch();
@@ -11,6 +11,7 @@ export const useWatch = () => {
 
   const watchFetched = useCallback((id) => dispatch(fetchWatch(id)), [dispatch]);
   const allWatchesFetched = useCallback(() => dispatch(fetchAllWatches()), [dispatch]);
+  const exclusiveWatchesFetched = useCallback(() => dispatch(fetchExclusiveWatches('type=exclusive')), [dispatch]);
 
   return {
     watch,
@@ -20,5 +21,6 @@ export const useWatch = () => {
     hasFetched,
     watchFetched,
     allWatchesFetched,
-  };
+    exclusiveWatchesFetched,
+};
 };

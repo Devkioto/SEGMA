@@ -1,6 +1,6 @@
 import api from "./api";
 
-export const getAllWatches = () => api.get("/watches");
+export const getWatches = (params) => api.get(`/api/watches${params?`?${params}`:""}`);
 export const getWatch = (id) => api.get(`/watches/${id}`);
 export const AddWatchInfo = (watch) => api.post("/watches", watch );
 export const deleteWatch = (id) => api.delete(`/watches/${id}`);

@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import { getWatch, getAllWatches } from "../../services/watchApi";
+import { getWatch, getWatches } from "../../services/watchApi";
 
 export const fetchWatch = createAsyncThunk(
   "watch/fetchWatch",
@@ -19,8 +19,22 @@ export const fetchAllWatches = createAsyncThunk(
   "watch/fetchAllWatches",
   async (_, thunkAPI) => {
     try {
-      const response = await getAllWatches();
+      const response = await getWatches();
       return response.data;
+    } catch (error) {
+      return thunkAPI.rejectWithValue(
+        error.response?.data || "Failed to fetch watches"
+      );
+    }
+  }
+);
+
+export const fetchExclusiveWatches = createAsyncThunk(
+  "watch/fetchExclusiveWatches",
+  async (_, thunkAPI) => {
+    try {
+      const response = await getWatches('type=exclusive');
+      return response.data.data;//maybe change later
     } catch (error) {
       return thunkAPI.rejectWithValue(
         error.response?.data || "Failed to fetch watches"
@@ -33,7 +47,7 @@ const watchSlice = createSlice({
   name: "watch",
   initialState: {
     watch: {},
-    watches: [],
+    watches: {all: [],exclusive: [], new: []},
     loading: false,
     error: null,
     hasFetched: false,
@@ -62,13 +76,27 @@ const watchSlice = createSlice({
         state.error = null;
       })
       .addCase(fetchAllWatches.fulfilled, (state, action) => {
-        state.watches = action.payload;
+        state.watches.all = action.payload;
         state.loading = false;
       })
       .addCase(fetchAllWatches.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload || "Something went wrong";
-      });
+      })
+      
+      // Exclusive watches
+      .addCase(fetchExclusiveWatches.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(fetchExclusiveWatches.fulfilled, (state, action) => {
+        state.watches.exclusive = action.payload;
+        state.loading = false;
+      })
+      .addCase(fetchExclusiveWatches.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload || "Something went wrong";
+      })
   },
 });
 

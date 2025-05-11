@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { getAllWatches } from '../services/watchApi';
+import { getWatches } from '../services/watchApi';
 import Layout from '../components/Layout';
 import Watch from '../components/Watch';
 import Header from '../components/Header';
@@ -75,7 +75,7 @@ function Catalogue() {
   };
 
   useEffect(() => {
-    getAllWatches()
+    getWatches()
       .then((res) => {
         setDataWatch(res.data);
         setFilteredWatches(res.data);

@@ -6,21 +6,21 @@ function HorizontalSection({dataWatch}) {
         <section id="horizontal" className="section">
           <div className="content content_1">
             <Watch
-              WatchList={dataWatch}
+              WatchList={dataWatch.exclusive}
               subtitle="Featured Collections"
               title="Exclusive"
             />
           </div>
           <div className="content">
             <Watch
-              WatchList={dataWatch}
+              WatchList={dataWatch.new}
               subtitle="Nouveautés"
               title="New Arrivals"
             />
           </div>
           <div className="content">
             <Watchbit
-              WatchList={dataWatch}
+              WatchList={[]}
               title="Exclusive Auctions"
               subtitle="Limited Edition Watches"
             />

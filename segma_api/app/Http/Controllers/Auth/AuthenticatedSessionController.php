@@ -28,7 +28,7 @@ class AuthenticatedSessionController extends Controller
                 'id' => $user->id,
                 'first_name' => $user->first_name,
                 'email' => $user->email,
-                'profile_img' => $user->profile_img,
+                'profile_img' => $user->profile_img_url,
             ],
             'message' => 'Successfully logged in',
         ]);

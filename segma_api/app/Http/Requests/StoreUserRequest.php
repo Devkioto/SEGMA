@@ -30,7 +30,7 @@ class StoreUserRequest extends FormRequest
             'birth_date' => 'required|date',
             'country_region' => 'required|string',
             'language' => 'required|string',
-            'profile_img' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'profile_img' => 'nullable|image|max:4096',
         ];
     }
 
@@ -57,8 +57,7 @@ class StoreUserRequest extends FormRequest
             'country_region.required' => 'Country/Region is required.',
             'language.required' => 'Language is required.',
             'profile_img.image' => 'Profile image must be an image.',
-            'profile_img.mimes' => 'Profile image must be a file of type: jpeg, png, jpg, gif.',
-            'profile_img.max' => 'Profile image may not be greater than 2048 kilobytes.',
+            'profile_img.max' => 'Profile image may not be greater than 4096 kilobytes.',
         ];
     }
 }
