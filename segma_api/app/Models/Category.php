@@ -9,7 +9,7 @@ use Illuminate\Testing\Fluent\Concerns\Has;
 class Category extends Model
 {
     use HasFactory;
-    protected $fillable = ['name', 'description', 'slug'];
+    protected $fillable = ['name', 'description'];
 
     public function watches()
     {
