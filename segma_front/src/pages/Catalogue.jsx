@@ -9,11 +9,7 @@ function Catalogue() {
   const [dataWatch, setDataWatch] = useState([]);
   const [filteredWatches, setFilteredWatches] = useState([]);
   const [orderBy, setOrderBy] = useState('');
-  const [expandedSection, setExpandedSection] = useState(null);
   
-  const toggleSection = (section) => {
-    setExpandedSection(prev => (prev === section ? null : section));
-  };
 
   const [filters, setFilters] = useState({
     priceRange: [0, 20000],
@@ -208,12 +204,12 @@ function Catalogue() {
                   onClick={() =>
                     setFilters((prev) => ({
                       ...prev,
-                      DialColor: prev.DialColor === color.hex ? "" : color.hex,
+                      DialColor: prev.DialColor === color.hex ? " " : color.hex,
                     }))
                   }
                   className={`w-8 h-8 rounded-full border-2 cursor-pointer ${
                     filters.DialColor === color.hex
-                      ? "border-blue-500"
+                      ? "border-gray-400 "
                       : "border-gray-400"
                   }`}
                   style={{ backgroundColor: color.hex }}
