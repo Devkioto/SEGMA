@@ -7,14 +7,14 @@ const Header_Link = ({ children, linkTo }) => {
 
   return (
     <li className="mainLink relative">
-      <Link to={linkTo} className="relative inline-block px-1 text-base ">
+      <Link to={linkTo} className="relative inline-block px-1  text-base ">
         {children}
         <motion.div
-          className="absolute left-0 bottom-[-4px] h-[2px] w-full bg-current"
-          initial={{ scaleX: 0 }}
-          animate={{ scaleX: isActive ? 1.01 : 0 }}
-          whileHover={{ scaleX: 1.01 }}
-          transition={{ duration: 0.3, ease: "easeOut" }}
+          className="absolute left-0 bottom-[-4.5px] h-[2px] w-full bg-current"
+         initial={{ scaleX: 0 }}
+          animate={{ scaleX: isActive ? 1.00 : 0 }}
+          whileHover={{ scaleX: 1.00 }}
+          transition={{ duration: 0.5, ease: "easeOut" }} 
           style={{ transformOrigin: "center" }}
         />
       </Link>
@@ -23,3 +23,4 @@ const Header_Link = ({ children, linkTo }) => {
 };
 
 export default Header_Link;
+

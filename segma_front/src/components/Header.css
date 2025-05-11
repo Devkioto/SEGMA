@@ -26,13 +26,17 @@
     bottom: -4px;
     left: 0;
     background-color: currentColor;
-    transition: transform 0.3s ease-out;
+    transition: transform 0.6s ease-out;
     transform: scaleX(0);
+
     transform-origin: 50% 0%;
 }
 
 .mainLink a:hover:before{
-    transform: scaleX(1.01);
+   
+
+    transform: scaleX(1);
+    height: 2.1px;
 }
 #header p{
     font-size: 14px

@@ -26,7 +26,7 @@ function AddWatch() {
         price: '',
         review: '',
         color: '#000000',
-        DialColor: '',
+        dial_color: '',
         made_in: '',
         warranty: '',
         stock: '',
@@ -43,10 +43,10 @@ function AddWatch() {
         technicalData: {
             reference: '',
             case_diameter: '',
-            thickness: '',
-            waterResistance: '',
+            case_thickness: '',
+            water_resistance: '',
             movement: '',
-            batteryLife: '',
+            battery_life: '',
             crystal: '',
             weight: ''
         },
@@ -139,7 +139,7 @@ function AddWatch() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        
+        console.log(formData);
         const formDataToSend = new FormData();
         
         // Append all non-file fields
@@ -180,8 +180,8 @@ function AddWatch() {
                 subTitle: '',
                 price: '',
                 review: '',
-                color: '',
-                DialColor: '',
+                color: '#000000',
+                dial_color: '',
                 made_in: '',
                 warranty: '',
                 stock: '',
@@ -282,10 +282,10 @@ function AddWatch() {
                             <div
                                 key={color.hex}
                                 onClick={() =>
-                                    setFormData((prev) => ({ ...prev, DialColor: color.hex }))
+                                    setFormData((prev) => ({ ...prev, dial_color: color.hex }))
                                 }
                                 className={`w-8 h-8 rounded-full border-2 cursor-pointer transition duration-200 ${
-                                    formData.DialColor === color.hex
+                                    formData.dial_color === color.hex
                                         ? "border-blue-500 scale-110"
                                         : "border-gray-400"
                                 }`}

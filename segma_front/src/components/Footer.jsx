@@ -111,7 +111,7 @@ function Footer() {
       </motion.div>
 
       {/* Copyright */}
-      <motion.div className="h-[50px] z-100  text-[#8E1128] font-medium w-full flex items-center justify-center border-t-2 border-gray-300">
+      <motion.div className="h-[50px] z-10  text-[#8E1128] font-medium w-full flex items-center justify-center border-t-2 border-gray-300">
         ©2024 Segma, Inc. All rights reserved.
       </motion.div>
     </motion.div>

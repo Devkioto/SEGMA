@@ -45,14 +45,7 @@ class WatchController extends Controller
         );
     }
 
-    public function exclusive()
-    {
-        return WatchResource::collection(
-            Watch::with(['categories', 'case_materials', 'watch_images', 'watch_videos', 'technical_data'])
-                ->whereHas('categories', fn($query) => $query->where('name', 'Exclusive'))
-                ->get()
-        );
-    }
+
 
     public function show($id)
     {
@@ -79,7 +72,7 @@ class WatchController extends Controller
         'main_img' => 'required|file|image',
 
 
-        'DialColor' => 'required|string',//*
+        'dial_color' => 'required|string',//*
 
         'catalogue' => 'required|string',//*
 
@@ -112,13 +105,14 @@ class WatchController extends Controller
         'release_date' => $request->input('release_date'),
         'description' => $request->input('description'),
         'serial_number' => $request->input('serial_number'),
-        'DialColor' => $request->input('DialColor'),
+        'dial_color' => $request->input('dial_color'),
         'gender' => $request->input('gender'),
         'main_img' => $attributes['main_img'],
     ]);
 
     // Handle technical data
     $technicalData = $request->input('technicalData');
+    $features = implode(',', $request->input('features'));
     Technical_data::create([
         'watch_id' => $watch->id,
         'reference' => $technicalData['reference'],
@@ -130,12 +124,12 @@ class WatchController extends Controller
         'crystal' => $technicalData['crystal'],
         'weight' => $technicalData['weight'],
         'dial_color' =>$request->input('dial_color'),
-        'features' =>$request->input('features'),
+        'features' => $features,
     ]);
 
     // Handle categories
     $category = Category::find(
-        $request->input('categories')
+        $request->input('catalogue')
     );
     $watch->categories()->attach($category->id);
 
