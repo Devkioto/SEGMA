@@ -25,8 +25,6 @@ return new class extends Migration
             $table->string('battery_life',100);
             $table->string('crystal',100);
             $table->string('weight',100);
-            $table->string('between_lugs',100);
-            $table->string('lug_to_lug',100);
             $table->string('dial_color',100);
             $table->string('features',200);
             $table->timestamps();

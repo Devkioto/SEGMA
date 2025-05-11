@@ -1,32 +1,48 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AddWatchInfo } from '../../services/watchApi';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faX } from '@fortawesome/free-solid-svg-icons';
-
+import { getCaseMaterials } from '../../services/CaseMaterialsApi';
+import { getCategories } from '../../services/CategorieApi';
 function AddWatch() {
+    const [categories, setCategories] = useState([]);
+    const [caseMaterials, setCaseMaterials] = useState([]);
+    useEffect(() => {
+       const fetchData = async()=>{
+            await getCategories().then((res) => {
+                setCategories(res.data);
+                console.log(res.data);
+            });
+            await getCaseMaterials().then((res) => {
+                setCaseMaterials(res.data);
+                console.log(res.data);
+            });
+        }
+        fetchData();
+    },[])
     const [formData, setFormData] = useState({
         title: '',
-        underTitle: '',
+        subTitle: '',
         price: '',
         review: '',
-        colorOfWatch: '',
+        color: '#000000',
         DialColor: '',
-        madeIn: '',
+        made_in: '',
         warranty: '',
-        stoque: '',
-        date: '',
-        Size : '',
-        caseMaterial: [],
+        stock: '',
+        release_date: '',
+        Size: '',
+        case_materials: [],
         description: '',
-        src: '',
+        main_img: null,
         moreImgs: [],
-        video: "",
-        serialNumber: '',
+        video: null,
+        serial_number: '',
         gender: '',
         catalogue: '',
         technicalData: {
             reference: '',
-            caseDiameter: '',
+            case_diameter: '',
             thickness: '',
             waterResistance: '',
             movement: '',
@@ -36,7 +52,6 @@ function AddWatch() {
         },
         features: []
     });
-    
 
     const [previewImage, setPreviewImage] = useState(null);
     const [previewMoreImages, setPreviewMoreImages] = useState([]);
@@ -65,7 +80,7 @@ function AddWatch() {
         if (file) {
             setFormData(prev => ({
                 ...prev,
-                src: file.name
+                main_img: file
             }));
 
             const reader = new FileReader();
@@ -79,28 +94,37 @@ function AddWatch() {
     const handleMoreImgsChange = (e) => {
         const files = Array.from(e.target.files);
         if (files.length) {
-            const fileNames = files.map(file => file.name);
             setFormData(prev => ({
                 ...prev,
-                moreImgs: [...prev.moreImgs, ...fileNames]
+                moreImgs: [...prev.moreImgs, ...files]
             }));
 
             files.forEach(file => {
                 const reader = new FileReader();
                 reader.onloadend = () => {
-                    setPreviewMoreImages(prev => [...prev, { name: file.name, url: reader.result }]);
+                    setPreviewMoreImages(prev => [...prev, { file, url: reader.result }]);
                 };
                 reader.readAsDataURL(file);
             });
         }
     };
 
-    const handleDeleteMoreImg = (fileName) => {
+    const handleDeleteMoreImg = (index) => {
         setFormData(prev => ({
             ...prev,
-            moreImgs: prev.moreImgs.filter(name => name !== fileName)
+            moreImgs: prev.moreImgs.filter((_, i) => i !== index)
         }));
-        setPreviewMoreImages(prev => prev.filter(file => file.name !== fileName));
+        setPreviewMoreImages(prev => prev.filter((_, i) => i !== index));
+    };
+
+    const handleVideoChange = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            setFormData(prev => ({
+                ...prev,
+                video: file
+            }));
+        }
     };
 
     const handleFeatureChange = (e) => {
@@ -115,13 +139,81 @@ function AddWatch() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        
+        const formDataToSend = new FormData();
+        
+        // Append all non-file fields
+        Object.keys(formData).forEach(key => {
+            if (key !== 'main_img' && key !== 'moreImgs' && key !== 'video' && key !== 'technicalData') {
+                if (Array.isArray(formData[key])) {
+                    formData[key].forEach(item => formDataToSend.append(`${key}[]`, item));
+                } else {
+                    formDataToSend.append(key, formData[key]);
+                }
+            }
+        });
+        
+        // Append technical data
+        Object.keys(formData.technicalData).forEach(key => {
+            formDataToSend.append(`technicalData[${key}]`, formData.technicalData[key]);
+        });
+        
+        // Append files
+        if (formData.main_img) {
+            formDataToSend.append('main_img', formData.main_img);
+        }
+        
+        formData.moreImgs.forEach((file, index) => {
+            formDataToSend.append(`moreImgs[${index}]`, file);
+        });
+        
+        if (formData.video) {
+            formDataToSend.append('video', formData.video);
+        }
+
         try {
-            await AddWatchInfo(formData);
+            await AddWatchInfo(formDataToSend);
             alert("Watch added successfully!");
+            // Reset form after successful submission
+            setFormData({
+                title: '',
+                subTitle: '',
+                price: '',
+                review: '',
+                color: '',
+                DialColor: '',
+                made_in: '',
+                warranty: '',
+                stock: '',
+                release_date: '',
+                Size: '',
+                case_materials: [],
+                description: '',
+                main_img: null,
+                moreImgs: [],
+                video: null,
+                serial_number: '',
+                gender: '',
+                catalogue: '',
+                technicalData: {
+                    reference: '',
+                    case_diameter: '',
+                    case_thickness: '',
+                    water_resistance: '',
+                    movement: '',
+                    battery_life: '',
+                    crystal: '',
+                    weight: ''
+                },
+                features: []
+            });
+            setPreviewImage(null);
+            setPreviewMoreImages([]);
         } catch (error) {
-            alert("Error adding watch: " + error.message);
+            alert("Error adding watch: " + (error.response?.data?.message || error.message));
         }
     };
+
     const dialColors = [
         { name: "White", hex: "#FFFFFF" },
         { name: "Cream", hex: "#FDF1E6" },
@@ -135,133 +227,147 @@ function AddWatch() {
         { name: "Pink", hex: "#F9A5B1" },
         { name: "Red", hex: "#C60034" },
         { name: "Green", hex: "#16730F" },
-      ];
-      
+    ];
       
     return (
         <div className="max-w-5xl mx-auto p-8 bg-white shadow-xl rounded-2xl mt-10">
             <h2 className="text-3xl font-bold mb-8 text-center text-gray-800">Add New Watch</h2>
-            <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-6" encType="multipart/form-data">
 
-                <input className="input border p-2 rounded" name="title" placeholder="Title" onChange={handleChange} />
-                <input className="input border p-2 rounded" name="underTitle" placeholder="Under Title" onChange={handleChange} />
-                <input className="input border p-2 rounded" name="price" type="number" placeholder="Price" onChange={handleChange} />
-                <input className="input border p-2 rounded" name="review" type="number" placeholder="Review (max 5)" step="0.1" max="5" onChange={handleChange} />
+                <input className="input border p-2 rounded" name="title" placeholder="Title" value={formData.title} onChange={handleChange} required />
+                <input className="input border p-2 rounded" name="subTitle" placeholder="Under Title" value={formData.subTitle} onChange={handleChange} required />
+                <input className="input border p-2 rounded" name="price" type="number" placeholder="Price" value={formData.price} onChange={handleChange} required />
+                <input className="input border p-2 rounded" name="review" type="number" placeholder="Review (max 5)" step="0.1" max="5" value={formData.review} onChange={handleChange} required />
 
                 {/* Color selection */}
                 <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Choose Color For Watchdetails Circle</label>
                     <input
                         type="color"
-                        name="colorOfWatch"
-                        value={formData.colorOfWatch}
+                        name="color"
+                        value={formData.color}
                         onChange={handleChange}
                         className="w-1/2 h-10 p-1 rounded border cursor-pointer"
+                        required
                     />
                 </div>
 
-                <input className="input border p-2 rounded" name="madeIn" placeholder="Made In" onChange={handleChange} />
-                <input className="input border p-2 rounded" name="warranty" placeholder="Warranty" onChange={handleChange} />
-                <input className="input border p-2 rounded" name="stoque" type="number" placeholder="Stock" onChange={handleChange} />
-                <input className="input border p-2 rounded" name="date" type="date" onChange={handleChange} />
-{/* Gender Selection */}
-<div>
-    <label className="block text-sm font-semibold text-gray-700 mb-2">Gender</label>
-    <select
-        name="gender"
-        value={formData.gender}
-        onChange={handleChange}
-        className="input border p-2 rounded w-full"
-    >
-        <option value="">Select Gender</option>
-        <option value="unisex">unisex</option>
-        <option value="male">male</option>
-        <option value="women">women</option>
-    </select>
-</div>
-{/*select Deil color  Selection */}
-<div>
-  <label className="block font-semibold mb-2">DIAL COLOUR</label>
-  <div className="grid grid-cols-4 gap-3">
-    {dialColors.map((color) => (
-      <div
-        key={color.hex}
-        onClick={() =>
-          setFormData((prev) => ({ ...prev, DialColor: color.hex }))
-        }
-        className={`w-8 h-8 rounded-full border-2 cursor-pointer transition duration-200 ${
-          formData.DialColor === color.hex
-            ? "border-blue-500 scale-110"
-            : "border-gray-400"
-        }`}
-        style={{ backgroundColor: color.hex }}
-        title={color.name}
-      />
-    ))}
-  </div>
-</div>
+                <input className="input border p-2 rounded" name="made_in" placeholder="Made In" value={formData.made_in} onChange={handleChange} required />
+                <input className="input border p-2 rounded" name="warranty" placeholder="Warranty" value={formData.warranty} onChange={handleChange} required />
+                <input className="input border p-2 rounded" name="stock" type="number" placeholder="Stock" value={formData.stock} onChange={handleChange} required />
+                <input className="input border p-2 rounded" name="release_date" type="date" value={formData.release_date} onChange={handleChange} required />
 
-
-{/* Catalogue Dropdown */}
-<div>
-    <label className="block text-sm font-semibold text-gray-700 mb-2">Catalogue</label>
-    <select
-        name="catalogue"
-        value={formData.catalogue}
-        onChange={handleChange}
-        className="input border p-2 rounded w-full"
-    >
-        <option value="">Select Catalogue</option>
-        {["constellation", "seamaster", "speedmaster", "De ville", "Astronomia regulator", "Jacob&co", "Rolex"].map((option) => (
-            <option key={option} value={option}>{option}</option>
-        ))}
-    </select>
-</div>
-
-
-                {/* Size */}
+                {/* Gender Selection */}
                 <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2 ">Size </label>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">Gender</label>
                     <select
-                        name="size"
-                        value={formData.size}
+                        name="gender"
+                        value={formData.gender}
                         onChange={handleChange}
                         className="input border p-2 rounded w-full"
+                        required
                     >
-                        <option value="">Select Size</option>
-
-                        <option value="bord">Bord</option>
-                        <option value="discreet">Discreet</option>
+                        <option value="">Select Gender</option>
+                        <option value="0">Unisex</option>
+                        <option value="1">Male</option>
+                        <option value="2">Women</option>
                     </select>
                 </div>
-                {/* Case Materials */}
-                <div className="col-span-1 md:col-span-2">
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">Case Materials</label>
-                    <div className="flex flex-wrap gap-4">
-                        {["stainlessSteel", "sednaGold", "diamonds", "moonShine", "sapphireCrystal", "motherOfPearl", "yellowGold", "Ceramic","Aluminium","Titanium"].map(material => (
-                            <label key={material} className="flex items-center gap-2 text-sm">
-                                <input
-                                    type="checkbox"
-                                    value={material}
-                                    checked={formData.caseMaterial.includes(material)}
-                                    onChange={(e) => {
-                                        const value = e.target.value;
-                                        setFormData(prev => ({
-                                            ...prev,
-                                            caseMaterial: prev.caseMaterial.includes(value)
-                                                ? prev.caseMaterial.filter(m => m !== value)
-                                                : [...prev.caseMaterial, value]
-                                        }));
-                                    }}
-                                    className="form-checkbox text-blue-600"
-                                />
-                                <span className="capitalize">{material}</span>
-                            </label>
+
+                {/* Dial color Selection */}
+                <div>
+                    <label className="block font-semibold mb-2">DIAL COLOUR</label>
+                    <div className="grid grid-cols-4 gap-3">
+                        {dialColors.map((color) => (
+                            <div
+                                key={color.hex}
+                                onClick={() =>
+                                    setFormData((prev) => ({ ...prev, DialColor: color.hex }))
+                                }
+                                className={`w-8 h-8 rounded-full border-2 cursor-pointer transition duration-200 ${
+                                    formData.DialColor === color.hex
+                                        ? "border-blue-500 scale-110"
+                                        : "border-gray-400"
+                                }`}
+                                style={{ backgroundColor: color.hex }}
+                                title={color.name}
+                            />
                         ))}
                     </div>
                 </div>
 
-                <textarea className="input border p-2 rounded" name="description" placeholder="Description" onChange={handleChange} />
+                {/* Catalogue Dropdown */}
+                <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">Catalogue</label>
+                    <select
+                        name="catalogue"
+                        value={formData.catalogue}
+                        onChange={handleChange}
+                        className="input border p-2 rounded w-full"
+                        required
+                    >
+                        {/* ["constellation", "seamaster", "speedmaster", "De ville", "Astronomia regulator", "Jacob&co", "Rolex"] */} 
+                        <option value="">Select Catalogue</option>
+                        {categories.map((option) => (
+                            <option key={option.id} value={option.id}>{option.name}</option>
+                        ))}
+                    </select>
+                </div>
+
+                {/* Size */}
+                <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">Size</label>
+                    <select
+                        name="Size"
+                        value={formData.Size}
+                        onChange={handleChange}
+                        className="input border p-2 rounded w-full"
+                        required
+                    >
+                        <option value="">Select Size</option>
+                        <option value="Boold">Bold</option>
+                        <option value="Discreet">Discreet</option>
+                    </select>
+                </div>
+
+                {/* Case Materials */}
+                <div className="col-span-1 md:col-span-2">
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">Case Materials</label>
+                    <div className="flex flex-wrap gap-4">
+                    {/* ["stainlessSteel", "sednaGold", "diamonds", "moonShine", "sapphireCrystal", "motherOfPearl", "yellowGold", "Ceramic","Aluminium","Titanium"] */}
+                    {caseMaterials.map(material => (
+                        <label key={material.id} className="flex items-center gap-2 text-sm">
+                            <input
+                                type="checkbox"
+                                value={material.id}
+                                checked={formData.case_materials.includes(material.id)}
+                                onChange={(e) => {
+                                    const value = parseInt(e.target.value, 10); // Convert to number
+                                    setFormData(prev => ({
+                                        ...prev,
+                                        case_materials: prev.case_materials.includes(value)
+                                            ? prev.case_materials.filter(m => m !== value)
+                                            : [...prev.case_materials, value]
+                                    }));
+                                }}
+                                className="form-checkbox text-blue-600"
+                            />
+                            <span className="capitalize">{material.material}</span>
+                        </label>
+                    ))}
+
+                    </div>
+                </div>
+
+                <textarea 
+                    className="input border p-2 rounded" 
+                    name="description" 
+                    placeholder="Description" 
+                    value={formData.description} 
+                    onChange={handleChange} 
+                    required 
+                    rows="4"
+                />
 
                 {/* Upload Main Image */}
                 <div>
@@ -271,6 +377,7 @@ function AddWatch() {
                         accept="image/*"
                         onChange={handleSingleFileChange}
                         className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                        required
                     />
                     {previewImage && (
                         <img src={previewImage} alt="Preview" className="mt-4 rounded-lg shadow-md w-32 h-32 object-cover" />
@@ -293,7 +400,7 @@ function AddWatch() {
                                 <img src={file.url} alt="More Preview" className="w-24 h-24 rounded-lg object-cover shadow" />
                                 <button
                                     type="button"
-                                    onClick={() => handleDeleteMoreImg(file.name)}
+                                    onClick={() => handleDeleteMoreImg(index)}
                                     className="absolute top-0 right-0 text-white rounded-full text-[12px] cursor-pointer"
                                 >
                                     <FontAwesomeIcon icon={faX} className="p-1 text-gray-600 hover:text-red-600" />
@@ -309,20 +416,12 @@ function AddWatch() {
                     <input
                         type="file"
                         accept="video/*"
-                        onChange={(e) => {
-                            const file = e.target.files[0];
-                            if (file) {
-                                setFormData(prev => ({
-                                    ...prev,
-                                    video: file.name
-                                }));
-                            }
-                        }}
+                        onChange={handleVideoChange}
                         className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
                     />
                 </div>
 
-                <input className="input border p-2 rounded" name="serialNumber" placeholder="Serial Number" onChange={handleChange} />
+                <input className="input border p-2 rounded" name="serial_number" placeholder="Serial Number" value={formData.serial_number} onChange={handleChange} required />
 
                 {/* Features */}
                 <div className="col-span-1 md:col-span-2 mt-4">
@@ -347,13 +446,15 @@ function AddWatch() {
                 <div className="col-span-1 md:col-span-2 mt-6">
                     <h3 className="text-xl font-semibold mb-4">Technical Data</h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {Object.keys(formData.technicalData).map(key => (
+                        {Object.entries(formData.technicalData).map(([key, value]) => (
                             <input
                                 key={key}
                                 className="input border p-2 rounded"
                                 name={`technicalData.${key}`}
-                                placeholder={key.charAt(0).toUpperCase() + key.slice(1)}
+                                placeholder={key.charAt(0).toUpperCase() + key.slice(1).replace(/([A-Z])/g, ' $1')}
+                                value={value}
                                 onChange={handleChange}
+                                required
                             />
                         ))}
                     </div>
@@ -362,7 +463,7 @@ function AddWatch() {
                 {/* Submit */}
                 <button
                     type="submit"
-                    className="col-span-1 md:col-span-2 mt-6 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg"
+                    className="col-span-1 md:col-span-2 mt-6 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg transition duration-200"
                 >
                     Add Watch
                 </button>

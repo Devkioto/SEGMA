@@ -8,4 +8,7 @@ return [
     'allowed_headers' => ['*'],
     'exposed_headers' => [],
     'max_age' => 0,
-    'supports_credentials' => true,];
+    'supports_credentials' => true,
+    'stateful' => ['localhost', '127.0.0.1', 'localhost:5173'],
+
+];

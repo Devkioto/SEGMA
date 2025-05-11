@@ -13,10 +13,17 @@ class Technical_data extends Model
 
 
     protected $fillable = [
-        'description',
-        'case_material',
-        'technical_data',
-        'feature',
+        'watch_id',
+        'reference',
+        'case_diameter',
+        'case_thickness',
+        'water_resistance',
+        'movement',
+        'battery_life',
+        'crystal',
+        'weight',
+        'dial_color',
+        'features',
     ];
 
     public function watch()

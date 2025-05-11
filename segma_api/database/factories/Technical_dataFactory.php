@@ -27,8 +27,6 @@ class Technical_dataFactory extends Factory
             'battery_life' => fake()->word(),
             'crystal' => fake()->word(),
             'weight' => fake()->word(),
-            'between_lugs' => fake()->word(),
-            'lug_to_lug' => fake()->word(),
             'dial_color' => fake()->word(),
             'features' => fake()->word(),
         ];
