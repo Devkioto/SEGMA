@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\ImageService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -28,6 +29,16 @@ class Watch extends Model
         'serial_number',
         'Size',
     ];
+
+    protected $appends = [
+        'main_img_url'
+    ];
+
+    public function getMainImgUrlAttribute()
+    {
+        return app(ImageService::class)->getImagePath($this->main_img);
+    }
+
 
     public function categories()
     {

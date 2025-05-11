@@ -30,8 +30,6 @@ class WatchFactory extends Factory
             'main_img' => fake()->imageUrl(),
             'serial_number' => fake()->unique()->word(),
             'Size' => fake()->randomElement(['bald', 'discreet']),
-            'case_material' => fake()->randomElement(['gold', 'silver', 'titanium']),
-
         ];
     }
 }

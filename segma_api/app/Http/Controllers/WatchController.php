@@ -19,6 +19,7 @@ class WatchController extends Controller
     }
     public function index(Request $request)
     {
+        //for farther we will use actions inside index method<!>
         if ($request->has('type')) {
             switch ($request->input('type')) {
                 case 'exclusive':
