@@ -70,6 +70,9 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function getProfileImgUrlAttribute()
     {
+        if ($this->google_id || $this->facebook_id) {
+            return $this->profile_img;
+        }
         return $this->profile_img
             ? asset('storage/' . $this->profile_img)
             : asset('storage/default-avatar.png');

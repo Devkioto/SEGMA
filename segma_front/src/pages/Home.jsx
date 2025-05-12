@@ -4,31 +4,17 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Layout from "../components/Layout";
 import "./Home.css";
-import { Link } from "react-router-dom";
-import Watch from "../components/Watch";
-import Watchbit from "../components/Watchbit";
-import { getAllWatches } from "../services/watchApi";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faBellConcierge, faCrown, faShieldHalved, faTruckFast } from "@fortawesome/free-solid-svg-icons";
-import { motion } from "framer-motion";
 import ScrollVedio from "../components/ScrollVedio";
 import RolexHome from "../components/RolexHome";
 import FeaturesHome from "../components/FeaturesHome";
 import HorizontalSection from "./HorizontalSection";
+import { useWatch } from "../hooks/useWatch";
 function Home() {
   const [dataWatch, setDataWatch] = useState([]);
-
+  const {exclusiveWatchesFetched,watches} = useWatch();
   useEffect(() => {
-    // Fetch watches from API
-    getAllWatches()
-      .then((res) => {
-        setDataWatch(res.data);
-        // console.log("Fetched Watches:", res.data); //? Debug
-      })
-      .catch((err) => {
-        console.error("Failed to fetch watches:", err);
-      });
-
+    
+    exclusiveWatchesFetched();
     // Initialize Lenis for smooth scrolling
     const lenis = new Lenis({
       lerp: 0.1,
@@ -92,7 +78,7 @@ function Home() {
         </div>
           {/*//! Horizontale   */}
 
-          <HorizontalSection dataWatch={dataWatch} />
+          <HorizontalSection dataWatch={watches} />
       </div>
 
     {/*//! Features Home */}

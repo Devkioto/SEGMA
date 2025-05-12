@@ -19,7 +19,6 @@ class WatchResource extends JsonResource
             'id' => $this->id,
             'title' => $this->title,
             'subtitle' => $this->subTitle,
-            'brand' => $this->brand,
             'price' => $this->price,
             'review' => $this->review,
             'color' => $this->color,
@@ -30,8 +29,6 @@ class WatchResource extends JsonResource
             'description' => $this->description,
             'main_img' => $this->main_img_url,
             'serial_number' => $this->serial_number,
-            'bracelet_material' => $this->bracelet_material,
-            'bracelet_clasp_type' => $this->bracelet_clasp_type,
             'categories' => $this->categories->map(function ($category) {
                 return [
                     'id' => $category->id,

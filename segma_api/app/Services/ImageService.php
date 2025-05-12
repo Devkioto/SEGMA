@@ -5,6 +5,8 @@ namespace App\Services;
 use Intervention\Image\ImageManager;
 use Illuminate\Http\UploadedFile;
 use Intervention\Image\Drivers\Gd\Driver;
+use Illuminate\Support\Facades\File;
+
 
 class ImageService
 {
@@ -38,12 +40,17 @@ class ImageService
         int $quality = 90
     ): string {
         $filename = time() . '.webp';
-        $manager  = new ImageManager(new Driver());
+        $path = storage_path('app/public/' . $folder);
 
-        $manager->read($file)             // ← use read() instead of make()
+        // Ensure the folder exists
+        File::ensureDirectoryExists($path);
+
+        $manager = new ImageManager(new Driver());
+
+        $manager->read($file)
             ->resize($width, $height)
-            ->toWebp($quality)       // you can also use ->toWebp() shorthand
-            ->save(storage_path('app/public/' . $folder . '/' . $filename));
+            ->toWebp($quality)
+            ->save($path . '/' . $filename);
 
         return $folder . '/' . $filename;
     }

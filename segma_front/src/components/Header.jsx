@@ -149,7 +149,7 @@ function Header() {
               <img
                 src={user.profile_img}
                 alt="Profile"
-                className="w-6 h-6 rounded-full"
+                className="w-6 h-6 rounded-full object-center object-cover"
               />
             ) : (
               <FontAwesomeIcon icon={faUser}/>

@@ -1,7 +1,7 @@
 import api from "./api";
 
-export const getAllWatches = () => api.get("/watches");
-export const getWatch = (id) => api.get(`watches/${id}`);
+export const getWatches = (params) => api.get(`/api/watches${params?`?${params}`:""}`);
+export const getWatch = (id) => api.get(`/watches/${id}`);
 export const AddWatchInfo = (watch) => api.post("api/watches", watch,{
     headers: {
       "Content-Type": undefined, // Let Axios auto-set it (important!)

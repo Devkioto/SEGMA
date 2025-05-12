@@ -1,12 +1,15 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./SignUpForm.css";
 import Layout from "./Layout";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { register } from "../services/authApi";
 import { useUser } from "../hooks/useUser";
 import useFeedback from "../hooks/useFeedback";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faUser } from "@fortawesome/free-solid-svg-icons";
 
 export default function SignupForm() {
+  const [profileImg, setProfileImg] = useState(null);
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -17,6 +20,7 @@ export default function SignupForm() {
     birth_date: "",
     country_region: "",
     language: "",
+    profile_img: "",
     newsletter: false,
     terms: false,
     privacy: false,
@@ -26,9 +30,19 @@ export default function SignupForm() {
     month: "",
     year: "",
   });
+
   const navigate = useNavigate();
   const { updateUser } = useUser();
   const { triggerFeedback } = useFeedback();
+
+  // Sync profile image to form data
+  useEffect(() => {
+    setFormData((prev) => ({
+      ...prev,
+      profile_img: profileImg,
+    }));
+  }, [profileImg]);
+
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     const newValue = type === "checkbox" ? checked : value;
@@ -54,7 +68,7 @@ export default function SignupForm() {
         }));
       }
 
-      return; // Don't update formData with day/month/year
+      return;
     }
 
     setFormData((prev) => ({
@@ -63,24 +77,40 @@ export default function SignupForm() {
     }));
   };
 
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setProfileImg(file);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (formData.password !== formData.password_confirmation) {
+      return triggerFeedback({
+        message: "Passwords do not match.",
+        type: "error",
+      });
+    }
+
     try {
-      const user = {
-        first_name: formData.first_name,
-        last_name: formData.last_name,
-        email: formData.email,
-        password: formData.password,
-        password_confirmation: formData.password_confirmation,
-        title: formData.title,
-        birth_date: formData.birth_date,
-        country_region: formData.country_region,
-        language: formData.language,
-      };
-      const res = await register(user);
+      const formPayload = new FormData();
+
+      for (const key in formData) {
+        if (formData[key] !== undefined && formData[key] !== null) {
+          formPayload.append(key, formData[key]);
+        }
+      }
+
+      if (profileImg) {
+        formPayload.append("profile_img", profileImg);
+      }
+
+      const res = await register(formPayload);
+
       if (res.status === 200) {
-        const logged_user = res.data.user;
-        updateUser(logged_user);
+        updateUser(res.data.user);
         navigate("/", { replace: true });
       } else {
         triggerFeedback({
@@ -122,6 +152,32 @@ export default function SignupForm() {
           SIGN UP
         </h1>
         <form onSubmit={handleSubmit} className="w-full max-w-2xl space-y-5">
+          <div className="flex flex-col items-center gap-4">
+            <input
+              id="profileUpload"
+              type="file"
+              accept="image/*"
+              onChange={handleImageChange}
+              className="hidden"
+            />
+            <label htmlFor="profileUpload" className="cursor-pointer">
+              {profileImg ? (
+                <img
+                  src={URL.createObjectURL(profileImg)}
+                  alt="Profile Preview"
+                  className="w-24 h-24 rounded-full object-center object-cover border border-gray-300"
+                />
+              ) : (
+                <div className="w-24 h-24 flex items-center justify-center rounded-full bg-gray-100 border border-gray-300 hover:bg-gray-200">
+                  <FontAwesomeIcon
+                    icon={faUser}
+                    className="text-gray-400 text-3xl"
+                  />
+                </div>
+              )}
+            </label>
+          </div>
+
           <input
             type="email"
             name="email"
@@ -155,8 +211,8 @@ export default function SignupForm() {
             onChange={handleChange}
             className="border border-gray-300 rounded px-4 py-3 w-full text-sm text-gray-500 focus:outline-[#C40D2E]">
             <option value="">Title *</option>
-            <option value="Mr">Mr </option>
-            <option value="Ms">Ms </option>
+            <option value="Mr">Mr</option>
+            <option value="Ms">Ms</option>
             <option value="Mrs">Mrs</option>
           </select>
 
@@ -188,7 +244,9 @@ export default function SignupForm() {
               className="border border-gray-300 rounded px-4 py-3 w-full text-sm text-gray-500 focus:outline-[#C40D2E]">
               <option value="">Day</option>
               {days.map((day) => (
-                <option key={day}>{day}</option>
+                <option key={day} value={day}>
+                  {day}
+                </option>
               ))}
             </select>
             <select
@@ -197,8 +255,10 @@ export default function SignupForm() {
               onChange={handleChange}
               className="border border-gray-300 rounded px-4 py-3 w-full text-sm text-gray-500 focus:outline-[#C40D2E]">
               <option value="">Month</option>
-              {months.map((month, i) => (
-                <option key={i}>{month}</option>
+              {months.map((month) => (
+                <option key={month} value={month}>
+                  {month}
+                </option>
               ))}
             </select>
             <select
@@ -208,7 +268,9 @@ export default function SignupForm() {
               className="border border-gray-300 rounded px-4 py-3 w-full text-sm text-gray-500 focus:outline-[#C40D2E]">
               <option value="">Year</option>
               {years.map((year) => (
-                <option key={year}>{year}</option>
+                <option key={year} value={year}>
+                  {year}
+                </option>
               ))}
             </select>
           </div>
@@ -219,9 +281,9 @@ export default function SignupForm() {
             onChange={handleChange}
             className="border border-gray-300 rounded px-4 py-3 w-full text-sm text-gray-500 focus:outline-[#C40D2E]">
             <option value="">Country/Region *</option>
-            <option>USA</option>
-            <option>UK</option>
-            <option>Canada</option>
+            <option value="USA">USA</option>
+            <option value="UK">UK</option>
+            <option value="Canada">Canada</option>
           </select>
 
           <select
@@ -230,9 +292,9 @@ export default function SignupForm() {
             onChange={handleChange}
             className="border border-gray-300 rounded px-4 py-3 w-full text-sm text-gray-500 focus:outline-[#C40D2E]">
             <option value="">Select your language *</option>
-            <option>English</option>
-            <option>French</option>
-            <option>Spanish</option>
+            <option value="English">English</option>
+            <option value="French">French</option>
+            <option value="Spanish">Spanish</option>
           </select>
 
           <div className="flex items-start gap-3 checkbox-wrapper-2">
@@ -280,16 +342,16 @@ export default function SignupForm() {
             </label>
           </div>
 
-          <div className="flex flex-col  items-center gap-1.5 pt-4 ">
+          <div className="flex flex-col items-center gap-1.5 pt-4">
             <button
               type="submit"
-              disabled={!formData.terms}
-              className=" w-full bg-white border border-gray-300 text-black px-10 py-3 rounded text-sm tracking-wide shadow hover:shadow-md cursor-pointer transition duration-200 ease-in-out hover:bg-[#C40D2E] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#C40D2E] focus:ring-opacity-50">
+              disabled={!formData.terms || !formData.privacy}
+              className="w-full bg-white border border-gray-300 text-black px-10 py-3 rounded text-sm tracking-wide shadow hover:shadow-md transition duration-200 ease-in-out hover:bg-[#C40D2E] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#C40D2E] focus:ring-opacity-50">
               SUBMIT
             </button>
             <Link
               to="/myprofile"
-              className=" w-full bg-white border border-gray-300 text-black text-center px-10 py-3 rounded text-sm tracking-wide shadow hover:shadow-md cursor-pointer transition duration-200 ease-in-out hover:border-[#C40D2E] hover:text-[#C40D2E] focus:outline-none focus:ring-2 focus:ring-[#C40D2E] focus:ring-opacity-50">
+              className="w-full bg-white border border-gray-300 text-black text-center px-10 py-3 rounded text-sm tracking-wide shadow hover:shadow-md transition duration-200 ease-in-out hover:border-[#C40D2E] hover:text-[#C40D2E] focus:outline-none focus:ring-2 focus:ring-[#C40D2E] focus:ring-opacity-50">
               LOGIN
             </Link>
           </div>
