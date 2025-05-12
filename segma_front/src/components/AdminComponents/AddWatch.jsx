@@ -286,7 +286,7 @@ function AddWatch() {
                                 }
                                 className={`w-8 h-8 rounded-full border-2 cursor-pointer transition duration-200 ${
                                     formData.dial_color === color.hex
-                                        ? "border-blue-500 scale-110"
+                                        ? "border-blue-500 scale-120"
                                         : "border-gray-400"
                                 }`}
                                 style={{ backgroundColor: color.hex }}

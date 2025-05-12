@@ -10,7 +10,7 @@ use App\Models\Watch;
 use App\Services\ImageService;
 use ArrayObject;
 use Illuminate\Http\Request;
-
+use Illuminate\Support\Facades\Storage;
 class WatchController extends Controller
 {
     public function __construct(private ImageService $imageService)
@@ -57,31 +57,31 @@ class WatchController extends Controller
     public function update(Request $request, $id)
     {
         $validated = $request->validate([
-            'title' => 'required|string|max:200',
-            'subTitle' => 'required|string|max:200',
-            'price' => 'required|numeric',
-            'review' => 'required|numeric|min:0|max:5',
-            'color' => 'required|string',
-            'made_in' => 'required|string|max:100',
-            'warranty' => 'required|string|max:100',
-            'stock' => 'required|integer',
-            'Size' => 'required|string|max:45',
-            'release_date' => 'required|date',
-            'description' => 'required|string',
-            'serial_number' => 'required|string|max:255',
-            'gender' => 'required|string',
-            'main_img' => 'required|file|image',
-            'dial_color' => 'required|string',
-            'catalogue' => 'required|string',
+            'title' => 'sometimes|string|max:200',
+            'subTitle' => 'sometimes|string|max:200',
+            'price' => 'sometimes|numeric',
+            'review' => 'sometimes|numeric|min:0|max:5',
+            'color' => 'sometimes|string',
+            'made_in' => 'sometimes|string|max:100',
+            'warranty' => 'sometimes|string|max:100',
+            'stock' => 'sometimes|integer',
+            'Size' => 'sometimes|string|max:45',
+            'release_date' => 'sometimes|date',
+            'description' => 'sometimes|string',
+            'serial_number' => 'sometimes|string|max:255',
+            'gender' => 'sometimes|string',
+            'main_img' => 'sometimes|file|image',
+            'dial_color' => 'sometimes|string',
+            'catalogue' => 'sometimes|string',
             'moreImgs.*' => 'nullable|file|image',
-            'video' => 'nullable|file|mimetypes:video/*',
-            'technicalData' => 'required|array',
-            'case_materials' => 'required|array',
-            'features' => 'required|array',
+            'video' => 'nullable|file|video',
+            'technicalData' => 'sometimes|array',
+            'case_materials' => 'sometimes|array',
+            'features' => 'sometimes|array',
         ]);
     
         $watch = Watch::with(['technical_data', 'categories', 'case_materials', 'watch_images', 'watch_videos'])
-                    ->findOrFail($id);
+                    ->find($id);
     
         // Handle main image update
         if ($request->hasFile('main_img')) {
@@ -90,7 +90,7 @@ class WatchController extends Controller
             
             // Delete old image if exists
             if ($watch->main_img) {
-                $this->imageService->deleteImage($watch->main_img);
+                $this->imageService->deleteOldImage($watch->main_img);
             }
         }
     
@@ -127,7 +127,7 @@ class WatchController extends Controller
         // Handle additional images
         if ($request->hasFile('moreImgs')) {
             // Delete existing images if needed
-            // $watch->watch_images()->delete();
+            $watch->watch_images()->delete();
             
             foreach ($request->file('moreImgs') as $image) {
                 $path = $this->imageService->uploadAndConvertToWebp($image, 'watch/images', 300, 300, 100);
@@ -157,32 +157,40 @@ class WatchController extends Controller
         ])));
     }
 //! delete
-    public function destroy($id)
-    {
-        $watch = Watch::with(['watch_images', 'watch_videos'])->findOrFail($id);
-    
+public function destroy($id)
+{
+    $watch = Watch::with(['watch_images', 'watch_videos'])->findOrFail($id);
+
+    try {
         // Delete main image
         if ($watch->main_img) {
-            $this->deleteOldImage($watch->main_img);
+            $this->imageService->deleteOldImage($watch->main_img); // ✅ Use ImageService
         }
-    
+
         // Delete additional images
         foreach ($watch->watch_images as $image) {
-            $this->deleteOldImage($image->image_path);
+            $this->imageService->deleteOldImage($image->image_path);
         }
-    
-        // Delete videos
+
+        // Delete videos (use Storage::delete for videos) //! Attention her this may couse a problem in Future 
         foreach ($watch->watch_videos as $video) {
-            $this->deleteOldImage($video->video_path);
+            Storage::delete($video->video_path); // ✅ Directly delete video files
         }
-    
-        // Delete the watch record and all related data
+
+        // Delete the watch record
         $watch->delete();
-    
+
         return response()->json([
             'message' => 'Watch and all associated files deleted successfully'
         ]);
+
+    } catch (\Exception $e) {
+        return response()->json([
+            'message' => 'Failed to delete watch',
+            'error' => $e->getMessage()
+        ], 500);
     }
+}
 //! store
     public function store(Request $request)
 {
