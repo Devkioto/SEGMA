@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { getAllWatches } from '../services/watchApi';
 import Layout from '../components/Layout';
 import Watch from '../components/Watch';
-import Header from '../components/Header';
 import { motion, AnimatePresence } from "framer-motion";
 
 function Catalogue() {
@@ -13,12 +12,12 @@ function Catalogue() {
 
   const [filters, setFilters] = useState({
     priceRange: [0, 20000],
-    caseMaterial: '',
+    case_materials: '',
     color: '',
     gender: '',
     catalogue: '',
-    DialColor: '',
-    size: '',
+    dial_color: '',
+    Size: '',
   });
 
   const dialColors = [
@@ -90,17 +89,17 @@ function Catalogue() {
       const colorMatch = filters.color
         ? watch.colorOfWatch.toLowerCase() === filters.color.toLowerCase()
         : true;
-      const caseMatch = filters.caseMaterial
-        ? watch.caseMaterial.includes(filters.caseMaterial)
+      const caseMatch = filters.case_materials
+        ? watch.case_materials.includes(filters.case_materials)
         : true;
       const catalogueMatch = filters.catalogue
         ? watch.catalogue && watch.catalogue.toLowerCase().includes(filters.catalogue.toLowerCase())
         : true;
-      const dialColorMatch = filters.DialColor
-        ? watch.DialColor === filters.DialColor
+      const dialColorMatch = filters.dial_color
+        ? watch.dial_color === filters.dial_color
         : true;
-      const sizeMatch = filters.size
-        ? watch.size === filters.size
+      const sizeMatch = filters.Size
+        ? watch.Size === filters.Size
         : true;
       const priceMatch = price >= filters.priceRange[0] && price <= filters.priceRange[1];
 
@@ -179,10 +178,10 @@ function Catalogue() {
                 <motion.button
                   key={material}
                   type="button"
-                  name="caseMaterial"
+                  name="case_materials"
                   value={material}
                   onClick={handleFilterChange}
-                  className={`px-1 py-1 text-sm ${filters.caseMaterial === material ? 'bg-[#C40D2E] text-white' : 'bg-white'}`}
+                  className={`px-1 py-1 text-sm ${filters.case_materials === material ? 'bg-[#C40D2E] text-white' : 'bg-white'}`}
                   variants={buttonVariants}
                   whileHover="hover"
                   whileTap="tap"
@@ -204,11 +203,11 @@ function Catalogue() {
                   onClick={() =>
                     setFilters((prev) => ({
                       ...prev,
-                      DialColor: prev.DialColor === color.hex ? " " : color.hex,
+                      dial_color: prev.dial_color === color.hex ? " " : color.hex,
                     }))
                   }
                   className={`w-8 h-8 rounded-full border-2 cursor-pointer ${
-                    filters.DialColor === color.hex
+                    filters.dial_color === color.hex
                       ? "border-gray-400 "
                       : "border-gray-400"
                   }`}
@@ -217,7 +216,7 @@ function Catalogue() {
                   variants={colorDotVariants}
                   initial="initial"
                   whileHover="hover"
-                  animate={filters.DialColor === color.hex ? "selected" : "initial"}
+                  animate={filters.dial_color === color.hex ? "selected" : "initial"}
                   transition={{ type: "spring", stiffness: 400, damping: 10 }}
                 />
               ))}
@@ -275,10 +274,10 @@ function Catalogue() {
           <motion.div variants={itemVariants}>
             <label className="block text-sm font-semibold text-gray-700 mb-2">Size</label>
             <motion.select
-              name="size"
-              value={filters.size || ""}
+              name="Size"
+              value={filters.Size || ""}
               onChange={(e) =>
-                setFilters((prev) => ({ ...prev, size: e.target.value }))
+                setFilters((prev) => ({ ...prev, Size: e.target.value }))
               }
               className="input w-full border-b border-gray-300 focus:outline-none focus:ring-0"
               whileFocus={{ scale: 1.02 }}

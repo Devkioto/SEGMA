@@ -53,6 +53,136 @@ class WatchController extends Controller
         return response()->json(new WatchResource($watch));
     }
 
+    public function update(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'title' => 'required|string|max:200',
+            'subTitle' => 'required|string|max:200',
+            'price' => 'required|numeric',
+            'review' => 'required|numeric|min:0|max:5',
+            'color' => 'required|string',
+            'made_in' => 'required|string|max:100',
+            'warranty' => 'required|string|max:100',
+            'stock' => 'required|integer',
+            'Size' => 'required|string|max:45',
+            'release_date' => 'required|date',
+            'description' => 'required|string',
+            'serial_number' => 'required|string|max:255',
+            'gender' => 'required|string',
+            'main_img' => 'required|file|image',
+            'dial_color' => 'required|string',
+            'catalogue' => 'required|string',
+            'moreImgs.*' => 'nullable|file|image',
+            'video' => 'nullable|file|mimetypes:video/*',
+            'technicalData' => 'required|array',
+            'case_materials' => 'required|array',
+            'features' => 'required|array',
+        ]);
+    
+        $watch = Watch::with(['technical_data', 'categories', 'case_materials', 'watch_images', 'watch_videos'])
+                    ->findOrFail($id);
+    
+        // Handle main image update
+        if ($request->hasFile('main_img')) {
+            $file = $request->file('main_img');
+            $validated['main_img'] = $this->imageService->uploadAndConvertToWebp($file, 'watch/images', 300, 300, 100);
+            
+            // Delete old image if exists
+            if ($watch->main_img) {
+                $this->imageService->deleteImage($watch->main_img);
+            }
+        }
+    
+        // Update watch attributes
+        $watch->update($validated);
+    
+        // Handle technical data update
+        if ($request->has('technicalData')) {
+            $technicalData = $request->input('technicalData');
+            $features = $request->has('features') ? implode(',', $request->input('features')) : $watch->technical_data->features;
+            
+            $watch->technical_data()->updateOrCreate(
+                ['watch_id' => $watch->id],
+                [
+                    'reference' => $technicalData['reference'] ?? $watch->technical_data->reference,
+                    'case_diameter' => $technicalData['case_diameter'] ?? $watch->technical_data->case_diameter,
+                    'case_thickness' => $technicalData['case_thickness'] ?? $watch->technical_data->case_thickness,
+                    'water_resistance' => $technicalData['water_resistance'] ?? $watch->technical_data->water_resistance,
+                    'movement' => $technicalData['movement'] ?? $watch->technical_data->movement,
+                    'battery_life' => $technicalData['battery_life'] ?? $watch->technical_data->battery_life,
+                    'crystal' => $technicalData['crystal'] ?? $watch->technical_data->crystal,
+                    'weight' => $technicalData['weight'] ?? $watch->technical_data->weight,
+                    'dial_color' => $validated['dial_color'] ?? $watch->technical_data->dial_color,
+                    'features' => $features
+                ]
+            );
+        }
+    
+        // Handle category update
+        if ($request->has('catalogue')) {
+            $watch->categories()->sync([$request->input('catalogue')]);
+        }
+    
+        // Handle additional images
+        if ($request->hasFile('moreImgs')) {
+            // Delete existing images if needed
+            // $watch->watch_images()->delete();
+            
+            foreach ($request->file('moreImgs') as $image) {
+                $path = $this->imageService->uploadAndConvertToWebp($image, 'watch/images', 300, 300, 100);
+                $watch->watch_images()->create(['image_path' => $path]);
+            }
+        }
+    
+        // Handle case materials update
+        if ($request->has('case_materials')) {
+            $watch->case_materials()->sync($request->input('case_materials'));
+        }
+    
+        // Handle video update
+        if ($request->hasFile('video')) {
+            // Delete old video if exists
+            if ($watch->watch_videos()->exists()) {
+                Storage::delete($watch->watch_videos->first()->video_path);
+                $watch->watch_videos()->delete();
+            }
+            
+            $path = $request->file('video')->store('watch/videos', 'public');
+            $watch->watch_videos()->create(['video_path' => $path]);
+        }
+    
+        return response()->json(new WatchResource($watch->load([
+            'categories', 'case_materials', 'watch_images', 'watch_videos', 'technical_data'
+        ])));
+    }
+//! delete
+    public function destroy($id)
+    {
+        $watch = Watch::with(['watch_images', 'watch_videos'])->findOrFail($id);
+    
+        // Delete main image
+        if ($watch->main_img) {
+            $this->deleteOldImage($watch->main_img);
+        }
+    
+        // Delete additional images
+        foreach ($watch->watch_images as $image) {
+            $this->deleteOldImage($image->image_path);
+        }
+    
+        // Delete videos
+        foreach ($watch->watch_videos as $video) {
+            $this->deleteOldImage($video->video_path);
+        }
+    
+        // Delete the watch record and all related data
+        $watch->delete();
+    
+        return response()->json([
+            'message' => 'Watch and all associated files deleted successfully'
+        ]);
+    }
+//! store
     public function store(Request $request)
 {
     $validated = $request->validate([
