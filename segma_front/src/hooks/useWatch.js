@@ -1,6 +1,13 @@
 import { useDispatch, useSelector, shallowEqual } from "react-redux";
 import { useCallback } from "react";
-import { fetchWatch, fetchAllWatches, fetchExclusiveWatches } from "../features/watch/watchSlice";
+import {
+  fetchWatch,
+  fetchAllWatches,
+  fetchExclusiveWatches,
+  selectWatch,
+  findWatchInStore,
+} from "../features/watch/watchSlice";
+import { store } from "../app/store";
 
 export const useWatch = () => {
   const dispatch = useDispatch();
@@ -9,9 +16,28 @@ export const useWatch = () => {
     shallowEqual
   );
 
-  const watchFetched = useCallback((id) => dispatch(fetchWatch(id)), [dispatch]);
-  const allWatchesFetched = useCallback(() => dispatch(fetchAllWatches()), [dispatch]);
-  const exclusiveWatchesFetched = useCallback(() => dispatch(fetchExclusiveWatches('type=exclusive')), [dispatch]);
+  // Combines local search with API fallback.
+  const watchFetched = useCallback(
+    async (id) => {
+      const localWatch = findWatchInStore(store.getState(), id);
+      console.log("Local watch found:", localWatch);
+      if (localWatch) {
+        dispatch(selectWatch(id));
+      } else {
+        dispatch(fetchWatch(id));
+      }
+    },
+    [dispatch]
+  );
+
+  const allWatchesFetched = useCallback(
+    () => dispatch(fetchAllWatches()),
+    [dispatch]
+  );
+  const exclusiveWatchesFetched = useCallback(
+    () => dispatch(fetchExclusiveWatches("type=exclusive")),
+    [dispatch]
+  );
 
   return {
     watch,
@@ -22,5 +48,5 @@ export const useWatch = () => {
     watchFetched,
     allWatchesFetched,
     exclusiveWatchesFetched,
-};
+  };
 };

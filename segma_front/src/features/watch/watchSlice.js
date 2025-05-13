@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { getWatch, getWatches } from "../../services/watchApi";
 
+// Fetch a single watch by ID
 export const fetchWatch = createAsyncThunk(
   "watch/fetchWatch",
   async (id, thunkAPI) => {
@@ -15,6 +16,7 @@ export const fetchWatch = createAsyncThunk(
   }
 );
 
+// Fetch all watches
 export const fetchAllWatches = createAsyncThunk(
   "watch/fetchAllWatches",
   async (_, thunkAPI) => {
@@ -29,12 +31,13 @@ export const fetchAllWatches = createAsyncThunk(
   }
 );
 
+// Fetch exclusive watches
 export const fetchExclusiveWatches = createAsyncThunk(
   "watch/fetchExclusiveWatches",
   async (_, thunkAPI) => {
     try {
-      const response = await getWatches('type=exclusive');
-      return response.data.data;//maybe change later
+      const response = await getWatches("type=exclusive");
+      return response.data.data; // adjust as needed
     } catch (error) {
       return thunkAPI.rejectWithValue(
         error.response?.data || "Failed to fetch watches"
@@ -43,19 +46,44 @@ export const fetchExclusiveWatches = createAsyncThunk(
   }
 );
 
+// Selector helper to search for a watch in the store
+export const findWatchInStore = (state, id) => {
+  const { exclusive, new: newWatches, all } = state.watch.watches;
+  return (
+    exclusive.find((w) => w.id === id) ||
+    newWatches.find((w) => w.id === id) ||
+    all.find((w) => w.id === id)
+  );
+};
+
 const watchSlice = createSlice({
   name: "watch",
   initialState: {
     watch: {},
-    watches: {all: [],exclusive: [], new: []},
+    watches: { all: [], exclusive: [], new: [] },
     loading: false,
     error: null,
     hasFetched: false,
   },
-  reducers: {},
+  reducers: {
+    selectWatch: (state, action) => {
+      const { exclusive, new: newWatches, all } = state.watches;
+      const selectedWatch =
+        exclusive.find((w) => w.id === action.payload) ||
+        newWatches.find((w) => w.id === action.payload) ||
+        all.find((w) => w.id === action.payload);
+
+      if (selectedWatch) {
+        state.watch = selectedWatch;
+        state.error = null;
+      } else {
+        state.error = "Watch not found";
+      }
+    },
+  },
   extraReducers: (builder) => {
     builder
-      // Single watch
+      // Single watch handling
       .addCase(fetchWatch.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -69,8 +97,7 @@ const watchSlice = createSlice({
         state.loading = false;
         state.error = action.payload || "Something went wrong";
       })
-
-      // All watches
+      // All watches handling
       .addCase(fetchAllWatches.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -83,8 +110,7 @@ const watchSlice = createSlice({
         state.loading = false;
         state.error = action.payload || "Something went wrong";
       })
-      
-      // Exclusive watches
+      // Exclusive watches handling
       .addCase(fetchExclusiveWatches.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -96,8 +122,9 @@ const watchSlice = createSlice({
       .addCase(fetchExclusiveWatches.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload || "Something went wrong";
-      })
+      });
   },
 });
 
+export const { selectWatch } = watchSlice.actions;
 export default watchSlice.reducer;

@@ -2,6 +2,7 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { getImage } from '../utils/imgUtils';
+import { formatCurrency } from '../utils/cartUtils';
 
 function useIsMobile(threshold = 800) {
   const [isMobile, setIsMobile] = useState(window.innerWidth <= threshold);
@@ -49,7 +50,7 @@ function Watch({ WatchList, title, subtitle }) {
     navigate(`/details/${item.id}`, {
       state: {
         rect,
-        src: item.src,
+        src: item.main_img,
         name: item.title,
         price: item.price
       }
@@ -96,11 +97,11 @@ function Watch({ WatchList, title, subtitle }) {
           onClick={(e) => handleWatchClick(e, item)}
         >
           <img
-            src={getImage(item.src)}
+            src={item.main_img}
             loading="lazy"
             style={{width: '200px', height: '200px'}}
             className="w-auto h-auto transition duration-300 ease-in-out group-hover:scale-110"
-            alt={item.name}
+            alt={item.title}
           />
           <br />
 
@@ -108,7 +109,7 @@ function Watch({ WatchList, title, subtitle }) {
             {item.title}
           </p>
           <p className="text-gray-600 text-lg text-center transition-transform duration-300 ease-in-out group-hover:scale-110">
-            {item.price} $
+            {formatCurrency(item.price)} 
           </p>
         </motion.div>
       ))}
