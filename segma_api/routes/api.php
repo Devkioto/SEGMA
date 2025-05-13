@@ -27,8 +27,11 @@ Route::get('/watches', [WatchController::class, 'index']);
 Route::get('/watches/{id}', [WatchController::class, 'show']);
 Route::post('/ask', [AIController::class, 'ask']);
 
-Route::post('/watches', [WatchController::class, 'store']);
 
 Route::get('categories', [CategorieController::class, 'index']);
 Route::get('case_materials', [CaseMaterialController::class, 'index']);
 Route::post('case_materials', [CaseMaterialController::class, 'store']);
+Route::post('/watches', [WatchController::class, 'store']);
+Route::get('/watches/{id}', [WatchController::class, 'show']);
+Route::put('/watches/{id}', [WatchController::class, 'update']); 
+Route::delete('/watches/{id}', [WatchController::class, 'destroy']);
