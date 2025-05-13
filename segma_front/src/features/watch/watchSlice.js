@@ -22,7 +22,7 @@ export const fetchAllWatches = createAsyncThunk(
   async (_, thunkAPI) => {
     try {
       const response = await getWatches();
-      return response.data;
+      return response.data.data;
     } catch (error) {
       return thunkAPI.rejectWithValue(
         error.response?.data || "Failed to fetch watches"
@@ -45,7 +45,20 @@ export const fetchExclusiveWatches = createAsyncThunk(
     }
   }
 );
-
+// Fetch new watches
+export const fetchNewWatches = createAsyncThunk(
+  "watch/fetchNewWatches",
+  async (_, thunkAPI) => {
+    try {
+      const response = await getWatches("type=new");
+      return response.data.data; // adjust as needed
+    } catch (error) {
+      return thunkAPI.rejectWithValue(
+        error.response?.data || "Failed to fetch watches"
+      );
+    }
+  }
+);
 // Selector helper to search for a watch in the store
 export const findWatchInStore = (state, id) => {
   const { exclusive, new: newWatches, all } = state.watch.watches;
@@ -120,6 +133,19 @@ const watchSlice = createSlice({
         state.loading = false;
       })
       .addCase(fetchExclusiveWatches.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload || "Something went wrong";
+      })
+      // new watches handling
+      .addCase(fetchNewWatches.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(fetchNewWatches.fulfilled, (state, action) => {
+        state.watches.new = action.payload;
+        state.loading = false;
+      })
+      .addCase(fetchNewWatches.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload || "Something went wrong";
       });

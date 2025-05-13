@@ -11,10 +11,10 @@ import HorizontalSection from "./HorizontalSection";
 import { useWatch } from "../hooks/useWatch";
 function Home() {
   const [dataWatch, setDataWatch] = useState([]);
-  const {exclusiveWatchesFetched,watches} = useWatch();
+  const { exclusiveWatchesFetched, newWatchesFetched, watches } = useWatch();
   useEffect(() => {
-    
     exclusiveWatchesFetched();
+    newWatchesFetched();
     // Initialize Lenis for smooth scrolling
     const lenis = new Lenis({
       lerp: 0.1,
@@ -72,16 +72,18 @@ function Home() {
           <ScrollVedio />
         </div>
 
-        <div className="bg-[#F5F5F5] h-[100vh] flex items-center gap-8 justify-center flex-wrap" id="model__section">
+        <div
+          className="bg-[#F5F5F5] h-[100vh] flex items-center gap-8 justify-center flex-wrap"
+          id="model__section">
           {/*//! <RolexHome /> */}
           <RolexHome />
         </div>
-          {/*//! Horizontale   */}
+        {/*//! Horizontale   */}
 
-          <HorizontalSection dataWatch={watches} />
+        <HorizontalSection dataWatch={watches} />
       </div>
 
-    {/*//! Features Home */}
+      {/*//! Features Home */}
       <FeaturesHome />
     </Layout>
   );

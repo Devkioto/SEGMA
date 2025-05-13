@@ -1,24 +1,31 @@
-import React, { useEffect, useState } from 'react';
-import { getWatches } from '../services/watchApi';
-import Layout from '../components/Layout';
-import Watch from '../components/Watch';
+import React, { useEffect, useState } from "react";
+import { getWatches } from "../services/watchApi";
+import Layout from "../components/Layout";
+import Watch from "../components/Watch";
 import { motion, AnimatePresence } from "framer-motion";
+import { useWatch } from "../hooks/useWatch";
+import { formatCurrency } from "../utils/cartUtils";
+import { getCaseMaterials } from "../services/CaseMaterialsApi";
+import { getCategories } from "../services/CategorieApi";
 
 function Catalogue() {
   const [dataWatch, setDataWatch] = useState([]);
   const [filteredWatches, setFilteredWatches] = useState([]);
-  const [orderBy, setOrderBy] = useState('');
-  
+  const [orderBy, setOrderBy] = useState("");
+  const { watches, allWatchesFetched } = useWatch();
 
   const [filters, setFilters] = useState({
-    priceRange: [0, 20000],
-    case_materials: '',
-    color: '',
-    gender: '',
-    catalogue: '',
-    dial_color: '',
-    Size: '',
+    priceRange: [0, 50000],
+    case_materials: "",
+    color: "",
+    gender: "",
+    catalogue: "",
+    dial_color: "",
+    Size: "",
   });
+
+  const [materials, setMaterials] = useState([]);
+  const [categories, setCategories] = useState([]);
 
   const dialColors = [
     { name: "White", hex: "#FFFFFF" },
@@ -43,9 +50,9 @@ function Catalogue() {
       x: 0,
       transition: {
         staggerChildren: 0.1,
-        when: "beforeChildren"
-      }
-    }
+        when: "beforeChildren",
+      },
+    },
   };
 
   const itemVariants = {
@@ -53,146 +60,177 @@ function Catalogue() {
     visible: {
       opacity: 1,
       x: 0,
-      transition: { duration: 0.3 }
-    }
+      transition: { duration: 0.3 },
+    },
   };
 
   const buttonVariants = {
     initial: { scale: 1 },
     tap: { scale: 0.95 },
-    hover: { scale: 1.05 }
+    hover: { scale: 1.05 },
   };
 
   const colorDotVariants = {
     initial: { scale: 1 },
     hover: { scale: 1.2 },
-    selected: { scale: 1.3, borderColor: "#3B82F6" }
+    selected: { scale: 1.3, borderColor: "#C40D2E" },
   };
 
   useEffect(() => {
-    getWatches()
-      .then((res) => {
-        setDataWatch(res.data);
-        setFilteredWatches(res.data);
-      })
-      .catch((err) => {
-        console.error("Failed to fetch watches:", err);
-      });
-  }, []);
+    allWatchesFetched();
+    const fetchFilterData = async () => {
+      try {
+        const resMaterials = await getCaseMaterials();
+        const resCategories = await getCategories();
+        setMaterials(
+          resMaterials.data.map((material) => {
+            return {
+              id: material.id,
+              material: material.material,
+            };
+          })
+        );
+        setCategories(resCategories.data);
+      } catch (error) {
+        console.error("Error fetching material details:", error);
+      }
+    };
 
+    fetchFilterData();
+  }, []);
+  console.log(categories);
   useEffect(() => {
-    let result = dataWatch.filter((watch) => {
-      const price = parseInt(watch.price, 10);
+    let result = watches.all.filter((watch) => {
+      const price = parseFloat(watch.price);
       const genderMatch = filters.gender
-        ? watch.gender?.toLowerCase() === filters.gender.toLowerCase()
+        ? watch.gender == filters.gender
         : true;
       const colorMatch = filters.color
-        ? watch.colorOfWatch.toLowerCase() === filters.color.toLowerCase()
+        ? watch.color.toLowerCase() === filters.color.toLowerCase()
         : true;
       const caseMatch = filters.case_materials
-        ? watch.case_materials.includes(filters.case_materials)
+        ? watch.case_materials.some(
+            (material) =>
+              parseInt(material.id) === parseInt(filters.case_materials)
+          )
         : true;
       const catalogueMatch = filters.catalogue
-        ? watch.catalogue && watch.catalogue.toLowerCase().includes(filters.catalogue.toLowerCase())
+        ? watch.categories?.some(
+            (category) => category.id === Number(filters.catalogue)
+          )
         : true;
+
       const dialColorMatch = filters.dial_color
-        ? watch.dial_color === filters.dial_color
+        ? watch.dial_color?.toLowerCase() === filters.dial_color.toLowerCase()
         : true;
       const sizeMatch = filters.Size
-        ? watch.Size === filters.Size
+        ? watch.size?.toLowerCase() === filters.Size.toLowerCase()
         : true;
-      const priceMatch = price >= filters.priceRange[0] && price <= filters.priceRange[1];
+      const priceMatch =
+        price >= filters.priceRange[0] && price <= filters.priceRange[1];
 
-      return genderMatch && colorMatch && caseMatch && catalogueMatch && dialColorMatch && sizeMatch && priceMatch;
+      return (
+        genderMatch &&
+        colorMatch &&
+        caseMatch &&
+        catalogueMatch &&
+        dialColorMatch &&
+        sizeMatch &&
+        priceMatch
+      );
     });
 
-    if (orderBy === 'lowest') {
+    // atempt changes
+    if (orderBy === "lowest") {
       result.sort((a, b) => parseInt(a.price) - parseInt(b.price));
-    } else if (orderBy === 'highest') {
+    } else if (orderBy === "highest") {
       result.sort((a, b) => parseInt(b.price) - parseInt(a.price));
     }
 
     setFilteredWatches(result);
-  }, [filters, dataWatch, orderBy]);
+  }, [filters, watches, orderBy]);
 
   const handleFilterChange = (e) => {
     const { name, value } = e.target;
-    setFilters(prev => ({
+    setFilters((prev) => ({
       ...prev,
-      [name]: prev[name] === value ? '' : value
+      [name]: prev[name] === value ? "" : value,
     }));
   };
-
   return (
     <Layout>
-      <div className="flex flex-col h-[200vh] lg:h-h-screen lg:flex-row">
+      <div className="flex flex-col h-[200vh] pt-12 lg:h-h-screen lg:flex-row">
         {/* Animated Sidebar Filters */}
-        <motion.div 
-          className="w-full pr-10 pl-10 mt-15 h-auto lg:w-1/4 h-[auto] bg-[#f5f5f5] sticky top-0 shadow-lg"
+        <motion.div
+          className="w-full pr-10 pl-10 mt-3  h-auto lg:w-1/4  bg-[#f5f5f5] sticky top-0 shadow-lg"
           initial="hidden"
           animate="visible"
-          variants={containerVariants}
-        >
+          variants={containerVariants}>
           <motion.h2 className="text-xl font-bold mb-4" variants={itemVariants}>
             Filters
           </motion.h2>
 
           {/* Price Filter with Animation */}
           <motion.div className="mb-4" variants={itemVariants}>
-            <label className="block text-sm font-medium text-[#C40D2E]">Max Price</label>
+            <label className="block text-sm font-medium text-[#C40D2E]">
+              Max Price
+            </label>
             <motion.input
               type="range"
               name="priceRange"
               min="0"
               style={{ accentColor: "#C40D2E" }}
-              max="20000"
+              max="50000"
               step="500"
               value={filters.priceRange[1]}
-              onChange={(e) => setFilters(prev => ({
-                ...prev,
-                priceRange: [0, parseInt(e.target.value)]
-              }))}
+              onChange={(e) =>
+                setFilters((prev) => ({
+                  ...prev,
+                  priceRange: [0, parseInt(e.target.value)],
+                }))
+              }
               className="w-full"
               whileHover={{ scale: 1.02 }}
             />
-            <motion.p 
+            <motion.p
               className="text-sm text-gray-600"
               key={filters.priceRange[1]}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ duration: 0.2 }}
-            >
-              Up to ${filters.priceRange[1]}
+              transition={{ duration: 0.2 }}>
+              Up to {formatCurrency(filters.priceRange[1])}
             </motion.p>
           </motion.div>
 
           {/* Case Material Filter with Animation */}
           <motion.div className="mb-4" variants={itemVariants}>
-            <label className="block text-sm font-medium text-[#C40D2E]">Case Material</label>
+            <label className="block text-sm font-medium text-[#C40D2E]">
+              Case Material
+            </label>
             <motion.div className="grid grid-cols-2 gap-2">
-              {[
-                "stainlessSteel", "sednaGold", "diamonds", "moonShine",
-                "sapphireCrystal", "motherOfPearl", "yellowGold", "Ceramic",
-                "Aluminium", "Titanium"
-              ].map(material => (
-                <motion.button
-                  key={material}
-                  type="button"
-                  name="case_materials"
-                  value={material}
-                  onClick={handleFilterChange}
-                  className={`px-1 py-1 text-sm ${filters.case_materials === material ? 'bg-[#C40D2E] text-white' : 'bg-white'}`}
-                  variants={buttonVariants}
-                  whileHover="hover"
-                  whileTap="tap"
-                  initial="initial"
-                >
-                  {material.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}
-                </motion.button>
-              ))}
+              {materials.length !== 0 &&
+                materials.map((material) => (
+                  <motion.button
+                    key={material.id}
+                    type="button"
+                    name="case_materials"
+                    value={material.id}
+                    onClick={handleFilterChange}
+                    className={`px-1 py-1 text-sm ${
+                      parseInt(filters.case_materials) === parseInt(material.id)
+                        ? "bg-[#C40D2E] text-white"
+                        : "bg-white"
+                    }`}
+                    variants={buttonVariants}
+                    whileHover="hover"
+                    whileTap="tap"
+                    initial="initial">
+                    {material.material.replace(/([A-Z])/g, " $1").toUpperCase()}
+                  </motion.button>
+                ))}
             </motion.div>
           </motion.div>
-          
+
           {/* Dial Color Filter with Enhanced Animation */}
           <motion.div variants={itemVariants}>
             <label className="block font-semibold mb-2">DIAL COLOUR</label>
@@ -203,12 +241,13 @@ function Catalogue() {
                   onClick={() =>
                     setFilters((prev) => ({
                       ...prev,
-                      dial_color: prev.dial_color === color.hex ? " " : color.hex,
+                      dial_color:
+                        prev.dial_color === color.hex ? "" : color.hex,
                     }))
                   }
                   className={`w-8 h-8 rounded-full border-2 cursor-pointer ${
                     filters.dial_color === color.hex
-                      ? "border-gray-400 "
+                      ? "border-gray-400"
                       : "border-gray-400"
                   }`}
                   style={{ backgroundColor: color.hex }}
@@ -216,7 +255,9 @@ function Catalogue() {
                   variants={colorDotVariants}
                   initial="initial"
                   whileHover="hover"
-                  animate={filters.dial_color === color.hex ? "selected" : "initial"}
+                  animate={
+                    filters.dial_color === color.hex ? "selected" : "initial"
+                  }
                   transition={{ type: "spring", stiffness: 400, damping: 10 }}
                 />
               ))}
@@ -227,22 +268,25 @@ function Catalogue() {
           <motion.div className="mb-4" variants={itemVariants}>
             <label className="block text-sm font-bold pb-2">Catalogue</label>
             <motion.div className="grid grid-cols-2 gap-2">
-              {[
-                "constellation", "seamaster", "speedmaster", "De ville", 
-                "Astronomia regulator", "Jacob&co", "Rolex"
-              ].map(catalogue => (
+              {/* attempt change */}
+              {categories.map((catalogue) => (
                 <motion.button
-                  key={catalogue}
+                  key={catalogue.id}
                   type="button"
                   name="catalogue"
-                  value={catalogue}
+                  value={catalogue.id}
                   onClick={handleFilterChange}
-                  className={`px-1 py-1 text-sm ${filters.catalogue === catalogue ? 'bg-[#C40D2E] text-white' : 'bg-white'}`}
+                  className={`px-1 py-1 text-sm ${
+                    parseInt(filters.catalogue) === parseInt(catalogue.id)
+                      ? "bg-[#C40D2E] text-white"
+                      : "bg-white"
+                  }`}
                   variants={buttonVariants}
                   whileHover="hover"
-                  whileTap="tap"
-                >
-                  {catalogue.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase())}
+                  whileTap="tap">
+                  {catalogue.name
+                    .replace(/([A-Z])/g, " $1")
+                    .replace(/^./, (str) => str.toUpperCase())}
                 </motion.button>
               ))}
             </motion.div>
@@ -250,21 +294,28 @@ function Catalogue() {
 
           {/* Gender Filter with Animation */}
           <motion.div className="mb-4" variants={itemVariants}>
-            <label className="block text-sm block font-bold pb-2">Gender</label>
+            <label className="block text-sm  font-bold pb-2">Gender</label>
             <motion.div className="grid grid-cols-3 gap-2">
-              {["Men", "Women", "Unisex"].map(gender => (
+              {[
+                { id: 1, title: "Men" },
+                { id: 2, title: "Women" },
+                { id: 0, title: "Unisex" },
+              ].map((gender) => (
                 <motion.button
-                  key={gender}
+                  key={gender.id}
                   type="button"
                   name="gender"
-                  value={gender}
+                  value={gender.id}
                   onClick={handleFilterChange}
-                  className={`${filters.gender === gender ? 'bg-[#C40D2E] text-white' : 'bg-white'}`}
+                  className={`${
+                    parseInt(filters.gender) === parseInt(gender.id)
+                      ? "bg-[#C40D2E] text-white"
+                      : "bg-white"
+                  }`}
                   variants={buttonVariants}
                   whileHover="hover"
-                  whileTap="tap"
-                >
-                  {gender}
+                  whileTap="tap">
+                  {gender.title}
                 </motion.button>
               ))}
             </motion.div>
@@ -272,7 +323,9 @@ function Catalogue() {
 
           {/* Watch Size with Animation */}
           <motion.div variants={itemVariants}>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">Size</label>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Size
+            </label>
             <motion.select
               name="Size"
               value={filters.Size || ""}
@@ -280,8 +333,7 @@ function Catalogue() {
                 setFilters((prev) => ({ ...prev, Size: e.target.value }))
               }
               className="input w-full border-b border-gray-300 focus:outline-none focus:ring-0"
-              whileFocus={{ scale: 1.02 }}
-            >
+              whileFocus={{ scale: 1.02 }}>
               <option value="">Select Size</option>
               <option value="bord">Bord</option>
               <option value="discreet">Discreet</option>
@@ -295,24 +347,22 @@ function Catalogue() {
             <motion.select
               className="mr-5 lg:mr-20 p-2 mt-4 text-[#555555]"
               value={orderBy}
-              onChange={e => setOrderBy(e.target.value)}
+              onChange={(e) => setOrderBy(e.target.value)}
               whileHover={{ scale: 1.02 }}
-              whileFocus={{ scale: 1.02 }}
-            >
+              whileFocus={{ scale: 1.02 }}>
               <option value="">Sort by</option>
               <option value="lowest">Lowest price</option>
               <option value="highest">Highest price</option>
             </motion.select>
           </div>
-          
+
           <AnimatePresence>
             {filteredWatches.length === 0 ? (
-              <motion.p 
+              <motion.p
                 className="p-10 text-center text-[20px] text-[#555555]"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-              >
+                exit={{ opacity: 0 }}>
                 No watches match the selected filters.
               </motion.p>
             ) : (

@@ -7,7 +7,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class WatchResource extends JsonResource
 {
-    
+
     /**
      * Transform the resource into an array.
      *
@@ -36,7 +36,7 @@ class WatchResource extends JsonResource
                 ];
             }),
 
-            'case_materials' => $this->case_materials->map(function ($case_material){
+            'case_materials' => $this->case_materials->map(function ($case_material) {
                 return [
                     'material' => $case_material->material,
                     'id' => $case_material->id,
@@ -45,8 +45,11 @@ class WatchResource extends JsonResource
             'watch_images' => $this->watch_images->pluck('image_url'),
             'watch_videos' => $this->watch_videos->pluck('video_url'),
             'technical_data' => optional($this->technical_data)
-                ->makeHidden(['id', 'watch_id','features', 'created_at', 'updated_at']),
+                ->makeHidden(['id', 'watch_id', 'features', 'dial_color', 'created_at', 'updated_at']),
             'features' => explode(',', $this->technical_data->features),
+            'dial_color' => $this->technical_data->dial_color,
+            'gender' =>$this->gender,
+            'size'=>$this->Size
 
         ];
     }

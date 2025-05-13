@@ -6,6 +6,7 @@ import {
   fetchExclusiveWatches,
   selectWatch,
   findWatchInStore,
+  fetchNewWatches,
 } from "../features/watch/watchSlice";
 import { store } from "../app/store";
 
@@ -35,7 +36,11 @@ export const useWatch = () => {
     [dispatch]
   );
   const exclusiveWatchesFetched = useCallback(
-    () => dispatch(fetchExclusiveWatches("type=exclusive")),
+    () => dispatch(fetchExclusiveWatches()),
+    [dispatch]
+  );
+   const newWatchesFetched = useCallback(
+    () => dispatch(fetchNewWatches()),
     [dispatch]
   );
 
@@ -48,5 +53,6 @@ export const useWatch = () => {
     watchFetched,
     allWatchesFetched,
     exclusiveWatchesFetched,
+    newWatchesFetched
   };
 };

@@ -1,22 +1,23 @@
-import React, { useEffect, useState } from 'react';
-import { useParams, useLocation, Link } from 'react-router-dom';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import React, { useEffect, useState } from "react";
+import { useParams, useLocation, Link } from "react-router-dom";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faCamera,
   faCheck,
   faCube,
   faStar,
-  faStarHalfStroke
-} from '@fortawesome/free-solid-svg-icons';
-import { faHeart } from '@fortawesome/free-regular-svg-icons';
-import { motion, AnimatePresence } from 'framer-motion';
-import AccordionItem from './AccordionItem';
-import Layout from '../components/Layout';
-import KeyMaterials from './KeyMaterials';
-import { useWatch } from '../hooks/useWatch';
-import { getImage, getVideo } from '../utils/imgUtils';
+  faStarHalfStroke,
+} from "@fortawesome/free-solid-svg-icons";
+import { faHeart } from "@fortawesome/free-regular-svg-icons";
+import { motion, AnimatePresence } from "framer-motion";
+import AccordionItem from "./AccordionItem";
+import Layout from "../components/Layout";
+import KeyMaterials from "./KeyMaterials";
+import { useWatch } from "../hooks/useWatch";
+import { getImage, getVideo } from "../utils/imgUtils";
 import "./WatchDetails.css";
-import { formatCurrency } from '../utils/cartUtils';
+import { formatCurrency } from "../utils/cartUtils";
+import Loading from "./Loading";
 
 // Helper function to render star ratings
 const renderStars = (rating) => {
@@ -66,15 +67,20 @@ function WatchDetails() {
     }
   }, [id, watchFetched]);
 
-  console.log("Watch details:", watch);
-
-  if (loading) return <p>Loading...</p>;
+  if (loading)
+    return (
+      <Layout>
+       <div className="h-dvh flex justify-center items-center">
+         <Loading />
+       </div>
+      </Layout>
+    );
   if (error) return <p>{error}</p>;
 
   const { rect, src } = state || {};
   const imageSrc = watch.main_img;
-  const moreImgs = getImage(watch.moreImgs);
-  const videoSrc = getVideo(watch.video);
+  const moreImgs = watch.watch_images;
+  const videoSrc = watch.watch_videos;
 
   return (
     <Layout>
@@ -88,31 +94,34 @@ function WatchDetails() {
               top: rect.top,
               left: rect.left,
               width: rect.width,
-              height: 'auto',
-              position: 'fixed',
+              height: "auto",
+              position: "fixed",
               zIndex: 1000,
             }}
             animate={{
-              top: window.innerWidth <= 768 ? '50%' : '20%',
-              left: window.innerWidth <= 768 ? '50%' : '17%',
-              x: window.innerWidth <= 768 ? '-50%' : 0,
-              y: window.innerWidth <= 768 ? '-50%' : 0,
-              width: window.innerWidth <= 768 ? Math.min(400, window.innerWidth * 0.8) : 400,
-              height: 'auto',
-              borderRadius: 16
+              top: window.innerWidth <= 768 ? "50%" : "20%",
+              left: window.innerWidth <= 768 ? "50%" : "17%",
+              x: window.innerWidth <= 768 ? "-50%" : 0,
+              y: window.innerWidth <= 768 ? "-50%" : 0,
+              width:
+                window.innerWidth <= 768
+                  ? Math.min(400, window.innerWidth * 0.8)
+                  : 400,
+              height: "auto",
+              borderRadius: 16,
             }}
             exit={{
               opacity: 0,
-              transition: { duration: 0.1 }
+              transition: { duration: 0.1 },
             }}
             transition={{
-              type: 'easeInOut',
+              type: "easeInOut",
               stiffness: 50,
               damping: 25,
               mass: 1,
-              duration: 1
+              duration: 1,
             }}
-            style={{ objectFit: 'cover' }}
+            style={{ objectFit: "cover" }}
             onAnimationComplete={() => setShowAnimatedImage(false)}
           />
         )}
@@ -122,24 +131,25 @@ function WatchDetails() {
       <motion.div
         initial={{ opacity: 0.7 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.4 }}
-      >
+        transition={{ duration: 0.4 }}>
         <div
           className="flex flex-row flex-wrap my-20 mx-auto w-full justify-between md:justify-center gap-4"
-          style={{ padding: '1rem', paddingLeft: '10px', paddingRight: '10px' }}
-        >
+          style={{
+            padding: "1rem",
+            paddingLeft: "10px",
+            paddingRight: "10px",
+          }}>
           <motion.div
             className="circle absolute top-[-22%] right-[-15%] md:block hidden"
             style={{
-              width: '500px',
-              height: '500px',
-              borderRadius: '50%',
-              backgroundColor: watch.color
+              width: "500px",
+              height: "500px",
+              borderRadius: "50%",
+              backgroundColor: watch.color,
             }}
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
-            transition={{ duration: 1, ease: 'easeInOut' }}
-          ></motion.div>
+            transition={{ duration: 1, ease: "easeInOut" }}></motion.div>
 
           {/* Left Column - Image Gallery */}
           <div className="w-full md:w-[680px] justify-center items-center bg-[#F2F2F2] p-4">
@@ -151,11 +161,10 @@ function WatchDetails() {
               <div
                 className="h-[400px] w-[400px] flex items-center justify-center"
                 style={{
-                  visibility: showAnimatedImage ? 'hidden' : 'visible',
+                  visibility: showAnimatedImage ? "hidden" : "visible",
                   opacity: showAnimatedImage ? 0 : 1,
-                  transition: 'opacity 0.3s ease'
-                }}
-              >
+                  transition: "opacity 0.3s ease",
+                }}>
                 {imageSrc && (
                   <img
                     src={imageSrc}
@@ -176,7 +185,7 @@ function WatchDetails() {
                       className="max-w-full max-h-full object-contain"
                       loading="lazy"
                       alt={`${watch.title || "Watch"} ${i}`}
-                      style={{ marginBottom: '1rem' }}
+                      style={{ marginBottom: "1rem" }}
                     />
                   ))}
               </div>
@@ -198,15 +207,17 @@ function WatchDetails() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
             transition={{ duration: 0.3 }}
-            className="w-full md:w-[600px] z-10"
-          >
+            className="w-full md:w-[600px] z-10">
             <h2 className="text-3xl font-bold">{watch.title}</h2>
             <p className="text-sm text-[#6B7280] mb-4">{watch.subtitle}</p>
             <p className="mb-2 text-[#C40D2E] text-[25px]">
-            {watch.price !== undefined ? formatCurrency(watch.price) : '$0.00'} <span className="text-sm text-[#6B7280]">USD</span>
+              {watch.price !== undefined
+                ? formatCurrency(watch.price)
+                : "$0.00"}{" "}
+              <span className="text-sm text-[#6B7280]">USD</span>
             </p>
             <p>
-              <span className="text-[#6B7280]">Review:</span>{' '}
+              <span className="text-[#6B7280]">Review:</span>{" "}
               <span className="text-[13px]">
                 {watch.review} {renderStars(watch.review)}
               </span>
@@ -218,18 +229,17 @@ function WatchDetails() {
               animate={{ y: 0, scale: 1 }}
               exit={{ y: 20, scale: 0.8 }}
               transition={{ duration: 0.3 }}
-              className="btn__Add from-center mt-10 mb-8 rounded-[10px] w-full md:w-[400px]"
-            >
+              className="btn__Add from-center mt-10 mb-8 rounded-[10px] w-full md:w-[400px]">
               Add to Cart
             </motion.button>
 
             <div className="flex flex-wrap Made__in w-[400px] justify-center md:justify-between">
               <div className="mr-4 text-[18px]">
-                <FontAwesomeIcon icon={faCheck} className="mr-2 text-[gray]" />{' '}
+                <FontAwesomeIcon icon={faCheck} className="mr-2 text-[gray]" />{" "}
                 {watch.warranty}-years warranty
               </div>
               <div className="mr-4 text-[18px]">
-                <FontAwesomeIcon icon={faCheck} className="mr-2 text-[gray]" />{' '}
+                <FontAwesomeIcon icon={faCheck} className="mr-2 text-[gray]" />{" "}
                 {watch.made_in}
               </div>
             </div>
@@ -239,8 +249,7 @@ function WatchDetails() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.3 }}
-              className="mx-auto mt-5"
-            >
+              className="mx-auto mt-5">
               <AccordionItem
                 title="Description"
                 content={watch.description}
@@ -248,26 +257,31 @@ function WatchDetails() {
               />
               <AccordionItem
                 title="Case Material"
-                content={watch.case_materials?.map(item => item.material)}
+                content={watch.case_materials?.map((item) => item.material)}
                 iconClass="plus-icon"
               />
-              {watch.technical_data && typeof watch.technical_data === 'object' && (
-                <AccordionItem
-                  title="Technical Data"
-                  content={Object.entries(watch.technical_data).map(([key, value]) => (
-                    <p key={key}>
-                      <strong>{key}:</strong> {value}
-                    </p>
-                  ))}
-                  iconClass="plus-icon"
-                />
-              )}
-              {watch.features && typeof watch.features === 'object' && (
+              {watch.technical_data &&
+                typeof watch.technical_data === "object" && (
+                  <AccordionItem
+                    title="Technical Data"
+                    content={Object.entries(watch.technical_data).map(
+                      ([key, value]) => (
+                        <p key={key}>
+                          <strong>{key}:</strong> {value}
+                        </p>
+                      )
+                    )}
+                    iconClass="plus-icon"
+                  />
+                )}
+              {watch.features && typeof watch.features === "object" && (
                 <AccordionItem
                   title="Features"
-                  content={Object.entries(watch.features).map(([key, value]) => (
-                    <p key={key}>- {value}</p>
-                  ))}
+                  content={Object.entries(watch.features).map(
+                    ([key, value]) => (
+                      <p key={key}>- {value}</p>
+                    )
+                  )}
                   iconClass="plus-icon"
                 />
               )}
@@ -279,21 +293,18 @@ function WatchDetails() {
         {!showAnimatedImage && watch.case_materials && (
           <KeyMaterials caseMaterial={watch.case_materials} />
         )}
-
-        {videoSrc && (
+        {videoSrc&&videoSrc.length !==0&& (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="video-container w-full max-w-4xl mx-auto my-10 h-[80vh]"
-          >
+            className="video-container w-full max-w-4xl mx-auto my-10 h-[80vh]">
             <video
               controls
               width="100%"
               style={{ borderRadius: "10px" }}
               autoPlay
-              loop
-            >
+              loop>
               <source src={videoSrc} />
             </video>
           </motion.div>

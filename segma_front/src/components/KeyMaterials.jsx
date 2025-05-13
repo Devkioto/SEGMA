@@ -48,7 +48,10 @@ function KeyMaterials({ caseMaterial }) {
             initial="hidden"
             animate="visible"
             src={
-              materialDetails.find(material => material.id === selectedMaterial).image_path}
+              materialDetails.find(
+                (material) => material.id === selectedMaterial
+              ).image_path
+            }
             alt={materialDetails[selectedMaterial]?.material}
           />
 
@@ -63,13 +66,29 @@ function KeyMaterials({ caseMaterial }) {
                   key={material.id}
                   className={selectedMaterial === material.id ? "active" : ""}
                   onClick={() => handleMaterialSelect(material.id)}>
-                  {materialDetails.find(case_material => case_material.id === selectedMaterial)?.material}
+                  {
+                    materialDetails.find(
+                      (case_material) => case_material.id === material.id
+                    )?.material
+                  }
                 </span>
               ))}
             </nav>
             <div className="material-description p-4 mt-10">
-              <h2>{materialDetails.find(case_material => case_material.id === selectedMaterial)?.material}</h2>
-              <p>{materialDetails.find(case_material => case_material.id === selectedMaterial)?.description}</p>
+              <h2>
+                {
+                  materialDetails.find(
+                    (case_material) => case_material.id === selectedMaterial
+                  )?.material
+                }
+              </h2>
+              <p>
+                {
+                  materialDetails.find(
+                    (case_material) => case_material.id === selectedMaterial
+                  )?.description
+                }
+              </p>
             </div>
           </motion.div>
         </div>
