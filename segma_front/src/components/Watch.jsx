@@ -1,7 +1,6 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { getImage } from '../utils/imgUtils';
 import { formatCurrency } from '../utils/cartUtils';
 
 function useIsMobile(threshold = 800) {

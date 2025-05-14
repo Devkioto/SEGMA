@@ -2,7 +2,7 @@ import "./App.css";
 import Home from "./pages/Home";
 import Community from "./pages/Community";
 import Auctions from "./pages/Auctions";
-import React, { useEffect } from "react";
+import React from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import ScrollToTop from "./components/ScroolToTop";
 import NotFound from "./pages/NotFound";
