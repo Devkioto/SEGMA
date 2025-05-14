@@ -110,13 +110,7 @@ function WatchDetails() {
     setShowAnimatedImage(false);
   };
 
-  if (loading) return (
-    <Layout>
-      <div className="flex justify-center items-center h-screen">
-        <div className="animate-pulse text-2xl">Loading watch details...</div>
-      </div>
-    </Layout>
-  );
+
   
   if (error) return (
     <Layout>
@@ -160,7 +154,7 @@ function WatchDetails() {
             }}
             exit={{
               opacity: 0,
-              transition: { duration: 0.3 }
+              transition: { duration: 0.5 }
             }}
             transition={{
               type: 'spring',
