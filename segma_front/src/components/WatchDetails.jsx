@@ -18,6 +18,7 @@ import { getImage, getVideo } from "../utils/imgUtils";
 import "./WatchDetails.css";
 import { formatCurrency } from "../utils/cartUtils";
 import Loading from "./Loading";
+import { useCart } from "../hooks/useCart";
 
 // Helper function to render star ratings
 const renderStars = (rating) => {
@@ -58,6 +59,7 @@ function WatchDetails() {
   const { id } = useParams();
   const { state } = useLocation();
   const { watch, loading, error, watchFetched } = useWatch();
+  const {addItem} = useCart();
   const [showAnimatedImage, setShowAnimatedImage] = useState(true);
 
   // Fetch or select the watch when id changes.
@@ -228,6 +230,7 @@ function WatchDetails() {
               initial={{ y: 20, scale: 0.8 }}
               animate={{ y: 0, scale: 1 }}
               exit={{ y: 20, scale: 0.8 }}
+              onClick={()=> addItem(watch)}
               transition={{ duration: 0.3 }}
               className="btn__Add from-center mt-10 mb-8 rounded-[10px] w-full md:w-[400px]">
               Add to Cart

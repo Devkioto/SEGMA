@@ -79,10 +79,10 @@ const Cart = () => {
                     key={item.id}
                     id={item.id}
                     title={item.title}
-                    ref={item.ref}
+                    ref={item.technical_data.reference}
                     price={item.price}
-                    quantity={item.quantity}
-                    img={getImage(item.watchImg, "WatchImgs")}
+                    quantity={1}
+                    img={item.main_img}
                   />
                 );
               })

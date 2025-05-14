@@ -145,6 +145,7 @@ function Header() {
             {items.length > 0 && <Badge num={items.length} />}
           </Header_IconLink>
           <Header_IconLink linkTo="/myprofile">
+        
             {isLoggedIn ? (
               <img
                 src={user.profile_img}
