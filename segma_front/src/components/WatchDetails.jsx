@@ -274,7 +274,7 @@ function WatchDetails() {
             exit={{ opacity: 0, y: 20 }}
             transition={{ 
               duration: 0.3,
-              delay: 0.2 // Slight delay to coordinate with image animation
+              delay: 0.2 //? Slight delay to coordinate with image animation
             }}
             className="w-full md:w-[600px] z-10"
           >
@@ -297,7 +297,7 @@ function WatchDetails() {
               exit={{ y: 20, scale: 0.8 }}
               transition={{ 
                 duration: 0.3,
-                delay: 0.4 // More delay to appear after other content
+                delay: 0.4 //? More delay to appear after other content
               }}
                onClick={()=> addItem(watch)}
               className="btn__Add from-center mt-10 mb-8 rounded-[10px] w-full md:w-[400px]"
