@@ -48,8 +48,9 @@ class WatchResource extends JsonResource
                 ->makeHidden(['id', 'watch_id', 'features', 'dial_color', 'created_at', 'updated_at']),
             'features' => explode(',', $this->technical_data->features),
             'dial_color' => $this->technical_data->dial_color,
-            'gender' =>$this->gender,
-            'size'=>$this->Size
+            'gender' => $this->gender,
+            'size' => $this->size,
+            'quantity' => $this->quantity ?? 1
 
         ];
     }

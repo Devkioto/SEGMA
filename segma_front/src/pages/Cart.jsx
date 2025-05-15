@@ -81,7 +81,8 @@ const Cart = () => {
                     title={item.title}
                     ref={item.technical_data.reference}
                     price={item.price}
-                    quantity={1}
+                    quantity={item.quantity}
+                    stock={item.stock}
                     img={item.main_img}
                   />
                 );

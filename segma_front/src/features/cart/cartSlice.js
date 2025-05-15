@@ -1,6 +1,10 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import { getCartItems } from "../../services/cartApi";
-import { calculateTotal, getCartItemsFromCookie, syncToCookie } from "../../utils/cartUtils";
+import { VerifyItems } from "../../services/cartApi";
+import {
+  calculateTotal,
+  getCartItemsFromCookie,
+  syncToCookie,
+} from "../../utils/cartUtils";
 
 export const fetchCartItems = createAsyncThunk(
   "cart/fetchCartItems",
@@ -17,7 +21,21 @@ export const fetchCartItems = createAsyncThunk(
   }
 );
 
-
+export const verifyCartItems = createAsyncThunk(
+  "cart/verifyCartItems",
+  async (unverifieditems, thunkAPI) => {
+    try {
+      const res = await VerifyItems(unverifieditems);
+      syncToCookie(res.data.verified_items);
+      return {
+        items: res.data.verified_items,
+        total: calculateTotal(res.data.verified_items),
+      };
+    } catch (error) {
+      return thunkAPI.rejectWithValue("Failed to read cart from cookie.");
+    }
+  }
+);
 
 const cartSlice = createSlice({
   name: "cart",
@@ -27,6 +45,7 @@ const cartSlice = createSlice({
     loading: true,
     error: null,
     hasFetched: false,
+    hasVerified: false, // 👈 Add this
   },
   reducers: {
     addToCart(state, action) {
@@ -47,9 +66,13 @@ const cartSlice = createSlice({
         item.quantity = quantity;
         state.total += difference * item.price;
       }
+      syncToCookie(state.items);
     },
     clearCart(state) {
       state.items = [];
+      state.total = 0;
+      state.hasVerified = false; // 👈 Reset here
+      syncToCookie([]);
     },
   },
   extraReducers: (builder) => {
@@ -65,6 +88,21 @@ const cartSlice = createSlice({
         state.hasFetched = true;
       })
       .addCase(fetchCartItems.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload || "Something went wrong";
+      })
+      .addCase(verifyCartItems.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(verifyCartItems.fulfilled, (state, action) => {
+        state.items = action.payload.items;
+        state.total = action.payload.total;
+        state.loading = false;
+        state.hasFetched = true;
+        state.hasVerified = true; // ✅ Mark verified
+      })
+      .addCase(verifyCartItems.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload || "Something went wrong";
       });

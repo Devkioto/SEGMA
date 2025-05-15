@@ -21,7 +21,7 @@ return new class extends Migration
             $table->string('made_in',100);
             $table->string('warranty',100);
             $table->integer('stock');
-            $table->string('Size', 45);
+            $table->string('size', 45);
             $table->date('release_date');
             $table->text('description');
             $table->string('main_img',255);
