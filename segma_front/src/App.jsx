@@ -23,6 +23,12 @@ import Profile from "./pages/Profile";
 import UserWatcher from "./components/UserWatcher";
 import ProtectedRoute from "./components/ProtectedRoute";
 import ChatBox from "./components/ChatBox";
+import ProfileInfo from "./components/ProfileComponents/ProfileInfo";
+import Profilewatches from "./components/ProfileComponents/Profilewatches";
+import ProfileOrders from "./components/ProfileComponents/ProfileOrders";
+import ProfileFavorites from "./components/ProfileComponents/ProfileFavorites";
+import ProfileServices from "./components/ProfileComponents/ProfileServices";
+import ProfilePosts from "./components/ProfileComponents/ProfilePosts"
 function App() {
   return (
     <BrowserRouter>
@@ -44,11 +50,63 @@ function App() {
           <Route path="/about_us" element={<AboutUs />} />
           <Route path="/mycart" element={<Cart />} />
           <Route path="/dashboard" element={<DashBoard />} />
-          <Route path="/myprofile" element={
-            <ProtectedRoute>
-              <Profile />
-            </ProtectedRoute>
-          } />
+          <Route
+            path="/myprofile"
+            element={
+              <ProtectedRoute>
+                <Profile />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/info"
+            element={
+              <ProtectedRoute>
+                <ProfileInfo />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/watches"
+            element={
+              <ProtectedRoute>
+                <Profilewatches />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/orders"
+            element={
+              <ProtectedRoute>
+                <ProfileOrders />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/favorites"
+            element={
+              <ProtectedRoute>
+                <ProfileFavorites />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/services"
+            element={
+              <ProtectedRoute>
+                <ProfileServices />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/post"
+            element={
+              <ProtectedRoute>
+                <ProfilePosts />
+              </ProtectedRoute>
+            }
+          />
+
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<SignUpForm />} />
           <Route path="/forgot-password" element={<ForgetPassword />} />
