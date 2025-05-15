@@ -113,15 +113,6 @@ function WatchDetails() {
     setShowAnimatedImage(false);
   };
 
- if (loading)
-    return (
-      <Layout>
-       <div className="h-dvh flex justify-center items-center">
-         <Loading />
-       </div>
-      </Layout>
-    );
-  
   if (error) return (
     <Layout>
       <div className="flex justify-center items-center h-screen">

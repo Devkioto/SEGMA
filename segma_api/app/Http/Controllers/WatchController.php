@@ -11,7 +11,9 @@ use App\Services\ImageService;
 use ArrayObject;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 class WatchController extends Controller
 {
@@ -88,7 +90,7 @@ class WatchController extends Controller
         // Handle main image update
         if ($request->hasFile('main_img')) {
             $file = $request->file('main_img');
-            $validated['main_img'] = $this->imageService->uploadAndConvertToWebp($file, 'watch/images', 300, 300, 100);
+            $validated['main_img'] = $this->imageService->uploadAndConvertToWebp($file, 'watch/images', 700, 700, 100);
 
             // Delete old image if exists
             if ($watch->main_img) {
@@ -132,7 +134,7 @@ class WatchController extends Controller
             $watch->watch_images()->delete();
 
             foreach ($request->file('moreImgs') as $image) {
-                $path = $this->imageService->uploadAndConvertToWebp($image, 'watch/images', 300, 300, 100);
+                $path = $this->imageService->uploadAndConvertToWebp($image, 'watch/images', 700, 700, 100);
                 $watch->watch_images()->create(['image_path' => $path]);
             }
         }
@@ -201,29 +203,40 @@ class WatchController extends Controller
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'title' => 'required|string|max:200',
-            'subTitle' => 'required|string|max:200',
-            'price' => 'required|numeric',
-            'review' => 'required|numeric|min:0|max:5',
-            'color' => 'required|string',
-            'made_in' => 'required|string|max:100',
-            'warranty' => 'required|string|max:100',
-            'stock' => 'required|integer',
-            'size' => 'required|string|max:45', // fixed capitalization
-            'release_date' => 'required|date',
-            'description' => 'required|string',
-            'serial_number' => 'required|string|max:255',
-            'gender' => 'required|string',
-            'main_img' => 'required|file|image',
-            'dial_color' => 'required|string',
-            'catalogue' => 'required|exists:categories,id', // fixed validation
-            'moreImgs.*' => 'nullable|file|image',
-            'video' => 'nullable|file|mimetypes:video/mp4,video/avi,video/mpeg', // updated rule
-            'technicalData' => 'required|array',
-            'case_materials' => 'required|array',
-            'features' => 'required|array',
-        ]);
+        // Log request input for debugging (excluding files for clarity)
+        Log::info('Incoming store watch request', $request->except(['main_img', 'moreImgs', 'video']));
+
+        try {
+            $validated = $request->validate([
+                'title' => 'required|string|max:200',
+                'subTitle' => 'required|string|max:200',
+                'price' => 'required|numeric',
+                'review' => 'required|numeric|min:0|max:5',
+                'color' => 'required|string',
+                'made_in' => 'required|string|max:100',
+                'warranty' => 'required|string|max:100',
+                'stock' => 'required|integer',
+                'size' => 'required|string|max:45',
+                'release_date' => 'required|date',
+                'description' => 'required|string',
+                'serial_number' => 'required|string|max:255',
+                'gender' => 'required|string',
+                'main_img' => 'required|file|image',
+                'dial_color' => 'required|string',
+                'catalogue' => 'required|exists:categories,id',
+                'moreImgs.*' => 'nullable|file|image',
+                'video' => 'nullable|file|mimetypes:video/mp4,video/avi,video/mpeg',
+                'technicalData' => 'required|array',
+                'case_materials' => 'required|array',
+                'features' => 'required|array',
+            ]);
+        } catch (ValidationException $e) {
+            Log::error('Validation failed', $e->errors());
+            return response()->json([
+                'message' => 'Validation failed',
+                'errors' => $e->errors()
+            ], 422);
+        }
 
         DB::beginTransaction();
 
@@ -243,7 +256,7 @@ class WatchController extends Controller
                 'made_in' => $request->input('made_in'),
                 'warranty' => $request->input('warranty'),
                 'stock' => $request->input('stock'),
-                'size' => $request->input('size'), // fixed key
+                'size' => $request->input('size'),
                 'release_date' => $request->input('release_date'),
                 'description' => $request->input('description'),
                 'serial_number' => $request->input('serial_number'),
@@ -302,7 +315,11 @@ class WatchController extends Controller
             ])), 201);
         } catch (\Exception $e) {
             DB::rollBack();
-            return response()->json(['error' => $e->getMessage()], 500);
+            Log::error('Watch store failed', ['exception' => $e]);
+            return response()->json([
+                'message' => 'Something went wrong',
+                'error' => $e->getMessage()
+            ], 500);
         }
     }
 }

@@ -39,12 +39,20 @@ class ImageService
         int $height = 300,
         int $quality = 90
     ): string {
+        $extension = strtolower($file->getClientOriginalExtension());
         $filename = time() . '.webp';
         $path = storage_path('app/public/' . $folder);
 
         // Ensure the folder exists
         File::ensureDirectoryExists($path);
 
+        // If the image is already webp, just move it (skip conversion)
+        if ($extension === 'webp') {
+            $file->move($path, $filename);
+            return $folder . '/' . $filename;
+        }
+
+        // Otherwise, convert to webp
         $manager = new ImageManager(new Driver());
 
         $manager->read($file)
@@ -54,6 +62,7 @@ class ImageService
 
         return $folder . '/' . $filename;
     }
+
 
     /**
      * Deletes an old image from storage.
