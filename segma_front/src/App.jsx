@@ -50,6 +50,7 @@ function App() {
           <Route path="/about_us" element={<AboutUs />} />
           <Route path="/mycart" element={<Cart />} />
           <Route path="/dashboard" element={<DashBoard />} />
+
           <Route
             path="/myprofile"
             element={
