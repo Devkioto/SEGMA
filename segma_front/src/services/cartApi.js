@@ -1,5 +1,5 @@
 import api from "./api";
 
-export const getCartItems = () => api.get("/cart");
+export const VerifyItems = (items) => api.post("api/cart/verify",{items});
 
 

@@ -229,7 +229,7 @@ public function destroy($id)
 
     // Handle file uploads
     $file = $request->file('main_img');
-    $attributes['main_img'] = $this->imageService->uploadAndConvertToWebp($file, 'watch/images', 300, 300, 100);
+    $attributes['main_img'] = $this->imageService->uploadAndConvertToWebp($file, 'watch/images', 700, 700, 100);
 
     $watch = Watch::create([
         'title' => $request->input('title'),

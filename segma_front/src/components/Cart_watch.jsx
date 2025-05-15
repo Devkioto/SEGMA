@@ -11,7 +11,7 @@ import { formatCurrency } from "../utils/cartUtils";
 import { motion } from "framer-motion";
 import { faHeart as faRegularHeart } from "@fortawesome/free-regular-svg-icons";
 
-const CartWatch = ({ id, title, ref: reference, img, price, quantity }) => {
+const CartWatch = ({ id, title, ref: reference, img, price, quantity,stock }) => {
   const { removeItem, changeQuantity } = useCart();
   const [liked, setLiked] = useState(false);
   const [hovered, setHovered] = useState(false);
@@ -74,7 +74,7 @@ const CartWatch = ({ id, title, ref: reference, img, price, quantity }) => {
           <button
             aria-label="Increase quantity"
             className="w-8 h-8 flex items-center justify-center border rounded-md hover:bg-gray-100"
-            onClick={() => changeQuantity(id, quantity + 1)}>
+            onClick={() => quantity < stock &&changeQuantity(id, quantity + 1)}>
             <FontAwesomeIcon icon={faPlus} />
           </button>
         </div>
