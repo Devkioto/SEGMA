@@ -31,7 +31,7 @@ function AddWatch() {
         warranty: '',
         stock: '',
         release_date: '',
-        Size: '',
+        size: '',
         case_materials: [],
         description: '',
         main_img: null,
@@ -186,7 +186,7 @@ function AddWatch() {
                 warranty: '',
                 stock: '',
                 release_date: '',
-                Size: '',
+                size: '',
                 case_materials: [],
                 description: '',
                 main_img: null,
@@ -318,8 +318,8 @@ function AddWatch() {
                 <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">Size</label>
                     <select
-                        name="Size"
-                        value={formData.Size}
+                        name="size"
+                        value={formData.size}
                         onChange={handleChange}
                         className="input border p-2 rounded w-full"
                         required

@@ -49,7 +49,7 @@ class WatchResource extends JsonResource
             'features' => explode(',', $this->technical_data->features),
             'dial_color' => $this->technical_data->dial_color,
             'gender' => $this->gender,
-            'size' => $this->Size,
+            'size' => $this->size,
             'quantity' => $this->quantity ?? 1
 
         ];

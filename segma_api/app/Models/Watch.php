@@ -27,7 +27,7 @@ class Watch extends Model
         'main_img',
         'gender',
         'serial_number',
-        'Size',
+        'size',
     ];
 
     protected $appends = [
