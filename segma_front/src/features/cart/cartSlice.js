@@ -3,7 +3,7 @@ import { VerifyItems } from "../../services/cartApi";
 import {
   calculateTotal,
   getCartItemsFromCookie,
-  syncToCookie,
+  syncCartCookie,
 } from "../../utils/cartUtils";
 
 export const fetchCartItems = createAsyncThunk(
@@ -26,7 +26,7 @@ export const verifyCartItems = createAsyncThunk(
   async (unverifieditems, thunkAPI) => {
     try {
       const res = await VerifyItems(unverifieditems);
-      syncToCookie(res.data.verified_items);
+      syncCartCookie(res.data.verified_items);
       return {
         items: res.data.verified_items,
         total: calculateTotal(res.data.verified_items),
@@ -50,12 +50,12 @@ const cartSlice = createSlice({
   reducers: {
     addToCart(state, action) {
       state.items.push(action.payload);
-      syncToCookie(state.items);
+      syncCartCookie(state.items);
       state.total = calculateTotal(state.items);
     },
     removeFromCart(state, action) {
       state.items = state.items.filter((item) => item.id !== action.payload);
-      syncToCookie(state.items);
+      syncCartCookie(state.items);
       state.total = calculateTotal(state.items);
     },
     updateQuantity: (state, action) => {
@@ -66,13 +66,13 @@ const cartSlice = createSlice({
         item.quantity = quantity;
         state.total += difference * item.price;
       }
-      syncToCookie(state.items);
+      syncCartCookie(state.items);
     },
     clearCart(state) {
       state.items = [];
       state.total = 0;
       state.hasVerified = false; // 👈 Reset here
-      syncToCookie([]);
+      syncCartCookie([]);
     },
   },
   extraReducers: (builder) => {

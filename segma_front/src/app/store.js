@@ -5,6 +5,8 @@ import watchReducer from "../features/watch/watchSlice";
 import auctionReducer from "../features/auction/auctionSlice"
 import feedbackReducer from "../features/feedback/feedbackSlice";
 import userReducer from '../features/user/userSlice';
+import dashboardReducer from '../features/user/dashboardSlice';
+
 // import productReducer from '../features/products/productSlice';
 export const store = configureStore({
   reducer: {
@@ -14,6 +16,7 @@ export const store = configureStore({
     auction:auctionReducer,
     feedback: feedbackReducer,
     user: userReducer,
+    dashboard: dashboardReducer,
     // products: productReducer,
   },
 });
