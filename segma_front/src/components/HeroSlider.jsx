@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
-import w1 from '../../public/WatchImgs/BILLIONAIRE.webp';
+import w1 from '../../public/WatchImgs/SeaMaster.webp';
 import w2 from '../../public/WatchImgs/DeVilleRed.webp';
 import w3 from '../../public/WatchImgs/conseltation.png';
 import w4 from '../../public/WatchImgs/Speedmaster38.webp';
+
 const HeroSlider = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const heroRef = useRef(null);
@@ -16,23 +17,23 @@ const HeroSlider = () => {
   const slides = [
     {
       image: w1,
-      title: 'Billionaire Watch',
-      desc: 'Lorem ipsum dolor, sit amet consectetur adipisicing elit. Earum, nobis tempora quam ducimus veritatis sint aut adipisci quibusdam repudiandae autem at! At nihil repudiandae dicta obcaecati'
+      title: 'Seamaster',
+      desc: 'Born in 1948, the Seamaster collection possess an exquisite range of timepiece designs, each with their own distinct style and purpose. From the classic elegance of the Aqua Terra to the ingenious functionality of the Diver 300M, there is a model to suit every taste and need. Celebrated for their exceptional craftsmanship and innovative technology...'
     },
     {
       image: w2,
       title: 'De Ville Red',
-      desc: 'Enim facilis dolorem maiores quis exercitationem vitae numquam fugiat ex cupiditate deserunt praesentium. Nesciunt autem quasi assumenda exercitationem cupiditate.'
+      desc: 'The De Ville collection, OMEGA s prestigious range of luxurious, Swiss‑made dress watches, are a symbol of contemporary refinement. Celebrated for its sleek design and masterful craftsmanship, the De Ville line presents a diverse ensemble of swiss watch models, catering to every discerning taste. Discover the captivating charm of these...'
     },
     {
       image: w3,
       title: 'consultation',
-      desc: 'Ipsa quos earum nobis eius voluptates neque dolores mollitia illum quae hic! Aspernatur delectus quas praesentium debitis doloribus velit.'
+      desc: 'The Constellation collection, OMEGA s distinguished line of luxurious, Swiss‑made watches, are a symbol of classic sophistication. Admired for its elegant design and matchless artistry, the Constellation encompasses an impressive variety of designs that complement any style. Discover the heritage of these iconic Swiss watches and uncover your...'
     },
     {
       image: w4,
       title: 'Speedmaster',
-      desc: 'Enim facilis dolorem maiores quis exercitationem vitae numquam fugiat ex cupiditate deserunt praesentium. Nesciunt autem quasi assumenda exercitationem cupiditate.'
+      desc: 'Discover the legendary Speedmaster collection, OMEGA s esteemed line of luxury, Swiss‑made watches. With a rich heritage in space exploration, the Speedmaster boasts unparalleled precision and style, with diverse models that each offer distinct features and designs. Unravel the captivating history behind these iconic timepieces and find your...'
     }
   ];
 
