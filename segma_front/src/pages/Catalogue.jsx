@@ -9,7 +9,6 @@ import { getCaseMaterials } from "../services/CaseMaterialsApi";
 import { getCategories } from "../services/CategorieApi";
 
 function Catalogue() {
-  const [dataWatch, setDataWatch] = useState([]);
   const [filteredWatches, setFilteredWatches] = useState([]);
   const [orderBy, setOrderBy] = useState("");
   const { watches, allWatchesFetched } = useWatch();

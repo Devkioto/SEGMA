@@ -2,8 +2,10 @@ import { useDispatch, useSelector, shallowEqual } from "react-redux";
 
 import { useEffect, useCallback } from "react";
 import {
+    addToFavorite,
   clearFavorite,
   fetchFavoriteItems,
+  removeFromFavorite,
 } from "../features/user/dashboardSlice";
 
 export const useDashboard = () => {
@@ -33,17 +35,21 @@ export const useDashboard = () => {
       );
 
       if (existingItem) {
-        dispatch(removeFromFavorite(id));
+        dispatch(removeFromFavorite(item.id));
       } else {
         dispatch(addToFavorite(item));
       }
     },
-    [items, dispatch]
+    [myFavorite, dispatch]
   );
 
   const removeItem = useCallback(
     (id) => dispatch(removeFromFavorite(id)),
     [dispatch]
+  );
+  const isFavorite = useCallback(
+    (id) => myFavorite.some((item) => item.id === id),
+    [myFavorite]
   );
   const clearAll = useCallback(() => dispatch(clearFavorite()), [dispatch]);
 
@@ -54,5 +60,6 @@ export const useDashboard = () => {
     toggleItem,
     removeItem,
     clearAll,
+    isFavorite
   };
 };
