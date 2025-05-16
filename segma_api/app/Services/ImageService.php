@@ -6,6 +6,7 @@ use Intervention\Image\ImageManager;
 use Illuminate\Http\UploadedFile;
 use Intervention\Image\Drivers\Gd\Driver;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 
 
 class ImageService
@@ -40,7 +41,7 @@ class ImageService
         int $quality = 90
     ): string {
         $extension = strtolower($file->getClientOriginalExtension());
-        $filename = time() . '.webp';
+        $filename = Str::uuid() . '.webp';
         $path = storage_path('app/public/' . $folder);
 
         // Ensure the folder exists

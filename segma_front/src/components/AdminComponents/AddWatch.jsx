@@ -179,8 +179,8 @@ function AddWatch() {
       formDataToSend.append("main_img", formData.main_img);
     }
 
-    formData.moreImgs.forEach((file, index) => {
-      formDataToSend.append(`moreImgs[${index}]`, file);
+    formData.moreImgs.forEach((file) => {
+      formDataToSend.append("moreImgs[]", file);
     });
 
     if (formData.video) {
@@ -551,6 +551,7 @@ function AddWatch() {
                 <input
                   type="checkbox"
                   value={feature}
+                  name="features"
                   checked={formData.features.includes(feature)}
                   onChange={handleFeatureChange}
                   className="form-checkbox text-blue-600"

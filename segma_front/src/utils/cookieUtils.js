@@ -10,3 +10,6 @@ export const deleteCookie = (name) => {
   Cookies.remove(name, { path: "/" });
 };
 
+export const syncToCookie = (cookieName, cookieValue) => {
+  setCookie(cookieName, JSON.stringify(cookieValue));
+};
