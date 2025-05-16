@@ -29,9 +29,11 @@ import ProfileOrders from "./components/ProfileComponents/ProfileOrders";
 import ProfileFavorites from "./components/ProfileComponents/ProfileFavorites";
 import ProfileServices from "./components/ProfileComponents/ProfileServices";
 import ProfilePosts from "./components/ProfileComponents/ProfilePosts"
+import SmoothScrolling from "./components/SmouthScrolling";
 function App() {
   return (
     <BrowserRouter>
+    <SmoothScrolling>
       <ScrollToTop />
       <UserWatcher />
       <Feedback />
@@ -115,6 +117,7 @@ function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </AnimatePresence>
+      </SmoothScrolling>
     </BrowserRouter>
   );
 }

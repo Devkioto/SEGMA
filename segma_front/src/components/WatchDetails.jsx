@@ -21,7 +21,7 @@ import "./WatchDetails.css";
 import { formatCurrency } from '../utils/cartUtils';
 import Loading from "./Loading";
 import { useCart } from "../hooks/useCart";
-
+import BackButton from "./BackButton";
 // Image cache implementation
 const imageCache = new Map();
 
@@ -161,7 +161,7 @@ function WatchDetails() {
     zoomOverlay.onclick = () => {
       // Animate back to original position
       gsap.to(zoomImg, {
-              top: window.innerWidth <= 768 ? "50%" : "20%",
+              top: window.innerWidth <= 768 ? "50%" : "25.5%",
               left: window.innerWidth <= 768 ? "50%" : "17%",
               x: window.innerWidth <= 768 ? "-50%" : 0,
               y: window.innerWidth <= 768 ? "-50%" : 0,
@@ -221,12 +221,12 @@ function WatchDetails() {
             }}
             exit={{
               opacity: 0,
-              transition: { duration: 0.5 }
+              transition: { duration: 1 }
             }}
             transition={{
               type: 'spring',
               stiffness: 100,
-              damping: 20,
+              damping: 10,
               mass: 0.5,
             }}
             style={{ 
@@ -243,6 +243,7 @@ function WatchDetails() {
         initial={{ opacity: 0.7 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.4 }}>
+
         <div
           className="flex flex-row flex-wrap my-20 mx-auto w-full justify-between md:justify-center gap-4"
           style={{
@@ -264,6 +265,7 @@ function WatchDetails() {
 
           {/* Left Column - Image Gallery */}
           <div className="w-full md:w-[680px] justify-center items-center bg-[#F2F2F2] p-4">
+            <BackButton />
             <div className="flex w-full justify-end mt-4 text-3xl">
               <FontAwesomeIcon icon={faHeart} className="mr-4 text-[#C40D2E]" />
             </div>
@@ -363,8 +365,8 @@ function WatchDetails() {
               Add to Cart
             </motion.button>
 
-            <div className="flex flex-wrap Made__in w-[400px] justify-center md:justify-between">
-              <div className="mr-4 text-[18px]">
+            <div className="flex flex-wrap Made__in w-[80%] justify-center md:justify-between">
+              <div className="mr-4 text-[18px] ">
                 <FontAwesomeIcon icon={faCheck} className="mr-2 text-[gray]" />{" "}
                 {watch.warranty}-years warranty
               </div>
