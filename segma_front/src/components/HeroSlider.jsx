@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import w1 from '../../public/WatchImgs/SeaMaster.webp';
 import w2 from '../../public/WatchImgs/DeVilleRed.webp';
-import w3 from '../../public/WatchImgs/conseltation.png';
+import w3 from '../../public/WatchImgs/conseltation.webp';
 import w4 from '../../public/WatchImgs/Speedmaster38.webp';
 
 const HeroSlider = () => {
@@ -27,7 +27,7 @@ const HeroSlider = () => {
     },
     {
       image: w3,
-      title: 'consultation',
+      title: 'Consultation',
       desc: 'The Constellation collection, OMEGA s distinguished line of luxurious, Swiss‑made watches, are a symbol of classic sophistication. Admired for its elegant design and matchless artistry, the Constellation encompasses an impressive variety of designs that complement any style. Discover the heritage of these iconic Swiss watches and uncover your...'
     },
     {
