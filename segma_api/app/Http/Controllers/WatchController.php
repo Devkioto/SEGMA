@@ -134,7 +134,7 @@ class WatchController extends Controller
             $watch->watch_images()->delete();
 
             foreach ($request->file('moreImgs') as $image) {
-                $path = $this->imageService->uploadAndConvertToWebp($image, 'watch/images', 700, 700, 100);
+                $path = $this->imageService->uploadAndConvertToWebp($image, 'watch/images', 700, 1000, 100);
                 $watch->watch_images()->create(['image_path' => $path]);
             }
         }
@@ -288,7 +288,7 @@ class WatchController extends Controller
             // Handle additional images
             if ($request->hasFile('moreImgs')) {
                 foreach ($request->file('moreImgs') as $image) {
-                    $path = $this->imageService->uploadAndConvertToWebp($image, 'watch/images', 700, 700, 100);
+                    $path = $this->imageService->uploadAndConvertToWebp($image, 'watch/images', 700, 1000, 100);
                     $watch->watch_images()->create(['image_path' => $path]);
                 }
             }

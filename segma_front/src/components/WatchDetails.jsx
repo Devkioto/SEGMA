@@ -7,9 +7,11 @@ import {
   faCube,
   faStar,
   faStarHalfStroke,
+  faTimes,
 } from "@fortawesome/free-solid-svg-icons";
 import { faHeart } from "@fortawesome/free-regular-svg-icons";
 import { motion, AnimatePresence } from "framer-motion";
+import { gsap } from "gsap";
 import AccordionItem from "./AccordionItem";
 import Layout from "../components/Layout";
 import KeyMaterials from "./KeyMaterials";
@@ -33,7 +35,7 @@ const preloadImage = (url) => {
       imageCache.set(url, true);
       resolve();
     };
-    img.onerror = resolve; // Resolve even if there's an error to avoid blocking
+    img.onerror = resolve;
   });
 };
 
@@ -76,10 +78,14 @@ function WatchDetails() {
   const { id } = useParams();
   const { state } = useLocation();
   const { watch, loading, error, watchFetched } = useWatch();
-  const {addItem} = useCart();
+  const { addItem } = useCart();
   const [showAnimatedImage, setShowAnimatedImage] = useState(true);
   const [mainImageLoaded, setMainImageLoaded] = useState(false);
   const [additionalImagesLoaded, setAdditionalImagesLoaded] = useState(0);
+  const [zoomedImage, setZoomedImage] = useState(null);
+  const [isZoomed, setIsZoomed] = useState(false);
+  const zoomContainerRef = useRef(null);
+  const zoomImageRef = useRef(null);
   const animationCompleteRef = useRef(false);
 
   // Fetch or select the watch when id changes.
@@ -113,6 +119,64 @@ function WatchDetails() {
     setShowAnimatedImage(false);
   };
 
+  const handleImageClick = (imgSrc) => {
+    setZoomedImage(imgSrc);
+    setIsZoomed(true);
+    
+    // Store original position and size
+    const clickedImg = document.querySelector(`img[src="${imgSrc}"]`);
+    const rect = clickedImg.getBoundingClientRect();
+    
+    // Create zoom overlay
+    const zoomOverlay = document.createElement('div');
+    zoomOverlay.className = 'fixed inset-0 bg-white   z-50 flex items-center justify-center';
+    zoomOverlay.id = 'zoom-overlay';
+    document.body.appendChild(zoomOverlay);
+    
+    // Create zoom image
+    const zoomImg = document.createElement('img');
+    zoomImg.src = imgSrc;
+    zoomImg.className = 'max-h-screen max-w-screen object-contain cursor-zoom-out';
+    zoomImg.style.position = 'absolute';
+    zoomImg.style.top = `${rect.top}px`;
+    zoomImg.style.left = `${rect.left}px`;
+    zoomImg.style.width = `${rect.width}px`;
+    zoomImg.style.height = 'auto';
+    zoomOverlay.appendChild(zoomImg);
+    zoomImg.style.cursor = 'zoom-out';
+    
+    // Animate to full screen
+    gsap.to(zoomImg, {
+      top: '50%',
+      left: '50%',
+      x: '-50%',
+      y: '-50%',
+      width: '80vw',
+      height: '80vh',
+      duration: 1.5,
+      ease: 'power2.out'
+    });
+    
+    // Add click handler to close
+    zoomOverlay.onclick = () => {
+      // Animate back to original position
+      gsap.to(zoomImg, {
+              top: window.innerWidth <= 768 ? "50%" : "20%",
+              left: window.innerWidth <= 768 ? "50%" : "17%",
+              x: window.innerWidth <= 768 ? "-50%" : 0,
+              y: window.innerWidth <= 768 ? "-50%" : 0,
+        width: `${rect.width}px`,
+        height: '400px',
+        duration: 0.7,
+        ease: 'power2.in',
+        onComplete: () => {
+          document.body.removeChild(zoomOverlay);
+          setIsZoomed(false);
+        }
+      });
+    };
+  };
+
   if (error) return (
     <Layout>
       <div className="flex justify-center items-center h-screen">
@@ -123,10 +187,9 @@ function WatchDetails() {
 
   const { rect, src } = state || {};
   const imageSrc = watch.main_img;
-   const moreImgs = watch.watch_images;
+  const moreImgs = watch.watch_images;
   const videoSrc = watch.watch_videos;
-  const allAdditionalImagesLoaded = Array.isArray(watch.watch_images) && 
-                                  additionalImagesLoaded >= watch.watch_images.length;
+  const allAdditionalImagesLoaded = Array.isArray(watch.watch_images) && additionalImagesLoaded >= watch.watch_images.length;
 
   return (
     <Layout>
@@ -168,7 +231,7 @@ function WatchDetails() {
             }}
             style={{ 
               objectFit: 'cover',
-              willChange: 'transform', // Optimize for animations
+              willChange: 'transform',
             }}
             onAnimationComplete={handleAnimationComplete}
           />
@@ -220,10 +283,11 @@ function WatchDetails() {
                 {imageSrc && (
                   <img
                     src={imageSrc}
-                    className={`max-w-full max-h-full object-contain ${!mainImageLoaded ? 'opacity-0' : 'opacity-100 transition-opacity duration-300'}`}
+                    className={`max-w-full max-h-full object-contain ${!mainImageLoaded ? 'opacity-0' : 'opacity-100 transition-opacity duration-300'} cursor-zoom-in`}
                     loading="eager"
                     alt={watch.title || "Watch image"}
                     onLoad={() => setMainImageLoaded(true)}
+                    onClick={() => handleImageClick(imageSrc)}
                   />
                 )}
               </div>
@@ -238,10 +302,11 @@ function WatchDetails() {
                       )}
                       <img
                         src={img}
-                        className={`max-w-full max-h-full object-contain ${!imageCache.has(img) ? 'opacity-0' : 'opacity-100 transition-opacity duration-300'}`}
+                        className={`w-full h-full object-contain mx-auto ${!imageCache.has(img) ? 'opacity-0' : 'opacity-100 transition-opacity duration-300'} cursor-zoom-in`}
                         loading="lazy"
                         alt={`${watch.title || "Watch"} ${i}`}
                         onLoad={() => setAdditionalImagesLoaded(prev => prev + 1)}
+                        onClick={() => handleImageClick(img)}
                       />
                     </div>
                   ))}
@@ -265,7 +330,7 @@ function WatchDetails() {
             exit={{ opacity: 0, y: 20 }}
             transition={{ 
               duration: 0.3,
-              delay: 0.2 //? Slight delay to coordinate with image animation
+              delay: 0.2
             }}
             className="w-full md:w-[600px] z-10"
           >
@@ -288,9 +353,9 @@ function WatchDetails() {
               exit={{ y: 20, scale: 0.8 }}
               transition={{ 
                 duration: 0.3,
-                delay: 0.4 //? More delay to appear after other content
+                delay: 0.4
               }}
-               onClick={()=> addItem(watch)}
+              onClick={()=> addItem(watch)}
               className="btn__Add from-center mt-10 mb-8 rounded-[10px] w-full md:w-[400px]"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
