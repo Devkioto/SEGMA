@@ -8,8 +8,10 @@ import {
   faStar,
   faStarHalfStroke,
   faHeart as faSolidHeart,
+  faTimes,
 } from "@fortawesome/free-solid-svg-icons";
 import { motion, AnimatePresence } from "framer-motion";
+import { gsap } from "gsap";
 import AccordionItem from "./AccordionItem";
 import Layout from "../components/Layout";
 import KeyMaterials from "./KeyMaterials";
@@ -21,7 +23,7 @@ import Loading from "./Loading";
 import { useCart } from "../hooks/useCart";
 import { faHeart as faRegularHeart } from "@fortawesome/free-regular-svg-icons";
 import { useDashboard } from "../hooks/useDashboard";
-
+import BackButton from "./BackButton";
 // Image cache implementation
 const imageCache = new Map();
 
@@ -35,7 +37,7 @@ const preloadImage = (url) => {
       imageCache.set(url, true);
       resolve();
     };
-    img.onerror = resolve; // Resolve even if there's an error to avoid blocking
+    img.onerror = resolve;
   });
 };
 
@@ -82,6 +84,10 @@ function WatchDetails() {
   const [showAnimatedImage, setShowAnimatedImage] = useState(true);
   const [mainImageLoaded, setMainImageLoaded] = useState(false);
   const [additionalImagesLoaded, setAdditionalImagesLoaded] = useState(0);
+  const [zoomedImage, setZoomedImage] = useState(null);
+  const [isZoomed, setIsZoomed] = useState(false);
+  const zoomContainerRef = useRef(null);
+  const zoomImageRef = useRef(null);
   const animationCompleteRef = useRef(false);
   const [hovered, setHovered] = useState(false);
   const { isFavorite, toggleItem } = useDashboard();
@@ -123,6 +129,64 @@ function WatchDetails() {
     setShowAnimatedImage(false);
   };
 
+  const handleImageClick = (imgSrc) => {
+    setZoomedImage(imgSrc);
+    setIsZoomed(true);
+    
+    // Store original position and size
+    const clickedImg = document.querySelector(`img[src="${imgSrc}"]`);
+    const rect = clickedImg.getBoundingClientRect();
+    
+    // Create zoom overlay
+    const zoomOverlay = document.createElement('div');
+    zoomOverlay.className = 'fixed inset-0 bg-white   z-50 flex items-center justify-center';
+    zoomOverlay.id = 'zoom-overlay';
+    document.body.appendChild(zoomOverlay);
+    
+    // Create zoom image
+    const zoomImg = document.createElement('img');
+    zoomImg.src = imgSrc;
+    zoomImg.className = 'max-h-screen max-w-screen object-contain cursor-zoom-out';
+    zoomImg.style.position = 'absolute';
+    zoomImg.style.top = `${rect.top}px`;
+    zoomImg.style.left = `${rect.left}px`;
+    zoomImg.style.width = `${rect.width}px`;
+    zoomImg.style.height = 'auto';
+    zoomOverlay.appendChild(zoomImg);
+    zoomImg.style.cursor = 'zoom-out';
+    
+    // Animate to full screen
+    gsap.to(zoomImg, {
+      top: '50%',
+      left: '50%',
+      x: '-50%',
+      y: '-50%',
+      width: '80vw',
+      height: '80vh',
+      duration: 1.5,
+      ease: 'power2.out'
+    });
+    
+    // Add click handler to close
+    zoomOverlay.onclick = () => {
+      // Animate back to original position
+      gsap.to(zoomImg, {
+              top: window.innerWidth <= 768 ? "50%" : "25.5%",
+              left: window.innerWidth <= 768 ? "50%" : "17%",
+              x: window.innerWidth <= 768 ? "-50%" : 0,
+              y: window.innerWidth <= 768 ? "-50%" : 0,
+        width: `${rect.width}px`,
+        height: '400px',
+        duration: 0.7,
+        ease: 'power2.in',
+        onComplete: () => {
+          document.body.removeChild(zoomOverlay);
+          setIsZoomed(false);
+        }
+      });
+    };
+  };
+
   if (error)
     return (
       <Layout>
@@ -136,9 +200,8 @@ function WatchDetails() {
   const imageSrc = watch.main_img;
   const moreImgs = watch.watch_images;
   const videoSrc = watch.watch_videos;
-  const allAdditionalImagesLoaded =
-    Array.isArray(watch.watch_images) &&
-    additionalImagesLoaded >= watch.watch_images.length;
+  const allAdditionalImagesLoaded = Array.isArray(watch.watch_images) && 
+                                  additionalImagesLoaded >= watch.watch_images.length;
 
   return (
     <Layout>
@@ -170,17 +233,17 @@ function WatchDetails() {
             }}
             exit={{
               opacity: 0,
-              transition: { duration: 0.5 },
+              transition: { duration: 0.5 }
             }}
             transition={{
               type: "spring",
               stiffness: 100,
-              damping: 20,
+              damping: 10,
               mass: 0.5,
             }}
-            style={{
-              objectFit: "cover",
-              willChange: "transform", // Optimize for animations
+            style={{ 
+              objectFit: 'cover',
+              willChange: 'transform', // Optimize for animations
             }}
             onAnimationComplete={handleAnimationComplete}
           />
@@ -192,6 +255,7 @@ function WatchDetails() {
         initial={{ opacity: 0.7 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.4 }}>
+
         <div
           className="flex flex-row flex-wrap my-20 mx-auto w-full justify-between md:justify-center gap-4"
           style={{
@@ -213,6 +277,7 @@ function WatchDetails() {
 
           {/* Left Column - Image Gallery */}
           <div className="w-full md:w-[680px] justify-center items-center bg-[#F2F2F2] p-4">
+            <BackButton />
             <div className="flex w-full justify-end mt-4 text-3xl">
               <button
                 type="button"
@@ -240,14 +305,11 @@ function WatchDetails() {
                 {imageSrc && (
                   <img
                     src={imageSrc}
-                    className={`max-w-full max-h-full object-contain ${
-                      !mainImageLoaded
-                        ? "opacity-0"
-                        : "opacity-100 transition-opacity duration-300"
-                    }`}
+                    className={`max-w-full max-h-full object-contain ${!mainImageLoaded ? 'opacity-0' : 'opacity-100 transition-opacity duration-300'}`}
                     loading="eager"
                     alt={watch.title || "Watch image"}
                     onLoad={() => setMainImageLoaded(true)}
+                    onClick={() => handleImageClick(imageSrc)}
                   />
                 )}
               </div>
@@ -262,16 +324,10 @@ function WatchDetails() {
                       )}
                       <img
                         src={img}
-                        className={`max-w-full max-h-full object-contain ${
-                          !imageCache.has(img)
-                            ? "opacity-0"
-                            : "opacity-100 transition-opacity duration-300"
-                        }`}
+                        className={`max-w-full max-h-full object-contain ${!imageCache.has(img) ? 'opacity-0' : 'opacity-100 transition-opacity duration-300'}`}
                         loading="lazy"
                         alt={`${watch.title || "Watch"} ${i}`}
-                        onLoad={() =>
-                          setAdditionalImagesLoaded((prev) => prev + 1)
-                        }
+                        onLoad={() => setAdditionalImagesLoaded(prev => prev + 1)}
                       />
                     </div>
                   ))}
@@ -295,7 +351,7 @@ function WatchDetails() {
             exit={{ opacity: 0, y: 20 }}
             transition={{
               duration: 0.3,
-              delay: 0.2, //? Slight delay to coordinate with image animation
+              delay: 0.2 //? Slight delay to coordinate with image animation
             }}
             className="w-full md:w-[600px] z-10">
             <h2 className="text-3xl font-bold">{watch.title}</h2>
@@ -320,17 +376,17 @@ function WatchDetails() {
               exit={{ y: 20, scale: 0.8 }}
               transition={{
                 duration: 0.3,
-                delay: 0.4, //? More delay to appear after other content
+                delay: 0.4 //? More delay to appear after other content
               }}
-              onClick={() => addItem(watch)}
+               onClick={()=> addItem(watch)}
               className="btn__Add from-center mt-10 mb-8 rounded-[10px] w-full md:w-[400px]"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}>
               Add to Cart
             </motion.button>
 
-            <div className="flex flex-wrap Made__in w-[400px] justify-center md:justify-between">
-              <div className="mr-4 text-[18px]">
+            <div className="flex flex-wrap Made__in w-[80%] justify-center md:justify-between">
+              <div className="mr-4 text-[18px] ">
                 <FontAwesomeIcon icon={faCheck} className="mr-2 text-[gray]" />{" "}
                 {watch.warranty}-years warranty
               </div>

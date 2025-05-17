@@ -15,4 +15,21 @@
     user-select: none;
     -webkit-user-drag: none;
   }
-  
+  /* Fix for Lenis scroll container */
+html.lenis {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/* Optional: Improve scroll performance */
+html,
+body {
+  overscroll-behavior: none;
+}

@@ -1,32 +1,21 @@
 import React, { useEffect, useState } from "react";
-import Lenis from "@studio-freight/lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Layout from "../components/Layout";
 import "./Home.css";
-import ScrollVedio from "../components/ScrollVedio";
+import HeroSlider from "../components/HeroSlider";
 import RolexHome from "../components/RolexHome";
 import FeaturesHome from "../components/FeaturesHome";
 import HorizontalSection from "./HorizontalSection";
 import { useWatch } from "../hooks/useWatch";
+
 function Home() {
   const [dataWatch, setDataWatch] = useState([]);
   const { exclusiveWatchesFetched, newWatchesFetched, watches } = useWatch();
+
   useEffect(() => {
     exclusiveWatchesFetched();
     newWatchesFetched();
-    // Initialize Lenis for smooth scrolling
-    const lenis = new Lenis({
-      lerp: 0.1,
-      smoothWheel: true,
-      smoothTouch: true,
-    });
-
-    function animate(time) {
-      lenis.raf(time);
-      requestAnimationFrame(animate);
-    }
-    requestAnimationFrame(animate);
 
     // Initialize GSAP ScrollTrigger
     gsap.registerPlugin(ScrollTrigger);
@@ -61,29 +50,25 @@ function Home() {
     return () => {
       window.removeEventListener("mousedown", disableMiddleClickScroll);
       ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
-      lenis.destroy();
     };
   }, []);
 
   return (
     <Layout>
       <div id="container__horizontal">
-        <div className=" h-[100vh]   section">
-          <ScrollVedio />
+        <div className=" h-[100vh] bg-[#F5F5F5] md:mt-0 mt-4" id="hero    section">
+          <HeroSlider />
         </div>
 
         <div
           className="bg-[#F5F5F5] h-[100vh] flex items-center gap-8 justify-center flex-wrap"
           id="model__section">
-          {/*//! <RolexHome /> */}
           <RolexHome />
         </div>
-        {/*//! Horizontale   */}
-
+        
         <HorizontalSection dataWatch={watches} />
       </div>
 
-      {/*//! Features Home */}
       <FeaturesHome />
     </Layout>
   );

@@ -94,7 +94,7 @@ function Header() {
       {/* Header */}
       <motion.div
         id="header"
-        className="h-14 bg-[#F9FAFB] shadow-md fixed w-full top-0 z-50 px-5 flex items-center justify-between select-none"
+        className="h-14  shadow-md fixed w-full top-0 z-50 px-5 flex items-center justify-between select-none"
         animate={{ y: showNavbar ? 0 : -100 }}
         transition={{ duration: 0.5 }}>
         {/* Left Side */}

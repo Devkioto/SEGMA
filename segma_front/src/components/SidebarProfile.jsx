@@ -21,8 +21,7 @@ function SidebarProfile() {
   return (
     <motion.div
 
-      className="w-full md:w-[320px] bg-white h-[94vh] border-r border-gray-200 sticky top-15"
-    >
+      className="w-full md:w-[320px] mt-[50px]  bg-white border-r border-gray-200 scrollbar md:top-0 md:h-[100%]  ">
       <div className="p-6 h-full flex flex-col">        
         {/* Navigation Items */}
         <nav className="space-y-2 flex-1">
@@ -84,11 +83,11 @@ const NavItem = ({ icon, label, to }) => {
     <NavLink
       to={to}
       className={({ isActive }) => 
-        `flex items-center space-x-3 px-4 py-3 rounded-md transition duration-300 ${isActive ? 'bg-[#C6002F] text-white ' : 'text-gray-600 hover:bg-gray-100'}`
+        `flex items-center space-x-3 px-4 py-3 rounded-md transition duration-300 ${isActive ? ' text-[#C40D2E] ' : 'text-gray-600 '}`
       }
     >
       <IconComponent icon={icon} />
-      <span className="text-sm">{label}</span>
+      <span className="text-[14px]">{label}</span>
     </NavLink>
   );
 };

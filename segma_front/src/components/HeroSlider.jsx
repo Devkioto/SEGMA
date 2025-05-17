@@ -1,0 +1,275 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { gsap } from 'gsap';
+import w1 from '../../public/WatchImgs/BILLIONAIRE.webp';
+import w2 from '../../public/WatchImgs/DeVilleRed.webp';
+import w3 from '../../public/WatchImgs/conseltation.png';
+import w4 from '../../public/WatchImgs/Speedmaster38.webp';
+const HeroSlider = () => {
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const heroRef = useRef(null);
+  const sliderRef = useRef(null);
+  const fullSizeRefs = useRef([]);
+  const thumbnailsRef = useRef([]);
+  const animationRef = useRef(null);
+  const intervalRef = useRef(null);
+
+  const slides = [
+    {
+      image: w1,
+      title: 'Billionaire Watch',
+      desc: 'Lorem ipsum dolor, sit amet consectetur adipisicing elit. Earum, nobis tempora quam ducimus veritatis sint aut adipisci quibusdam repudiandae autem at! At nihil repudiandae dicta obcaecati'
+    },
+    {
+      image: w2,
+      title: 'De Ville Red',
+      desc: 'Enim facilis dolorem maiores quis exercitationem vitae numquam fugiat ex cupiditate deserunt praesentium. Nesciunt autem quasi assumenda exercitationem cupiditate.'
+    },
+    {
+      image: w3,
+      title: 'consultation',
+      desc: 'Ipsa quos earum nobis eius voluptates neque dolores mollitia illum quae hic! Aspernatur delectus quas praesentium debitis doloribus velit.'
+    },
+    {
+      image: w4,
+      title: 'Speedmaster',
+      desc: 'Enim facilis dolorem maiores quis exercitationem vitae numquam fugiat ex cupiditate deserunt praesentium. Nesciunt autem quasi assumenda exercitationem cupiditate.'
+    }
+  ];
+
+  const goToSlide = (index, direction = 1) => {
+    if (index === currentSlide || index < 0 || index >= slides.length) return;
+    
+    // Kill any ongoing animation
+    if (animationRef.current) animationRef.current.kill();
+
+    const currentFull = fullSizeRefs.current[currentSlide];
+    const nextFull = fullSizeRefs.current[index];
+    const currentThumb = thumbnailsRef.current[currentSlide];
+    const nextThumb = thumbnailsRef.current[index];
+
+    // Set initial positions based on direction
+    gsap.set(nextFull, { 
+      x: direction > 0 ? '100%' : '-100%',
+      opacity: 1,
+      scale: 1,
+      zIndex: 10
+    });
+
+    // Animation timeline
+    const tl = gsap.timeline({
+      defaults: { ease: "power3.inOut", duration: 1.2 },
+      onStart: () => {
+        nextFull.classList.remove('opacity-0');
+        nextFull.classList.add('z-10');
+        currentFull.classList.remove('z-10');
+      },
+      onComplete: () => {
+        currentFull.classList.add('opacity-0');
+        nextFull.classList.remove('z-10');
+        gsap.set(nextFull, { x: 0 });
+        setCurrentSlide(index);
+      }
+    });
+
+    // Slide animation
+    tl.to(currentFull, { 
+      x: direction > 0 ? '-100%' : '100%',
+      opacity: 0.8
+    }, 0);
+
+    tl.to(nextFull, { 
+      x: 0,
+      opacity: 1
+    }, 0);
+
+    // Thumbnail animation
+    tl.to(currentThumb, { 
+      opacity: 0.5,
+      scale: 0.95,
+      duration: 0.5
+    }, 0);
+
+    tl.to(nextThumb, { 
+      opacity: 1,
+      scale: 1.05,
+      duration: 0.5
+    }, 0);
+
+    // Text animation
+    tl.fromTo(nextFull.querySelectorAll('.word'), 
+      { y: 40, opacity: 0 },
+      { 
+        y: 0,
+        opacity: 1,
+        duration: 0.6,
+        stagger: 0.02,
+        ease: "back.out(1.7)"
+      }, 0.4);
+
+    animationRef.current = tl;
+  };
+
+  const nextSlide = () => {
+    const nextIndex = (currentSlide + 1) % slides.length;
+    goToSlide(nextIndex, 1);
+  };
+
+  const prevSlide = () => {
+    const prevIndex = (currentSlide - 1 + slides.length) % slides.length;
+    goToSlide(prevIndex, -1);
+  };
+
+  // Auto-advance slides with pause on hover
+  useEffect(() => {
+    const startAutoSlide = () => {
+      intervalRef.current = setInterval(nextSlide, 5000);
+    };
+
+    const stopAutoSlide = () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+    };
+
+    startAutoSlide();
+    
+    const slider = sliderRef.current;
+    if (slider) {
+      slider.addEventListener('mouseenter', stopAutoSlide);
+      slider.addEventListener('mouseleave', startAutoSlide);
+    }
+
+    return () => {
+      stopAutoSlide();
+      if (slider) {
+        slider.removeEventListener('mouseenter', stopAutoSlide);
+        slider.removeEventListener('mouseleave', startAutoSlide);
+      }
+    };
+  }, [currentSlide]);
+
+  // Split text into words for animation
+  useEffect(() => {
+    fullSizeRefs.current.forEach((ref, index) => {
+      if (ref) {
+        const title = ref.querySelector('.content__title');
+        const desc = ref.querySelector('.content__desc');
+        
+        if (title) {
+          title.innerHTML = title.textContent.split(' ').map(word => 
+            `<span class="word inline-block opacity-0">${word}</span>`
+          ).join(' ');
+        }
+        
+        if (desc) {
+          desc.innerHTML = desc.textContent.split(' ').map(word => 
+            `<span class="word inline-block opacity-0">${word}</span>`
+          ).join(' ');
+        }
+
+        // Initialize first slide
+        if (index === 0) {
+          ref.classList.remove('opacity-0');
+          gsap.to(ref.querySelectorAll('.word'), {
+            y: 0,
+            opacity: 1,
+            duration: 0.6,
+            stagger: 0.03,
+            delay: 0.8,
+            ease: "back.out(1.7)"
+          });
+        }
+      }
+    });
+  }, []);
+
+  return (
+    <div 
+      ref={heroRef}
+      className="relative w-full h-[100vh] bg-[#f5f5f5] overflow-hidden"
+    >
+      {/* Fullsize slides */}
+      <div className="absolute inset-0 w-full h-full overflow-hidden z-0">
+        {slides.map((slide, index) => (
+          <div
+            key={`full-${index}`}
+            ref={el => fullSizeRefs.current[index] = el}
+            className={`content--hero absolute inset-0 w-full h-full overflow-hidden ${
+              index === 0 ? 'opacity-100' : 'opacity-0'
+            }`}
+          >
+            <img 
+              className="absolute inset-0  h-full object-cover z-0" 
+              src={slide.image} 
+              alt="" 
+              loading={index === 0 ? 'eager' : 'lazy'}
+            />
+            <div className="absolute inset-0 w-full h-full   via-gray-900/20  z-1"></div>
+        <div className="content__text relative left-[0%] top-[10%]  w-full z-2 text-white p-8 md:left-[40%] md:p-16 lg:p-24 xl:p-32 max-w-2xl lg:max-w-3xl xl:max-w-4xl">
+              <h2 className="content__title text-[#C40D2E] text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold mb-4 md:mb-6">
+                {slide.title}
+              </h2>
+              <p className="content__desc text-base md:text-lg lg:text-xl xl:text-2xl leading-relaxed text-[#555555]">
+                {slide.desc}
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Navigation buttons */}
+      <div className="absolute bottom-4 md:bottom-8 left-0 right-0 flex items-center justify-center gap-4 px-4 z-20">
+        <button
+          onClick={prevSlide}
+          className="w-10 h-10 md:w-12 md:h-12 bg-white/90 rounded-full flex items-center justify-center text-gray-800 hover:bg-white transition-all duration-300 transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-white"
+          aria-label="Previous slide"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 md:h-6 md:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+        
+        {/* Thumbnail navigation - now centered between arrows */}
+        <div 
+          ref={sliderRef}
+          className="flex items-center justify-center gap-3 md:gap-4 mx-4"
+        >
+          {slides.map((slide, index) => (
+            <div
+              key={`thumb-${index}`}
+              ref={el => thumbnailsRef.current[index] = el}
+              className={`relative h-16 md:h-20 aspect-video rounded-lg overflow-hidden transition-all duration-300 ${
+                index === currentSlide ? 'opacity-100 ring-2 md:ring-4 ring-white scale-105' : 'opacity-50 scale-95'
+              }`}
+              aria-label={`Slide ${index + 1}: ${slide.title}`}
+            >
+              <img 
+                className="absolute inset-0 w-full h-full md:h-full  object-cover" 
+                src={slide.image} 
+                alt="" 
+                loading="lazy"
+              />
+              <div className="absolute inset-0 bg-gray-500/20"></div>
+              <h3 className="absolute bottom-0  left-0 right-0 p-1 md:p-2 text-xs md:text-sm font-semibold text-white truncate">
+                {slide.title}
+              </h3>
+            </div>
+          ))}
+        </div>
+        
+        <button
+          onClick={nextSlide}
+          className="w-10 h-10 md:w-12 md:h-12 bg-white/90 rounded-full flex items-center justify-center text-gray-800 hover:bg-white transition-all duration-300 transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-white"
+          aria-label="Next slide"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 md:h-6 md:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  );
+};
+
+export default HeroSlider;
