@@ -221,7 +221,7 @@ function WatchDetails() {
             }}
             exit={{
               opacity: 0,
-              transition: { duration: 1 }
+              transition: { duration: 0.6 },
             }}
             transition={{
               type: 'spring',

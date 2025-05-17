@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
-import w1 from '../../public/WatchImgs/SeaMaster.webp';
-import w2 from '../../public/WatchImgs/DeVilleRed.webp';
-import w3 from '../../public/WatchImgs/conseltation.webp';
-import w4 from '../../public/WatchImgs/Speedmaster38.webp';
+import w1 from '/WatchImgs/SeaMaster.webp';
+import w2 from '/WatchImgs/DeVilleRed.webp';
+import w3 from '/WatchImgs/conseltation.webp';
+import w4 from '/WatchImgs/Speedmaster38.webp';
 
 const HeroSlider = () => {
   const [currentSlide, setCurrentSlide] = useState(0);

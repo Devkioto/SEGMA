@@ -8,7 +8,7 @@ import RolexHome from "../components/RolexHome";
 import FeaturesHome from "../components/FeaturesHome";
 import HorizontalSection from "./HorizontalSection";
 import { useWatch } from "../hooks/useWatch";
-
+import ChatBox from "../components/ChatBox";
 function Home() {
   const [dataWatch, setDataWatch] = useState([]);
   const { exclusiveWatchesFetched, newWatchesFetched, watches } = useWatch();
@@ -70,6 +70,7 @@ function Home() {
       </div>
 
       <FeaturesHome />
+      <ChatBox />
     </Layout>
   );
 }
