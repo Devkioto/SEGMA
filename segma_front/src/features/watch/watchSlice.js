@@ -36,7 +36,7 @@ export const fetchExclusiveWatches = createAsyncThunk(
   "watch/fetchExclusiveWatches",
   async (_, thunkAPI) => {
     try {
-      const response = await getWatches("type=exclusive");
+      const response = await getWatches("type=exclusive&number=10");
       return response.data.data; // adjust as needed
     } catch (error) {
       return thunkAPI.rejectWithValue(
@@ -50,7 +50,7 @@ export const fetchNewWatches = createAsyncThunk(
   "watch/fetchNewWatches",
   async (_, thunkAPI) => {
     try {
-      const response = await getWatches("type=new");
+      const response = await getWatches("type=new&number=10");
       return response.data.data; // adjust as needed
     } catch (error) {
       return thunkAPI.rejectWithValue(

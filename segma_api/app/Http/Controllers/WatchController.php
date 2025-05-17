@@ -23,30 +23,54 @@ class WatchController extends Controller
     }
     public function index(Request $request)
     {
-        //for farther we will use actions inside index method<!>
+        // We will use actions inside the index method later
         if ($request->has('type')) {
+            $number = $request->input('number'); // nullable, no default
+
             switch ($request->input('type')) {
                 case 'exclusive':
-                    return WatchResource::collection(
-                        Watch::with(['categories', 'case_materials', 'watch_images', 'watch_videos', 'technical_data'])
-                            ->whereHas('categories', fn($query) => $query->where('name', 'Exclusive'))
-                            ->get()
-                    );
+                    $query = Watch::with([
+                        'categories',
+                        'case_materials',
+                        'watch_images',
+                        'watch_videos',
+                        'technical_data'
+                    ])->whereHas('categories', fn($query) => $query->where('name', 'Exclusive'));
+                    break;
+
                 case 'new':
-                    return WatchResource::collection(
-                        Watch::with(['categories', 'case_materials', 'watch_images', 'watch_videos', 'technical_data'])
-                            ->where('release_date', '>=', now()->subYear())
-                            ->get()
-                    );
+                    $query = Watch::with([
+                        'categories',
+                        'case_materials',
+                        'watch_images',
+                        'watch_videos',
+                        'technical_data'
+                    ])->where('release_date', '>=', now()->subYear());
+                    break;
+
                 default:
                     return response()->json([
                         'message' => 'Invalid type provided'
                     ], 400);
             }
+
+            // Apply limit only if number is set and not 'all'
+            if ($number !== null && strtolower($number) !== 'all') {
+                $query->limit((int) $number);
+            }
+
+            return WatchResource::collection($query->get());
         }
 
+        // If no type is provided, return all watches
         return WatchResource::collection(
-            Watch::with(['categories', 'case_materials', 'watch_images', 'watch_videos', 'technical_data'])->get()
+            Watch::with([
+                'categories',
+                'case_materials',
+                'watch_images',
+                'watch_videos',
+                'technical_data'
+            ])->get()
         );
     }
 
