@@ -7,7 +7,7 @@ import { useWatch } from "../hooks/useWatch";
 import { formatCurrency } from "../utils/cartUtils";
 import { getCaseMaterials } from "../services/CaseMaterialsApi";
 import { getCategories } from "../services/CategorieApi";
-
+import ChatBox from "../components/ChatBox";
 function Catalogue() {
   const [filteredWatches, setFilteredWatches] = useState([]);
   const [orderBy, setOrderBy] = useState("");
@@ -370,6 +370,7 @@ function Catalogue() {
           </AnimatePresence>
         </div>
       </div>
+      <ChatBox />
     </Layout>
   );
 }

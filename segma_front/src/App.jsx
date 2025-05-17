@@ -22,7 +22,6 @@ import Feedback from "./components/FeedBack";
 import Profile from "./pages/Profile";
 import UserWatcher from "./components/UserWatcher";
 import ProtectedRoute from "./components/ProtectedRoute";
-import ChatBox from "./components/ChatBox";
 import ProfileInfo from "./components/ProfileComponents/ProfileInfo";
 import Profilewatches from "./components/ProfileComponents/Profilewatches";
 import ProfileOrders from "./components/ProfileComponents/ProfileOrders";
@@ -40,7 +39,6 @@ function App() {
       <AnimatePresence mode="wait">
         <Routes>
 
-          <Route path="Chatbox" element={<ChatBox />}></Route>
           <Route path="/" element={<Home />}></Route>
           <Route path="details/:id" element={<WatchDetails />} />
           <Route path="/community" element={<Community />} />
