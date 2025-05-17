@@ -1,15 +1,15 @@
-import React, { useEffect, useState, useRef } from 'react';
-import { useParams, useLocation, Link } from 'react-router-dom';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import React, { useEffect, useState, useRef } from "react";
+import { useParams, useLocation, Link } from "react-router-dom";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faCamera,
   faCheck,
   faCube,
   faStar,
   faStarHalfStroke,
+  faHeart as faSolidHeart,
   faTimes,
 } from "@fortawesome/free-solid-svg-icons";
-import { faHeart } from "@fortawesome/free-regular-svg-icons";
 import { motion, AnimatePresence } from "framer-motion";
 import { gsap } from "gsap";
 import AccordionItem from "./AccordionItem";
@@ -18,16 +18,18 @@ import KeyMaterials from "./KeyMaterials";
 import { useWatch } from "../hooks/useWatch";
 import { getImage, getVideo } from "../utils/imgUtils";
 import "./WatchDetails.css";
-import { formatCurrency } from '../utils/cartUtils';
+import { formatCurrency } from "../utils/cartUtils";
 import Loading from "./Loading";
 import { useCart } from "../hooks/useCart";
+import { faHeart as faRegularHeart } from "@fortawesome/free-regular-svg-icons";
+import { useDashboard } from "../hooks/useDashboard";
 import BackButton from "./BackButton";
 // Image cache implementation
 const imageCache = new Map();
 
 const preloadImage = (url) => {
   if (!url || imageCache.has(url)) return Promise.resolve();
-  
+
   return new Promise((resolve) => {
     const img = new Image();
     img.src = url;
@@ -87,6 +89,14 @@ function WatchDetails() {
   const zoomContainerRef = useRef(null);
   const zoomImageRef = useRef(null);
   const animationCompleteRef = useRef(false);
+  const [hovered, setHovered] = useState(false);
+  const { isFavorite, toggleItem } = useDashboard();
+
+  const handleLike = () => {
+    toggleItem(watch);
+  };
+
+  const liked = isFavorite(watch.id);
 
   // Fetch or select the watch when id changes.
   useEffect(() => {
@@ -105,9 +115,9 @@ function WatchDetails() {
 
       // Preload additional images
       if (Array.isArray(watch.watch_images)) {
-        watch.watch_images.forEach(img => {
+        watch.watch_images.forEach((img) => {
           preloadImage(img).then(() => {
-            setAdditionalImagesLoaded(prev => prev + 1);
+            setAdditionalImagesLoaded((prev) => prev + 1);
           });
         });
       }
@@ -177,19 +187,21 @@ function WatchDetails() {
     };
   };
 
-  if (error) return (
-    <Layout>
-      <div className="flex justify-center items-center h-screen">
-        <div className="text-red-500 text-2xl">{error}</div>
-      </div>
-    </Layout>
-  );
+  if (error)
+    return (
+      <Layout>
+        <div className="flex justify-center items-center h-screen">
+          <div className="text-red-500 text-2xl">{error}</div>
+        </div>
+      </Layout>
+    );
 
   const { rect, src } = state || {};
   const imageSrc = watch.main_img;
   const moreImgs = watch.watch_images;
   const videoSrc = watch.watch_videos;
-  const allAdditionalImagesLoaded = Array.isArray(watch.watch_images) && additionalImagesLoaded >= watch.watch_images.length;
+  const allAdditionalImagesLoaded = Array.isArray(watch.watch_images) && 
+                                  additionalImagesLoaded >= watch.watch_images.length;
 
   return (
     <Layout>
@@ -203,8 +215,8 @@ function WatchDetails() {
               top: rect?.top || 0,
               left: rect?.left || 0,
               width: rect?.width || 100,
-              height: 'auto',
-              position: 'fixed',
+              height: "auto",
+              position: "fixed",
               zIndex: 1000,
             }}
             animate={{
@@ -221,17 +233,17 @@ function WatchDetails() {
             }}
             exit={{
               opacity: 0,
-              transition: { duration: 0.6 },
+              transition: { duration: 0.5 }
             }}
             transition={{
-              type: 'spring',
+              type: "spring",
               stiffness: 100,
               damping: 10,
               mass: 0.5,
             }}
             style={{ 
               objectFit: 'cover',
-              willChange: 'transform',
+              willChange: 'transform', // Optimize for animations
             }}
             onAnimationComplete={handleAnimationComplete}
           />
@@ -267,7 +279,16 @@ function WatchDetails() {
           <div className="w-full md:w-[680px] justify-center items-center bg-[#F2F2F2] p-4">
             <BackButton />
             <div className="flex w-full justify-end mt-4 text-3xl">
-              <FontAwesomeIcon icon={faHeart} className="mr-4 text-[#C40D2E]" />
+              <button
+                type="button"
+                onClick={handleLike}
+                onMouseEnter={() => !liked && setHovered(true)}
+                onMouseLeave={() => setHovered(false)}>
+                <FontAwesomeIcon
+                  icon={liked || hovered ? faSolidHeart : faRegularHeart}
+                  className="text-[#C40D2E] rounded mr-4 cursor-pointer"
+                />
+              </button>
             </div>
             <div className="w-full flex justify-center flex-wrap gap-4">
               {/* Main Image Container */}
@@ -276,16 +297,15 @@ function WatchDetails() {
                 style={{
                   visibility: showAnimatedImage ? "hidden" : "visible",
                   opacity: showAnimatedImage ? 0 : 1,
-                  transition: 'opacity 0.3s ease'
-                }}
-              >
+                  transition: "opacity 0.3s ease",
+                }}>
                 {!mainImageLoaded && (
                   <div className="absolute inset-0 bg-gray-200 animate-pulse rounded-lg"></div>
                 )}
                 {imageSrc && (
                   <img
                     src={imageSrc}
-                    className={`max-w-full max-h-full object-contain ${!mainImageLoaded ? 'opacity-0' : 'opacity-100 transition-opacity duration-300'} cursor-zoom-in`}
+                    className={`max-w-full max-h-full object-contain ${!mainImageLoaded ? 'opacity-0' : 'opacity-100 transition-opacity duration-300'}`}
                     loading="eager"
                     alt={watch.title || "Watch image"}
                     onLoad={() => setMainImageLoaded(true)}
@@ -304,11 +324,10 @@ function WatchDetails() {
                       )}
                       <img
                         src={img}
-                        className={`w-full h-full object-contain mx-auto ${!imageCache.has(img) ? 'opacity-0' : 'opacity-100 transition-opacity duration-300'} cursor-zoom-in`}
+                        className={`max-w-full max-h-full object-contain ${!imageCache.has(img) ? 'opacity-0' : 'opacity-100 transition-opacity duration-300'}`}
                         loading="lazy"
                         alt={`${watch.title || "Watch"} ${i}`}
                         onLoad={() => setAdditionalImagesLoaded(prev => prev + 1)}
-                        onClick={() => handleImageClick(img)}
                       />
                     </div>
                   ))}
@@ -330,16 +349,18 @@ function WatchDetails() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
-            transition={{ 
+            transition={{
               duration: 0.3,
-              delay: 0.2
+              delay: 0.2 //? Slight delay to coordinate with image animation
             }}
-            className="w-full md:w-[600px] z-10"
-          >
+            className="w-full md:w-[600px] z-10">
             <h2 className="text-3xl font-bold">{watch.title}</h2>
             <p className="text-sm text-[#6B7280] mb-4">{watch.subtitle}</p>
             <p className="mb-2 text-[#C40D2E] text-[25px]">
-              {watch.price !== undefined ? formatCurrency(watch.price) : '$0.00'} <span className="text-sm text-[#6B7280]">USD</span>
+              {watch.price !== undefined
+                ? formatCurrency(watch.price)
+                : "$0.00"}{" "}
+              <span className="text-sm text-[#6B7280]">USD</span>
             </p>
             <p>
               <span className="text-[#6B7280]">Review:</span>{" "}
@@ -353,15 +374,14 @@ function WatchDetails() {
               initial={{ y: 20, scale: 0.8 }}
               animate={{ y: 0, scale: 1 }}
               exit={{ y: 20, scale: 0.8 }}
-              transition={{ 
+              transition={{
                 duration: 0.3,
-                delay: 0.4
+                delay: 0.4 //? More delay to appear after other content
               }}
-              onClick={()=> addItem(watch)}
+               onClick={()=> addItem(watch)}
               className="btn__Add from-center mt-10 mb-8 rounded-[10px] w-full md:w-[400px]"
               whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-            >
+              whileTap={{ scale: 0.98 }}>
               Add to Cart
             </motion.button>
 
@@ -425,7 +445,7 @@ function WatchDetails() {
         {!showAnimatedImage && watch.case_materials && (
           <KeyMaterials caseMaterial={watch.case_materials} />
         )}
-        {videoSrc&&videoSrc.length !==0&& (
+        {videoSrc && videoSrc.length !== 0 && (
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -439,8 +459,7 @@ function WatchDetails() {
               loop
               muted
               playsInline
-              preload="auto"
-            >
+              preload="auto">
               <source src={videoSrc} />
             </video>
           </motion.div>

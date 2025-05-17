@@ -2,10 +2,7 @@ import React from "react";
 import Layout from "../components/Layout";
 import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faArrowLeft,
-  faCartShopping,
-} from "@fortawesome/free-solid-svg-icons";
+import { faArrowLeft, faCartShopping } from "@fortawesome/free-solid-svg-icons";
 import Cart_Summary from "../components/Cart_Summary";
 import { useCart } from "../hooks/useCart";
 import Loading from "../components/Loading";
@@ -41,8 +38,9 @@ const Cart = () => {
 
           <h1 className="text-2xl font-bold">
             My Cart{" ("}
-            <span className="text-[#C40D2E]">{items.length}</span>{" "}
-            {items.length === 1 ? "item" : "items)"}
+            <span className="text-[#C40D2E]">{items.length}</span>
+            {items.length === 1 ? "item" : "items"}
+            {")"}
           </h1>
         </div>
         <div className="w-full min-h-[700px] mb-8 flex flex-col lg:flex-row gap-6">
@@ -74,18 +72,7 @@ const Cart = () => {
               </div>
             ) : (
               items.map((item) => {
-                return (
-                  <Cart_watch
-                    key={item.id}
-                    id={item.id}
-                    title={item.title}
-                    ref={item.technical_data.reference}
-                    price={item.price}
-                    quantity={item.quantity}
-                    stock={item.stock}
-                    img={item.main_img}
-                  />
-                );
+                return <Cart_watch key={item.id} watch={item} />;
               })
             )}
           </div>

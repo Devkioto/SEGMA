@@ -10,17 +10,25 @@ import { useCart } from "../hooks/useCart";
 import { formatCurrency } from "../utils/cartUtils";
 import { motion } from "framer-motion";
 import { faHeart as faRegularHeart } from "@fortawesome/free-regular-svg-icons";
+import { useDashboard } from "../hooks/useDashboard";
 
-const CartWatch = ({ id, title, ref: reference, img, price, quantity,stock }) => {
+const CartWatch = ({ watch }) => {
   const { removeItem, changeQuantity } = useCart();
-  const [liked, setLiked] = useState(false);
+
   const [hovered, setHovered] = useState(false);
+  const { isFavorite, toggleItem } = useDashboard();
+
+  const handleLike = () => {
+    toggleItem(watch);
+  };
+
+  const liked = isFavorite(watch.id);
 
   return (
     <div className="w-full relative p-6 border-b border-gray-100 flex flex-col md:flex-row items-center gap-4 hover:shadow-lg transition-shadow duration-300">
       <button
         type="button"
-        onClick={() => setLiked(!liked)}
+        onClick={handleLike}
         onMouseEnter={() => !liked && setHovered(true)}
         onMouseLeave={() => setHovered(false)}>
         <FontAwesomeIcon
@@ -36,8 +44,8 @@ const CartWatch = ({ id, title, ref: reference, img, price, quantity,stock }) =>
         transition={{ duration: 0.2 }}
         className="flex-shrink-0">
         <img
-          src={img}
-          alt={title}
+          src={watch.main_img}
+          alt={watch.title}
           loading="lazy"
           className="w-24 h-24 object-cover rounded-md mx-auto"
         />
@@ -51,30 +59,37 @@ const CartWatch = ({ id, title, ref: reference, img, price, quantity,stock }) =>
         transition={{ duration: 0.2 }}
         className="flex-grow flex flex-col gap-2 items-center md:items-start">
         <div className="w-full flex flex-col md:flex-row justify-between items-center">
-          <h3 className="text-lg font-semibold text-gray-800">{title}</h3>
+          <h3 className="text-lg font-semibold text-gray-800">{watch.title}</h3>
           <p className="text-lg font-bold text-gray-900">
-            {formatCurrency(price * quantity)}
+            {formatCurrency(watch.price * watch.quantity)}
           </p>
         </div>
-        <p className="text-sm text-gray-500">Ref: {reference}</p>
+        <p className="text-sm text-gray-500">
+          Ref: {watch.technical_data.reference}
+        </p>
 
         {/* Quantity Controls */}
         <div className="flex items-center space-x-2 mt-2">
           <button
             aria-label="Decrease quantity"
             className="w-8 h-8 flex items-center justify-center border rounded-md hover:bg-gray-100"
-            onClick={() => quantity > 1 && changeQuantity(id, quantity - 1)}>
+            onClick={() =>
+              watch.quantity > 1 && changeQuantity(watch.id, watch.quantity - 1)
+            }>
             <FontAwesomeIcon icon={faMinus} />
           </button>
 
           <span className="w-8 text-center font-medium text-gray-700">
-            {quantity}
+            {watch.quantity}
           </span>
 
           <button
             aria-label="Increase quantity"
             className="w-8 h-8 flex items-center justify-center border rounded-md hover:bg-gray-100"
-            onClick={() => quantity < stock &&changeQuantity(id, quantity + 1)}>
+            onClick={() =>
+              watch.quantity < watch.stock &&
+              changeQuantity(watch.id, watch.quantity + 1)
+            }>
             <FontAwesomeIcon icon={faPlus} />
           </button>
         </div>
@@ -87,7 +102,7 @@ const CartWatch = ({ id, title, ref: reference, img, price, quantity,stock }) =>
         exit={{ opacity: 0, x: 20 }}
         transition={{ duration: 0.2 }}
         aria-label="Remove item"
-        onClick={() => removeItem(id)}
+        onClick={() => removeItem(watch.id)}
         className="mt-4 lg:mt-0 lg:ml-4 flex-shrink-0 w-8 h-8 flex items-center justify-center border border-gray-300 rounded-full hover:bg-[#C40D2E] hover:text-white transition-colors duration-200">
         <FontAwesomeIcon icon={faTimes} />
       </motion.button>
