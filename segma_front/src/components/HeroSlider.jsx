@@ -123,7 +123,7 @@ const HeroSlider = () => {
   // Auto-advance slides with pause on hover
   useEffect(() => {
     const startAutoSlide = () => {
-      intervalRef.current = setInterval(nextSlide, 5000);
+      intervalRef.current = setInterval(nextSlide, 4000);
     };
 
     const stopAutoSlide = () => {

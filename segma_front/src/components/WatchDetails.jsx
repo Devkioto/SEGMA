@@ -24,6 +24,7 @@ import { useCart } from "../hooks/useCart";
 import { faHeart as faRegularHeart } from "@fortawesome/free-regular-svg-icons";
 import { useDashboard } from "../hooks/useDashboard";
 import BackButton from "./BackButton";
+
 // Image cache implementation
 const imageCache = new Map();
 
@@ -96,7 +97,7 @@ function WatchDetails() {
     toggleItem(watch);
   };
 
-  const liked = isFavorite(watch.id);
+  const liked = isFavorite(watch?.id);
 
   // Fetch or select the watch when id changes.
   useEffect(() => {
@@ -139,7 +140,7 @@ function WatchDetails() {
     
     // Create zoom overlay
     const zoomOverlay = document.createElement('div');
-    zoomOverlay.className = 'fixed inset-0 bg-white   z-50 flex items-center justify-center';
+    zoomOverlay.className = 'fixed inset-0 bg-white z-50 flex items-center justify-center';
     zoomOverlay.id = 'zoom-overlay';
     document.body.appendChild(zoomOverlay);
     
@@ -171,10 +172,10 @@ function WatchDetails() {
     zoomOverlay.onclick = () => {
       // Animate back to original position
       gsap.to(zoomImg, {
-              top: window.innerWidth <= 768 ? "50%" : "25.5%",
-              left: window.innerWidth <= 768 ? "50%" : "17%",
-              x: window.innerWidth <= 768 ? "-50%" : 0,
-              y: window.innerWidth <= 768 ? "-50%" : 0,
+        top: window.innerWidth <= 768 ? "50%" : "25.5%",
+        left: window.innerWidth <= 768 ? "50%" : "17%",
+        x: window.innerWidth <= 768 ? "-50%" : 0,
+        y: window.innerWidth <= 768 ? "-50%" : 0,
         width: `${rect.width}px`,
         height: '400px',
         duration: 0.7,
@@ -197,10 +198,10 @@ function WatchDetails() {
     );
 
   const { rect, src } = state || {};
-  const imageSrc = watch.main_img;
-  const moreImgs = watch.watch_images;
-  const videoSrc = watch.watch_videos;
-  const allAdditionalImagesLoaded = Array.isArray(watch.watch_images) && 
+  const imageSrc = watch?.main_img;
+  const moreImgs = watch?.watch_images;
+  const videoSrc = watch?.watch_videos;
+  const allAdditionalImagesLoaded = Array.isArray(watch?.watch_images) && 
                                   additionalImagesLoaded >= watch.watch_images.length;
 
   return (
@@ -243,7 +244,7 @@ function WatchDetails() {
             }}
             style={{ 
               objectFit: 'cover',
-              willChange: 'transform', // Optimize for animations
+              willChange: 'transform',
             }}
             onAnimationComplete={handleAnimationComplete}
           />
@@ -269,7 +270,7 @@ function WatchDetails() {
               width: "500px",
               height: "500px",
               borderRadius: "50%",
-              backgroundColor: watch.color,
+              backgroundColor: watch?.color,
             }}
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
@@ -305,9 +306,9 @@ function WatchDetails() {
                 {imageSrc && (
                   <img
                     src={imageSrc}
-                    className={`max-w-full max-h-full object-contain ${!mainImageLoaded ? 'opacity-0' : 'opacity-100 transition-opacity duration-300'}`}
+                    className={`max-w-full max-h-full object-contain ${!mainImageLoaded ? 'opacity-0' : 'opacity-100 transition-opacity duration-300'} cursor-zoom-in`}
                     loading="eager"
-                    alt={watch.title || "Watch image"}
+                    alt={watch?.title || "Watch image"}
                     onLoad={() => setMainImageLoaded(true)}
                     onClick={() => handleImageClick(imageSrc)}
                   />
@@ -316,7 +317,7 @@ function WatchDetails() {
 
               {/* Additional Images Container */}
               <div className="h-[400px] w-[400px] flex flex-col items-center">
-                {Array.isArray(watch.watch_images) &&
+                {Array.isArray(watch?.watch_images) &&
                   watch.watch_images.map((img, i) => (
                     <div key={i} className="relative w-full h-full mb-4">
                       {!imageCache.has(img) && (
@@ -324,10 +325,11 @@ function WatchDetails() {
                       )}
                       <img
                         src={img}
-                        className={`max-w-full max-h-full object-contain ${!imageCache.has(img) ? 'opacity-0' : 'opacity-100 transition-opacity duration-300'}`}
+                        className={`w-full h-full object-contain mx-auto ${!imageCache.has(img) ? 'opacity-0' : 'opacity-100 transition-opacity duration-300'} cursor-zoom-in`}
                         loading="lazy"
-                        alt={`${watch.title || "Watch"} ${i}`}
+                        alt={`${watch?.title || "Watch"} ${i}`}
                         onLoad={() => setAdditionalImagesLoaded(prev => prev + 1)}
+                        onClick={() => handleImageClick(img)}
                       />
                     </div>
                   ))}
@@ -351,13 +353,13 @@ function WatchDetails() {
             exit={{ opacity: 0, y: 20 }}
             transition={{
               duration: 0.3,
-              delay: 0.2 //? Slight delay to coordinate with image animation
+              delay: 0.2
             }}
             className="w-full md:w-[600px] z-10">
-            <h2 className="text-3xl font-bold">{watch.title}</h2>
-            <p className="text-sm text-[#6B7280] mb-4">{watch.subtitle}</p>
+            <h2 className="text-3xl font-bold">{watch?.title}</h2>
+            <p className="text-sm text-[#6B7280] mb-4">{watch?.subtitle}</p>
             <p className="mb-2 text-[#C40D2E] text-[25px]">
-              {watch.price !== undefined
+              {watch?.price !== undefined
                 ? formatCurrency(watch.price)
                 : "$0.00"}{" "}
               <span className="text-sm text-[#6B7280]">USD</span>
@@ -365,7 +367,7 @@ function WatchDetails() {
             <p>
               <span className="text-[#6B7280]">Review:</span>{" "}
               <span className="text-[13px]">
-                {watch.review} {renderStars(watch.review)}
+                {watch?.review} {watch?.review && renderStars(watch.review)}
               </span>
             </p>
 
@@ -376,7 +378,7 @@ function WatchDetails() {
               exit={{ y: 20, scale: 0.8 }}
               transition={{
                 duration: 0.3,
-                delay: 0.4 //? More delay to appear after other content
+                delay: 0.4
               }}
                onClick={()=> addItem(watch)}
               className="btn__Add from-center mt-10 mb-8 rounded-[10px] w-full md:w-[400px]"
@@ -388,11 +390,11 @@ function WatchDetails() {
             <div className="flex flex-wrap Made__in w-[80%] justify-center md:justify-between">
               <div className="mr-4 text-[18px] ">
                 <FontAwesomeIcon icon={faCheck} className="mr-2 text-[gray]" />{" "}
-                {watch.warranty}-years warranty
+                {watch?.warranty}-years warranty
               </div>
               <div className="mr-4 text-[18px]">
                 <FontAwesomeIcon icon={faCheck} className="mr-2 text-[gray]" />{" "}
-                {watch.made_in}
+                {watch?.made_in}
               </div>
             </div>
 
@@ -404,15 +406,15 @@ function WatchDetails() {
               className="mx-auto mt-5">
               <AccordionItem
                 title="Description"
-                content={watch.description}
+                content={watch?.description}
                 iconClass="plus-icon"
               />
               <AccordionItem
                 title="Case Material"
-                content={watch.case_materials?.map((item) => item.material)}
+                content={watch?.case_materials?.map((item) => item.material)}
                 iconClass="plus-icon"
               />
-              {watch.technical_data &&
+              {watch?.technical_data &&
                 typeof watch.technical_data === "object" && (
                   <AccordionItem
                     title="Technical Data"
@@ -426,7 +428,7 @@ function WatchDetails() {
                     iconClass="plus-icon"
                   />
                 )}
-              {watch.features && typeof watch.features === "object" && (
+              {watch?.features && typeof watch.features === "object" && (
                 <AccordionItem
                   title="Features"
                   content={Object.entries(watch.features).map(
@@ -442,7 +444,7 @@ function WatchDetails() {
         </div>
 
         {/* Additional Sections */}
-        {!showAnimatedImage && watch.case_materials && (
+        {!showAnimatedImage && watch?.case_materials && (
           <KeyMaterials caseMaterial={watch.case_materials} />
         )}
         {videoSrc && videoSrc.length !== 0 && (
