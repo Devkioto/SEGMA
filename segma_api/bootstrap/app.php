@@ -24,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'guest_or_google' => \App\Http\Middleware\AllowGoogleUserWithoutPassword::class,
             'guest.custom' => \App\Http\Middleware\CustomGuest::class,
             'auth.custom' => \App\Http\Middleware\CustomAuthenticate::class,
+            'watch.not.in.auction' => \App\Http\Middleware\EnsureWatchHasNotAuction::class,
         ]);
 
         //

@@ -50,7 +50,8 @@ class WatchResource extends JsonResource
             'dial_color' => $this->technical_data->dial_color,
             'gender' => $this->gender,
             'size' => $this->size,
-            'quantity' => $this->quantity ?? 1
+            'quantity' => $this->quantity ?? 1,
+            'in_auction'=> $this->auctions ? true : false,
 
         ];
     }

@@ -97,4 +97,9 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->belongsToMany(Event::class, 'event_registrations', 'user_id', 'event_id');
     }
+
+    public function auction()
+    {
+        return $this->hasMany(Auction::class);
+    }
 }
