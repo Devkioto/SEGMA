@@ -29,14 +29,20 @@ import ProfileFavorites from "./components/ProfileComponents/ProfileFavorites";
 import ProfileServices from "./components/ProfileComponents/ProfileServices";
 import ProfilePosts from "./components/ProfileComponents/ProfilePosts"
 import SmoothScrolling from "./components/SmouthScrolling";
+import Payment from "./components/PaymentComponents/Payment";
+import SmoothCursor from './components/SmoothCursor';
+
 function App() {
   return (
     <BrowserRouter>
     <SmoothScrolling>
+
       <ScrollToTop />
       <UserWatcher />
       <Feedback />
       <AnimatePresence mode="wait">
+      <SmoothCursor />
+
         <Routes>
 
           <Route path="/" element={<Home />}></Route>
@@ -107,6 +113,15 @@ function App() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/payments"
+            element={
+              <ProtectedRoute>
+                <Payment/>
+              </ProtectedRoute>
+            }
+          />
+
 
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<SignUpForm />} />

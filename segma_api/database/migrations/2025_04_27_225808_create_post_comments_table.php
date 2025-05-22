@@ -23,6 +23,8 @@ return new class extends Migration
                   ->cascadeOnUpdate();
             $table->text('comment');
             $table->timestamps();
+            $table->index(['user_id', 'post_id']);
+
         });
     }
 

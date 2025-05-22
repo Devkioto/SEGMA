@@ -126,7 +126,7 @@ class AIController extends Controller
         $response .= '<p class="text-gray-600 mt-1">' . htmlspecialchars($watch['subTitle'] ?? '') . '</p>'; // Fixed to subTitle
         $response .= '</div>';
         
-        // Main image //! Does not work 
+        // Main image 
         if (!empty($watch['main_img'])) {
             $response .= '<div class="p-4 bg-white">';
             $response .= '<img src="' . htmlspecialchars($watch['main_img_url']) . '" alt="' . htmlspecialchars($watch['title'] ?? 'Watch image') . '" class="w-full h-auto rounded-lg shadow-sm">';

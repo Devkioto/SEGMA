@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CaseMaterialController;
 use App\Http\Controllers\CategorieController;
+use App\Http\Controllers\PostController;
 use App\Http\Controllers\WatchController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -37,3 +38,19 @@ Route::get('/watches/{id}', [WatchController::class, 'show']);
 Route::put('/watches/{id}', [WatchController::class, 'update']); 
 Route::delete('/watches/{id}', [WatchController::class, 'destroy']);
 Route::post('/cart/verify',[CartController::class,'verify']);
+
+//* post routes
+
+// Public routes
+Route::get('/posts', [PostController::class, 'index']);
+
+// Protected routes (require auth)
+Route::middleware('auth:sanctum')->group(function () {
+    // Posts
+    Route::post('/posts', [PostController::class, 'store']);
+    Route::post('/posts/{post}/like', [PostController::class, 'like']);
+
+    // Comments
+    // Route::post('/posts/{post}/comments', [PostCommentController::class, 'store']);
+});
+

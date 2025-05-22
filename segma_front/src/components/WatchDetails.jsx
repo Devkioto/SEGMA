@@ -316,7 +316,7 @@ function WatchDetails() {
               </div>
 
               {/* Additional Images Container */}
-              <div className="h-[400px] w-[400px] flex flex-col items-center">
+              <div className="h-[500px] w-[500px] flex flex-col items-center ">
                 {Array.isArray(watch?.watch_images) &&
                   watch.watch_images.map((img, i) => (
                     <div key={i} className="relative w-full h-full mb-4">
@@ -356,8 +356,9 @@ function WatchDetails() {
               delay: 0.2
             }}
             className="w-full md:w-[600px] z-10">
-            <h2 className="text-3xl font-bold">{watch?.title}</h2>
-            <p className="text-sm text-[#6B7280] mb-4">{watch?.subtitle}</p>
+{/* <span className="text-[9px]  text-[#C40D2E] ">{watch?.technical_data.reference}</span> //! Reference sometimes couse problme idk why */}
+            <h2 className="text-3xl font-bold">{watch?.title} </h2>
+            <p className="text-sm text-[#6B7280] mb-2 ">{watch?.subtitle}</p>
             <p className="mb-2 text-[#C40D2E] text-[25px]">
               {watch?.price !== undefined
                 ? formatCurrency(watch.price)
@@ -452,7 +453,7 @@ function WatchDetails() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="video-container w-full max-w-4xl mx-auto my-10 h-[80vh]">
+            className="video-container w-full max-w-5xl mx-auto my-10 h-[80vh]">
             <video
               controls
               width="100%"

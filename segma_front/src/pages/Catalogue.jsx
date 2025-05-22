@@ -1,6 +1,4 @@
 import React, { useEffect, useState } from "react";
-import { getWatches } from "../services/watchApi";
-import Layout from "../components/Layout";
 import Watch from "../components/Watch";
 import { motion, AnimatePresence } from "framer-motion";
 import { useWatch } from "../hooks/useWatch";
@@ -8,6 +6,7 @@ import { formatCurrency } from "../utils/cartUtils";
 import { getCaseMaterials } from "../services/CaseMaterialsApi";
 import { getCategories } from "../services/CategorieApi";
 import ChatBox from "../components/ChatBox";
+import Header from "../components/Header";
 function Catalogue() {
   const [filteredWatches, setFilteredWatches] = useState([]);
   const [orderBy, setOrderBy] = useState("");
@@ -157,11 +156,12 @@ function Catalogue() {
     }));
   };
   return (
-    <Layout>
-      <div className="flex flex-col h-[200vh] pt-12 lg:h-h-screen lg:flex-row">
+    <>
+    <Header />
+      <div className="flex flex-col h-[200vh] bg-[#f5f5f5] pt-12 lg:h-h-screen lg:flex-row">
         {/* Animated Sidebar Filters */}
         <motion.div
-          className="w-full pr-10 pl-10 mt-3  h-auto lg:w-1/4  bg-[#f5f5f5] sticky top-0 shadow-lg"
+          className="w-full pr-10 pl-10 mt-3 z-10 h-full lg:w-1/4 shadow-lg shadow-right bg-[#f5f5f5]"
           initial="hidden"
           animate="visible"
           variants={containerVariants}>
@@ -322,7 +322,7 @@ function Catalogue() {
 
           {/* Watch Size with Animation */}
           <motion.div variants={itemVariants}>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
+            <label className="block  text-sm font-semibold text-gray-700 mb-2">
               Size
             </label>
             <motion.select
@@ -331,17 +331,17 @@ function Catalogue() {
               onChange={(e) =>
                 setFilters((prev) => ({ ...prev, Size: e.target.value }))
               }
-              className="input w-full border-b border-gray-300 focus:outline-none focus:ring-0"
+              className="input w-full p-5 border-b border-gray-300 focus:outline-none focus:ring-0"
               whileFocus={{ scale: 1.02 }}>
               <option value="">Select Size</option>
-              <option value="bord">Bord</option>
-              <option value="discreet">Discreet</option>
+              <option value="Bold">Bold</option>
+              <option value="Discreet">Discreet</option>
             </motion.select>
           </motion.div>
         </motion.div>
 
         {/* Watch List */}
-        <div className="w-full h-auto lg:w-4/4 bg-[#f5f5f5] pl-6 transition duration-500 ease-in-out">
+        <div className="w-full h-auto bg-[#f5f5f5]   transition duration-500 ease-in-out">
           <div className="flex justify-end">
             <motion.select
               className="mr-5 lg:mr-20 p-2 mt-4 text-[#555555]"
@@ -358,7 +358,7 @@ function Catalogue() {
           <AnimatePresence>
             {filteredWatches.length === 0 ? (
               <motion.p
-                className="p-10 text-center text-[20px] text-[#555555]"
+                className="p-10 text-center text-[20px]  text-[#555555]"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}>
@@ -371,7 +371,7 @@ function Catalogue() {
         </div>
       </div>
       <ChatBox />
-    </Layout>
+    </>
   );
 }
 

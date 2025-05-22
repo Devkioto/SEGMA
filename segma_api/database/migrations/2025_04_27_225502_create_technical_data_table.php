@@ -17,8 +17,8 @@ return new class extends Migration
                 ->constrained('watches')
                 ->cascadeOnDelete()
                 ->cascadeOnUpdate();
-            $table->string('reference', 255);
-            $table->string('case_diameter',100);
+            $table->string('reference', 255)->unique();
+            $table->string('case_diameter', 100);
             $table->string('case_thickness',100);
             $table->string('water_resistance',100);
             $table->string('movement',100);

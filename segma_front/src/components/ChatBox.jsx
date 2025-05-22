@@ -206,7 +206,7 @@ const ChatBox = () => {
       <AnimatePresence>
         {isOpen && (
           <motion.div 
-            className="fixed bottom-20 right-6 w-96 max-w-full bg-white rounded-lg shadow-xl z-50 border border-gray-200 flex flex-col"
+            className="fixed bottom-20 right-6 w-90 max-w-full bg-white rounded-lg shadow-xl z-50 border border-gray-200 flex flex-col"
             style={{ height: '70vh', maxHeight: '600px' }}
             variants={chatVariants}
             initial="hidden"

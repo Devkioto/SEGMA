@@ -2,12 +2,22 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Services\ImageService;
 
 class Post extends Model
 {
-    protected $guarded = ['id'];
+    use HasFactory;
 
+    protected $guarded = ['id'];
+    protected $appends = ['watch_img_url'];
+    protected $hidden = ['watch_img'];
+    public function getWatchImgUrlAttribute()
+    {
+        return app(ImageService::class)->getImagePath($this->watch_img);
+    }
+    
     public function user()
     {
         return $this->belongsTo(User::class);
@@ -17,5 +27,5 @@ class Post extends Model
     {
         return $this->hasMany(PostComment::class);
     }
-    
-}
+};
+

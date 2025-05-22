@@ -59,7 +59,7 @@ function Watch({ WatchList, title, subtitle }) {
   return (
     <motion.div
       id="Watch__exclusive"
-      className="py-5 grid grid-cols-1 items-center sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 w-full"
+      className="py-5 grid grid-cols-1 items-center sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-10 w-full"
     >
       {(title || subtitle) && (
         <motion.div
@@ -76,7 +76,7 @@ function Watch({ WatchList, title, subtitle }) {
           {subtitle && <p className="text-[20px] md:ml-10">{subtitle}</p>}
           {title && (
             <h1 className="justify-self-center md:ml-10">
-              <p className="text__title">{title}</p>
+              <p className="text__title  ">{title}</p>
               <p>Timepieces</p>
             </h1>
           )}
@@ -99,12 +99,12 @@ function Watch({ WatchList, title, subtitle }) {
             src={item.main_img}
             loading="lazy"
             style={{width: '200px', height: '200px'}}
-            className="w-auto h-auto transition duration-300 ease-in-out group-hover:scale-110"
+            className="w-auto h-auto transition duration-300 ease-in-out group-hover:scale-110 watch__img"
             alt={item.title}
           />
           <br />
 
-          <p className={`w-full text-center transition-transform duration-300 ease-in-out group-hover:scale-110 ${item.title.length > 20 ? 'text-sm' : 'text-lg'} font-semibold text-gray-600`}>
+          <p className={`w-full  text-center transition-transform duration-300 ease-in-out group-hover:scale-110 ${item.title.length > 20 ? 'text-sm' : 'text-lg'} font-semibold text-gray-600`}>
             {item.title}
           </p>
           <p className="text-gray-600 text-lg text-center transition-transform duration-300 ease-in-out group-hover:scale-110">

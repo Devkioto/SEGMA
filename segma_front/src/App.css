@@ -33,3 +33,25 @@ html,
 body {
   overscroll-behavior: none;
 }
+
+
+/* Disable custom cursor on touch devices */
+@media (pointer: coarse) {
+  .custom-cursor,
+  .custom-cursor-follower {
+    display: none !important;
+  }
+}
+
+/* Optional: Add to your root CSS variables */
+:root {
+  --cursor-color: #C40D2E;
+}
+
+/* For dark mode support */
+[data-theme="dark"] {
+  --cursor-color: #000000;
+}
+
+
+

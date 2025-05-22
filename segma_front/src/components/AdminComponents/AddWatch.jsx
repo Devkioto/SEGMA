@@ -416,7 +416,7 @@ function AddWatch() {
             className="input border p-2 rounded w-full"
             required>
             <option value="">Select Size</option>
-            <option value="Boold">Bold</option>
+            <option value="Bold">Bold</option>
             <option value="Discreet">Discreet</option>
           </select>
         </div>
@@ -546,7 +546,24 @@ function AddWatch() {
             Features
           </label>
           <div className="flex flex-wrap gap-4">
-            {["diamand", "antiMagnetique", "antiWater"].map((feature) => (
+            {[
+              "diamand",
+              "antiMagnetique",
+              "WaterResistant",
+              "Chronometer",
+              "Date",
+              "MasterChronometerCertified",
+              "Screw-inCrown",
+              "SmallSeconds",
+              "TransparentCaseback",
+              "Time zone function",
+              "Tourbillon",
+              "Power Reserve Indicator",
+              "Numbered Edition",
+              "Chronograph",
+              "Tachymeter", 
+              "Very Rare"
+            ].map((feature) => (
               <label key={feature} className="flex items-center gap-2 text-sm">
                 <input
                   type="checkbox"
