@@ -7,6 +7,7 @@ use App\Models\Auction;
 use App\Models\Watch;
 use App\Services\ImageService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class AuctionController extends Controller
 {
@@ -31,12 +32,12 @@ class AuctionController extends Controller
         return response()->json(new AuctionResource($auction));
     }
 
-    public function top_auctions()
+    public function top_auctions(Request $request)
     {
-        // Fetch the top auction
-        $auction = Auction::where('verified', 1)->with('watch')->orderBy('current_bid', 'desc')->take(3)->get();
 
-        return response()->json(new AuctionResource($auction));
+        $auctions = Auction::where('verified', 1)->with('watch')->orderBy('current_bid', 'desc')->get();
+
+        return response()->json(AuctionResource::collection($auctions));
     }
 
     public function store(Request $request)

@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import { getAuctions } from "../../services/auctionApi";
+import { getAuction, getAuctions, getTopAuctions } from "../../services/auctionApi";
 
 // Async fetch
 export const fetchAuctions = createAsyncThunk(
@@ -16,11 +16,41 @@ export const fetchAuctions = createAsyncThunk(
   }
 );
 
+export const fetchTopAuctions = createAsyncThunk(
+  "auction/fetchTopAuctions",
+  async (_, thunkAPI) => {
+    try {
+      const response = await getTopAuctions();
+      return { auctions: response.data };
+    } catch (error) {
+      return thunkAPI.rejectWithValue(
+        error.response?.data || "Failed to fetch auctions"
+      );
+    }
+  }
+);
+
+export const fetchAuction = createAsyncThunk(
+  "auction/fetchAuction",
+  async (id, thunkAPI) => {
+    try {
+      const response = await getAuction(id);
+      return { auction: response.data };
+    } catch (error) {
+      return thunkAPI.rejectWithValue(
+        error.response?.data || "Failed to fetch auctions"
+      );
+    }
+  }
+);
+
 const auctionSlice = createSlice({
   name: "auction",
   initialState: {
+    auction: null,
     auctions: [],
     allAuctions: [],
+    topAuctions: [],
     loading: true,
     error: null,
     hasFetched: false,
@@ -74,6 +104,32 @@ const auctionSlice = createSlice({
         state.hasFetched = true;
       })
       .addCase(fetchAuctions.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload || "Something went wrong";
+      })
+      .addCase(fetchTopAuctions.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(fetchTopAuctions.fulfilled, (state, action) => {
+        state.topAuctions = action.payload.auctions;
+        state.loading = false;
+        state.hasFetched = true;
+      })
+      .addCase(fetchTopAuctions.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload || "Somthing went wrong";
+      })
+      .addCase(fetchAuction.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(fetchAuction.fulfilled, (state, action) => {
+        state.auction = action.payload.auction;
+        state.loading = false;
+        state.hasFetched = true;
+      })
+      .addCase(fetchAuction.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload || "Something went wrong";
       });

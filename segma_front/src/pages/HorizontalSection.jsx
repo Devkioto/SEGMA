@@ -1,7 +1,7 @@
 import React from 'react';
 import Watch from '../components/Watch';
 import Watchbit from '../components/Watchbit';
-function HorizontalSection({dataWatch}) {
+function HorizontalSection({dataWatch, dataAuction}) {
     return (
         <section id="horizontal" className="section">
           <div className="content content_1">
@@ -20,7 +20,7 @@ function HorizontalSection({dataWatch}) {
           </div>
           <div className="content">
             <Watchbit
-              WatchList={[]}
+              WatchList={dataAuction}
               title="Exclusive Auctions"
               subtitle="Limited Edition Watches"
             />

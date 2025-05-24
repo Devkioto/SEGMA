@@ -1,14 +1,18 @@
 import React from "react";
 import { formatCurrency } from "../utils/cartUtils";
+import { Link } from "react-router-dom";
+import { useAuctionTimer } from "../hooks/useAuctionTimer";
 
 const Auction_Card = ({
+  id,
   imgAuction,
   titleAuction,
   CBid,
-  Time = { heure: "00", minute: "00" },
+  endsAt,
   NBids,
   Verified = false,
 }) => {
+  const Time = useAuctionTimer({ endsAt });
   return (
     <div className="h-[432px] w-full md:w-[300px]  flex flex-col justify-between bg-white rounded-sm shadow-sm overflow-hidden">
       <div className="w-full h-[192px]">
@@ -38,17 +42,19 @@ const Auction_Card = ({
           </div>
           <div className="w-full h-[20px] flex justify-between ">
             <span className="text-[#6B7280]">Time Left</span>
-            <span className="font-semibold ">{`${Time.heure}h ${Time.minute}m`}</span>
+            <span className="font-semibold ">{`${Time.hours}h ${Time.minutes}m`}</span>
           </div>
           <div className="w-full h-[20px] flex justify-between ">
             <span className="text-[#6B7280]">Bids</span>
             <span className="font-semibold ">{NBids}</span>
           </div>
-          <button
-            className="w-[206px] h-[40px] mx-auto rounded-xs bg-[#C40D2E] text-white text-[16px] font-meduim cursor-pointer"
-            type="button">
-            Join Now
-          </button>
+          <Link to={`/auctions/${id}`}>
+            <button
+              className="w-[206px] h-[40px] mx-auto rounded-xs bg-[#C40D2E] text-white text-[16px] font-meduim cursor-pointer"
+              type="button">
+              Join Now
+            </button>
+          </Link>
         </div>
       </div>
     </div>

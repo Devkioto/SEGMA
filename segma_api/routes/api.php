@@ -42,3 +42,5 @@ Route::get('auctions', [AuctionController::class, 'index']);
 Route::post('auctions', [AuctionController::class, 'store'])->middleware('watch.not.in.auction');
 Route::post('auctions/{id}/bid', [AuctionController::class, 'bid']);
 Route::post('auctions/{id}/verify', [AuctionController::class, 'verify']);
+Route::get('auctions/top', [AuctionController::class, 'top_auctions']);
+Route::get('auctions/{id}', [AuctionController::class, 'show']);

@@ -1,11 +1,11 @@
 import { useDispatch, useSelector, shallowEqual } from "react-redux";
 import { useEffect, useCallback } from "react";
-import { fetchAuctions, filterAuctions,resetFilters } from "../features/auction/auctionSlice";
+import { fetchAuction, fetchAuctions, fetchTopAuctions, filterAuctions,resetFilters } from "../features/auction/auctionSlice";
 
 export const useAuction = () => {
   const dispatch = useDispatch();
 
-  const { auctions, loading, error, hasFetched } = useSelector(
+  const { auctions, auction ,topAuctions, loading, error, hasFetched } = useSelector(
     (state) => state.auction,
     shallowEqual
   );
@@ -14,8 +14,14 @@ export const useAuction = () => {
   useEffect(() => {
     if (!hasFetched) {
       dispatch(fetchAuctions());
+      dispatch(fetchTopAuctions());
     }
   }, [dispatch, hasFetched]);
+
+  // Fetch auction by id
+  const fetchAuctionById = useCallback((id) => {
+    dispatch(fetchAuction(id));
+  }, [dispatch]);
 
   // Filter by brands
   const handleBrandChange = useCallback((brands) => {
@@ -39,8 +45,11 @@ export const useAuction = () => {
 
   return {
     auctions,
+    auction,
     loading,
+    topAuctions,
     error,
+    fetchAuctionById,
     handleBrandChange,
     handlePriceChange,
     handleConditionChange,

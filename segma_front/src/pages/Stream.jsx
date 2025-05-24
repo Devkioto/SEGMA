@@ -1,9 +1,30 @@
-import React from "react";
+import React, { useEffect } from "react";
 import Layout from "../components/Layout";
 import Stream_Info from "../components/Stream_Info";
 import Stream_Message from "../components/Stream_Message";
+import { useParams } from "react-router-dom";
+import { useAuction } from "../hooks/useAuction";
+import { formatCurrency } from "../utils/cartUtils";
+import { useAuctionTimer } from "../hooks/useAuctionTimer";
 
 const Stream = () => {
+  const id = useParams().id;
+  const { auction, loading, fetchAuctionById } = useAuction();
+  const time = useAuctionTimer({ endsAt: auction?.ends_at });
+  useEffect(() => {
+    fetchAuctionById(id);
+  }, [id, fetchAuctionById]);
+
+  if (loading || !auction) {
+    return (
+      <Layout>
+        <div className="flex items-center justify-center h-screen">
+          <div className="loader">...</div>
+        </div>
+      </Layout>
+    );
+  }
+
   return (
     <Layout>
       <div className="flex flex-col items-center gap-8 p-8 relative top-10">
@@ -11,20 +32,31 @@ const Stream = () => {
           <div className="w-full lg:w-2/3 ">
             <iframe
               className="aspect-video  w-full h-full"
-              src="https://www.youtube.com/embed/kn7CLPPlPzM?start=539"
+              src={auction.stream_url}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen></iframe>
           </div>
           <div className="w-full lg:w-1/3 bg-white p-6 flex flex-col  gap-2">
             <div className="w-full flex items-center justify-between">
-              <h2 className="text-2xl font-bold ">live: Philibs...</h2>
+              <h2 className="text-2xl font-bold ">
+                live: {auction.watch.title || "Loading..."}
+              </h2>
               <span className="h-[28px] px-3 py-1 rounded-full bg-red-300 text-[#C40D2E] font-semibold flex items-center justify-center">
                 LIVE
               </span>
             </div>
-            <Stream_Info infoKey={"Current Bid"} infoValue={"$185,000"} />
-            <Stream_Info infoKey={"Total Bids"} infoValue={"47"} />
-            <Stream_Info infoKey={"Time Left"} infoValue={"12:45"} />
+            <Stream_Info
+              infoKey={"Current Bid"}
+              infoValue={formatCurrency(auction.current_bid)}
+            />
+            <Stream_Info
+              infoKey={"Total Bids"}
+              infoValue={auction.number_of_bids}
+            />
+            <Stream_Info
+              infoKey={"Time Left"}
+              infoValue={`${time.hours}:${time.minutes}`}
+            />
             <div className="w-full  flex flex-col md:flex-row  items-center gap-1.5">
               <input
                 className="w-full grow h-[42px] ps-4 bg-white  text-md text-[#6B7280] rounded-sm border-[2px] border-[#D1D5DB] focus:outline-none focus:border-[#C40D2E]"
@@ -42,7 +74,7 @@ const Stream = () => {
         <div className="w-full  mb-6 flex flex-col gap-3 ">
           <h3 className="text-[20px] font-semibold gap-2">live chat</h3>
           <div className="w-full h-[300px] flex flex-col gap-2.5 p-4 overflow-hidden rounded-lg bg-white shadow-xl overflow-y-auto ">
-            <Stream_Message img={getImage(post.watchImg, "pers.png")} />
+            <Stream_Message />
           </div>
           <div className="w-full h-[42px] flex items-center gap-1.5">
             <input
