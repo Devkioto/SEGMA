@@ -32,4 +32,9 @@ class Auction extends Model
     {
         return $this->belongsTo(User::class, 'winner_id');
     }
+
+    public function messages()
+    {
+        return $this->hasMany(Message::class);
+    }
 }

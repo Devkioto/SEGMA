@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import Layout from "../components/Layout";
 import Stream_Info from "../components/Stream_Info";
 import Stream_Message from "../components/Stream_Message";
@@ -6,13 +6,19 @@ import { useParams } from "react-router-dom";
 import { useAuction } from "../hooks/useAuction";
 import { formatCurrency } from "../utils/cartUtils";
 import { useAuctionTimer } from "../hooks/useAuctionTimer";
+import AuctionMessages from "../components/AuctionMessages";
+import { useMessage } from "../hooks/useMessage";
+import MessageList from "../components/MessageList";
 
 const Stream = () => {
   const id = useParams().id;
+  const [message, setMessage] = useState("");
   const { auction, loading, fetchAuctionById } = useAuction();
+  const { messages, fetchedMessages ,messageSent} = useMessage();
   const time = useAuctionTimer({ endsAt: auction?.ends_at });
   useEffect(() => {
     fetchAuctionById(id);
+    fetchedMessages(id);
   }, [id, fetchAuctionById]);
 
   if (loading || !auction) {
@@ -25,8 +31,16 @@ const Stream = () => {
     );
   }
 
+  const handleSendMessage = (e) => {
+    e.preventDefault();
+    const messageContent = message.trim();
+    messageSent(messageContent, auction.id);
+    setMessage(""); // Clear the input field after sending the message
+  }
+
   return (
     <Layout>
+      <AuctionMessages auctionId={auction.id} />
       <div className="flex flex-col items-center gap-8 p-8 relative top-10">
         <div className="w-full  flex flex-wrap rounded-lg overflow-hidden shadow-lg">
           <div className="w-full lg:w-2/3 ">
@@ -73,21 +87,21 @@ const Stream = () => {
         </div>
         <div className="w-full  mb-6 flex flex-col gap-3 ">
           <h3 className="text-[20px] font-semibold gap-2">live chat</h3>
-          <div className="w-full h-[300px] flex flex-col gap-2.5 p-4 overflow-hidden rounded-lg bg-white shadow-xl overflow-y-auto ">
-            <Stream_Message />
-          </div>
-          <div className="w-full h-[42px] flex items-center gap-1.5">
+          <MessageList messages={messages} />
+          <form onSubmit={handleSendMessage} className="w-full h-[42px] flex items-center gap-1.5">
             <input
               className="grow h-full ps-4 bg-white shadow-xl text-md text-[#6B7280] rounded-sm border-[2px] border-[#D1D5DB] focus:outline-none focus:border-[#C40D2E]"
               type="text"
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
               placeholder="Type your message..."
             />
             <button
-              className="w-[84px] h-full rounded-sm px-6 py-2 bg-[#C40D2E] text-[16px] text-white font-semibold "
-              type="button">
+              className="w-[84px] h-full rounded-sm px-6 py-2 bg-[#C40D2E] text-[16px] text-white font-semibold cursor-pointer"
+              type="submit">
               Send
             </button>
-          </div>
+          </form>
         </div>
       </div>
     </Layout>

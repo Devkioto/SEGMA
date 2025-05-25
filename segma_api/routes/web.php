@@ -1,10 +1,12 @@
 <?php
 
+use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return ['Laravel' => app()->version()];
 });
 
-require __DIR__.'/auth.php';
+Broadcast::routes(['middleware' => ['auth:sanctum']]);
 
+require __DIR__ . '/auth.php';

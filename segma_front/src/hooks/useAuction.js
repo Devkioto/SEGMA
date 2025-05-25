@@ -12,11 +12,10 @@ export const useAuction = () => {
 
   // Fetch once on mount
   useEffect(() => {
-    if (!hasFetched) {
       dispatch(fetchAuctions());
       dispatch(fetchTopAuctions());
-    }
-  }, [dispatch, hasFetched]);
+    
+  }, [dispatch , hasFetched]);
 
   // Fetch auction by id
   const fetchAuctionById = useCallback((id) => {
