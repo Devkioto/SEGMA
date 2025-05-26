@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\BidPlaced;
 use App\Http\Resources\AuctionResource;
 use App\Models\Auction;
 use App\Models\Watch;
@@ -145,6 +146,8 @@ class AuctionController extends Controller
             'number_of_bids' => $auction->number_of_bids + 1,
             'winner_id' => $request->user()->id,
         ]);
+
+        broadcast(new BidPlaced($auction))->toOthers();
 
         return response()->json(new AuctionResource($auction));
     }

@@ -1,9 +1,11 @@
 import { useEffect } from "react";
 import echo from "../utils/echo";
 import { useMessage } from "../hooks/useMessage";
+import { useAuction } from "../hooks/useAuction";
 
-const AuctionMessages = ({ auctionId }) => {
+const AuctionBroadcast = ({ auctionId }) => {
   const {appendMessage} = useMessage();
+  const {updateAuctionBid} = useAuction();
   useEffect(() => {
     const channelName = `auction.${auctionId}`;
     const channel = echo.channel(channelName);
@@ -14,6 +16,11 @@ const AuctionMessages = ({ auctionId }) => {
       // Make sure your backend broadcasts `message` in `broadcastWith()`
     });
 
+    channel.listen("BidPlaced", (e) => {
+      console.log("New message:", e);
+     updateAuctionBid(e);
+    });
+
     return () => {
       echo.leave(channelName); // Correct method is `leave`, not `leaveChannel`
     };
@@ -22,4 +29,4 @@ const AuctionMessages = ({ auctionId }) => {
   return null; // or render UI if needed
 };
 
-export default AuctionMessages;
+export default AuctionBroadcast;

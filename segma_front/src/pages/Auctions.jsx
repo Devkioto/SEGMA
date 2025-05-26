@@ -317,13 +317,7 @@ const Auctions = () => {
                     auctions.map((auction) => (
                       <Auction_Card
                         key={auction.id}
-                        id={auction.id}
-                        imgAuction={auction.watch.main_img}
-                        titleAuction={auction.watch.title}
-                        CBid={auction.current_bid}
-                        endsAt={auction.ends_at}
-                        NBids={auction.number_of_bids}
-                        Verified={auction.verified}
+                        auction={auction}
                       />
                     ))
                   )}
