@@ -28,7 +28,7 @@ class AuctionController extends Controller
     public function show($id)
     {
         // Fetch a specific auction by ID
-        $auction = Auction::where('verified', 1)->with('watch')->findOrFail($id);
+        $auction = Auction::where('verified', 1)->with('watch','winner')->findOrFail($id);
 
         return response()->json(new AuctionResource($auction));
     }

@@ -40,7 +40,10 @@ class BidPlaced implements ShouldBroadcast
             'auction_id' => $this->auction->id,
             'current_bid' => $this->auction->current_bid,
             'number_of_bids' => $this->auction->number_of_bids,
-            'winner' => new UserResource($this->auction->winner),
+            'winner' => [
+                'full_name' => $this->auction->winner ? $this->auction->winner->first_name.' '.$this->auction->winner->last_name : null,
+                'avatar' => $this->auction->winner ? $this->auction->winner->profile_img_url : null,
+            ],
         ];
     }
 }

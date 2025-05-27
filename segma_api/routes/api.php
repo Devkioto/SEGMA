@@ -9,21 +9,14 @@ use App\Http\Controllers\AIController;
 use App\Http\Controllers\AuctionController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\MessageController;
+use App\Http\Resources\UserResource;
 use Illuminate\Support\Facades\Broadcast;
 
 Route::middleware(['auth:sanctum'])->get(
     '/user',
     function (Request $request) {
         $user = $request->user();
-        return response()->json([
-            'user' => [
-                'id' => $user->id,
-                'first_name' => $user->first_name,
-                'email' => $user->email,
-                'profile_img' => $user->profile_img_url,
-            ],
-            'message' => 'Successfully logged in',
-        ]);
+        return response()->json(new UserResource($user));
     }
 );
 Route::group(['middleware' => ['auth:sanctum']], function () {

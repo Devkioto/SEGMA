@@ -40,7 +40,7 @@ const Auction_Card = ({ auction }) => {
           </div>
           <div className="w-full h-[20px] flex justify-between ">
             <span className="text-[#6B7280]">Bids</span>
-            <span className="font-semibold ">{auction.numbers_of_bids}</span>
+            <span className="font-semibold ">{auction.number_of_bids}</span>
           </div>
           {auction.stream_status !== "scheduled" ? (
             <Link to={`/auctions/${auction.id}`}>

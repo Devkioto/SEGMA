@@ -148,7 +148,7 @@ function Header() {
         
             {isLoggedIn ? (
               <img
-                src={user.profile_img}
+                src={user.avatar}
                 alt="Profile"
                 className="w-6 h-6 rounded-full object-center object-cover"
               />

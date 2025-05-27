@@ -16,14 +16,13 @@ class UserResource extends JsonResource
     {
         return [
             'id'=> $this->id,
-            'first_name' => $this->first_name,
-            'last_name' => $this->last_name,
+            'full_name' => $this->first_name . ' ' . $this->last_name,
             'title' => $this->title,
             'birth_date' => $this->birth_date,
             'country_region' => $this->country_region,
             'language' => $this->language,
             'email' => $this->email,
-            'profile_img_url' => $this->profile_img_url,
+            'avatar' => $this->profile_img_url,
             'posts' => $this->posts,
         ];
     }

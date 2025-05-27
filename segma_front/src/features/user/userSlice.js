@@ -6,8 +6,9 @@ export const fetchUser = createAsyncThunk(
   async (_, thunkAPI) => {
     try {
       const response = await getUser();
+     
       return {
-        user: response.data.user,
+        user: response.data,
       };
     } catch (error) {
       return thunkAPI.rejectWithValue(

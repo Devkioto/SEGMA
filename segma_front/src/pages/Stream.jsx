@@ -13,8 +13,8 @@ import Loading from "../components/Loading";
 const Stream = () => {
   const id = useParams().id;
   const [message, setMessage] = useState("");
-  const [bid , setBid] = useState("");
-  const { auction, loading, fetchAuctionById ,placeBid } = useAuction();
+  const [bid, setBid] = useState("");
+  const { auction, loading, fetchAuctionById, placeBid } = useAuction();
   const { messages, fetchedMessages, messageSent } = useMessage();
   const time = useAuctionTimer({ endsAt: auction?.ends_at });
   useEffect(() => {
@@ -23,13 +23,19 @@ const Stream = () => {
   }, [id, fetchAuctionById]);
 
   if (loading || !auction) {
-    return <Loading />;
+    return (
+      <Layout>
+        <div className="flex items-center justify-center h-screen">
+          <Loading />
+        </div>
+      </Layout>
+    );
   }
   const handleBid = () => {
     const bidAmount = parseFloat(bid);
     placeBid(bidAmount, auction.id);
     setBid(""); // Clear the input field after placing the bid
-  }
+  };
   const handleSendMessage = (e) => {
     e.preventDefault();
     const messageContent = message.trim();
@@ -43,11 +49,20 @@ const Stream = () => {
       <div className="flex flex-col items-center gap-8 p-8 relative top-10">
         <div className="w-full  flex flex-wrap rounded-lg overflow-hidden shadow-lg">
           <div className="w-full lg:w-2/3 ">
-            <iframe
-              className="aspect-video  w-full h-full"
-              src={auction.stream_url}
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen></iframe>
+            {auction.stream_url ? (
+              <iframe
+                className="aspect-video  w-full h-full"
+                src={auction.stream_url}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen></iframe>
+            ) : (
+              <img
+                src={auction.watch.main_img}
+                alt="Watch"
+                className="w-full h-full object-contain aspect-video"
+                loading="lazy"
+              />
+            )}
           </div>
           <div className="w-full lg:w-1/3 bg-white p-6 flex flex-col  gap-2">
             <div className="w-full flex items-center justify-between">
@@ -94,7 +109,26 @@ const Stream = () => {
                   </button>
                 </>
               ) : (
-                <span className="w-full text-center h-[42px] flex-none rounded-sm px-6 py-2 bg-[#C40D2E] text-[16px] text-white font-semibold cursor-pointer focus:outline-2 focus:outline-offset-2 focus:outline-[#C40D2E]">auction ended</span>
+                <span className="w-full text-center h-[42px] flex-none rounded-sm px-6 py-2 bg-[#C40D2E] text-[16px] text-white font-semibold  focus:outline-2 focus:outline-offset-2 focus:outline-[#C40D2E]">
+                  auction ended
+                </span>
+              )}
+            </div>
+            <div className="w-full  flex flex-col md:flex-row  items-center gap-1.5">
+              {auction.winner ? (
+                <>
+                  <img
+                    className="w-[42px] h-[42px] rounded-full"
+                    loading="lazy"
+                    src={auction.winner.avatar}
+                    alt={`${auction.winner.full_name} avatar`}
+                  />
+                  <span className="text-md text-[#6B7280]">
+                    Winner: {auction.winner.full_name}
+                  </span>
+                </>
+              ) : (
+                <span className="text-md text-[#6B7280]">No winner yet</span>
               )}
             </div>
           </div>
