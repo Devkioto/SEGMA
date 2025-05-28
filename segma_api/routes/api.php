@@ -30,7 +30,7 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::post('case_materials', [CaseMaterialController::class, 'store']);
     Route::post('/watches', [WatchController::class, 'store']);
     Route::get('/watches/{id}', [WatchController::class, 'show']);
-    Route::put('/watches/{id}', [WatchController::class, 'update']);
+    Route::put('watches/{id}', [WatchController::class, 'update']);
     Route::delete('/watches/{id}', [WatchController::class, 'destroy']);
     Route::post('/cart/verify', [CartController::class, 'verify']);
     Route::get('auctions', [AuctionController::class, 'index']);
@@ -39,7 +39,8 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::post('auctions/{id}/verify', [AuctionController::class, 'verify']);
     Route::get('auctions/top', [AuctionController::class, 'top_auctions']);
     Route::get('auctions/{id}', [AuctionController::class, 'show']);
-
+    Route::post('auctions/{id}/start', [AuctionController::class, 'setAuctionStreamLive']);
     Route::get('/auctions/{auction}/messages', [MessageController::class, 'index']);
     Route::post('/messages', [MessageController::class, 'store']);
+    Route::put('auctions/{id}', [AuctionController::class, 'update']);
 });

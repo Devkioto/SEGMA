@@ -55,6 +55,15 @@ export const useAuction = () => {
     [dispatch]
   );
 
+  const setAuction = useCallback(
+    (updatedAuction) => {
+      console.log("Updating auction:", updatedAuction);
+
+      dispatch(updateAuction(updatedAuction));
+    },
+    [dispatch, auctions]
+  );
+
   // Filter by brands
   const handleBrandChange = useCallback(
     (brands) => {
@@ -105,6 +114,7 @@ export const useAuction = () => {
     handleConditionChange,
     handleResetFilters,
     updateAuctionBid,
+    setAuction,
     placeBid,
   };
 };

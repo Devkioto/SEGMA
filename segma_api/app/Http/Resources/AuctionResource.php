@@ -23,6 +23,7 @@ class AuctionResource extends JsonResource
             'start_at'=> $this->start_at,
             'ends_at' => $this->ends_at,
             'stream_url' => $this->stream_url,
+            'stream_key' => $this->stream_key,
             'stream_status' => $this->stream_status,
             'verified' => $this->verified ? true : false,
             'watch' => new WatchResource($this->whenLoaded('watch')),

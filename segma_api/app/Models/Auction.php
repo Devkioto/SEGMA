@@ -6,7 +6,18 @@ use Illuminate\Database\Eloquent\Model;
 
 class Auction extends Model
 {
-    protected $fillable = ['watch_id', 'current_bid', 'background_image', 'number_of_bids', 'start_at', 'ends_at', 'verified', 'stream_url', 'stream_status', 'winner_id'];
+    protected $fillable = [
+        'watch_id', 
+        'current_bid', 
+        'background_image', 
+        'number_of_bids', 
+        'start_at', 
+        'ends_at', 
+        'verified', 
+        'stream_url', 
+        'stream_key',
+        'stream_status', 
+        'winner_id'];
     
     protected $appends = ['background_image_url'];
 

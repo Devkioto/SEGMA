@@ -5,7 +5,7 @@ import { useAuction } from "../hooks/useAuction";
 
 const AuctionBroadcast = ({ auctionId }) => {
   const {appendMessage} = useMessage();
-  const {updateAuctionBid} = useAuction();
+  const {updateAuctionBid,setAuction} = useAuction();
   useEffect(() => {
     const channelName = `auction.${auctionId}`;
     const channel = echo.channel(channelName);
@@ -19,6 +19,11 @@ const AuctionBroadcast = ({ auctionId }) => {
     channel.listen("BidPlaced", (e) => {
       console.log("New message:", e);
      updateAuctionBid(e);
+    });
+
+    channel.listen("LiveAuctionStarted", (e) => {
+      console.log("New message:", e.message);
+     setAuction(e.auction);
     });
 
     return () => {

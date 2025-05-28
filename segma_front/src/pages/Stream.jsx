@@ -9,6 +9,7 @@ import { useMessage } from "../hooks/useMessage";
 import MessageList from "../components/MessageList";
 import AuctionBroadcast from "../components/AuctionBroadcast";
 import Loading from "../components/Loading";
+import AuctionStream from "../components/AuctionStream";
 
 const Stream = () => {
   const id = useParams().id;
@@ -50,11 +51,7 @@ const Stream = () => {
         <div className="w-full  flex flex-wrap rounded-lg overflow-hidden shadow-lg">
           <div className="w-full lg:w-2/3 ">
             {auction.stream_url ? (
-              <iframe
-                className="aspect-video  w-full h-full"
-                src={auction.stream_url}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen></iframe>
+              <AuctionStream streamUrl={auction.stream_url} />
             ) : (
               <img
                 src={auction.watch.main_img}

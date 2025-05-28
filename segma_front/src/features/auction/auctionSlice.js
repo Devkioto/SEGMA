@@ -109,7 +109,7 @@ const auctionSlice = createSlice({
 
     updateAuction: (state, action) => {
       const updatedAuction = action.payload;
-      state.auction = updatedAuction;
+      state.auction = updatedAuction.id === state.auction?.id ? updatedAuction : state.auction;
 
       // Update in auctions
       const index = state.auctions.findIndex(

@@ -3,12 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Events\BidPlaced;
+use App\Events\LiveAuctionStarted;
 use App\Http\Resources\AuctionResource;
 use App\Models\Auction;
 use App\Models\Watch;
 use App\Services\ImageService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 
 class AuctionController extends Controller
 {
@@ -48,7 +48,6 @@ class AuctionController extends Controller
             'watch_id' => 'required|exists:watches,id',
             'start_at' => 'required|date',
             'ends_at' => 'required|date|after:start_at',
-            'stream_url' => 'nullable|url',
             'stream_status' => 'nullable|string',
             'background_image' => 'nullable|image|max:4096|dimensions:min_ratio=16/9',
         ]);
@@ -63,6 +62,8 @@ class AuctionController extends Controller
             );
         }
 
+        
+
         $watch = Watch::findOrFail($validatedData['watch_id']);
 
 
@@ -70,6 +71,13 @@ class AuctionController extends Controller
         $validatedData['current_bid'] = $watch->price * 0.8; // Set the current bid to 80% of the watch price
 
         $auction = Auction::create($validatedData);
+
+        $streamKey = 'auction_' . $auction->id . '_' . now()->timestamp;
+
+        $auction->update([
+            'stream_key' => $streamKey,
+            'stream_url' => "http://localhost:8080/hls/{$streamKey}.m3u8"
+        ]);
 
         return response()->json(new AuctionResource($auction), 201);
     }
@@ -83,7 +91,7 @@ class AuctionController extends Controller
             'background_image' => 'nullable|image|max:4096|dimensions:min_ratio=16/9',
             'start_at' => 'required|date',
             'ends_at' => 'required|date|after:start_at',
-            'stream_url' => 'nullable|url',
+            'stream_key' => 'nullable|string',
             'watch_id' => 'required|exists:watches,id',
             'stream_status' => 'nullable|string',
         ]);
@@ -100,6 +108,8 @@ class AuctionController extends Controller
                 100
             );
         }
+
+        $validatedData['stream_url'] = "http://localhost:8080/hls/{$validatedData['stream_key']}.m3u8";
 
         $auction->update($validatedData);
 
@@ -148,6 +158,36 @@ class AuctionController extends Controller
         ]);
 
         broadcast(new BidPlaced($auction))->toOthers();
+
+        return response()->json(new AuctionResource($auction));
+    }
+
+    public function setAuctionStreamLive($id, Request $request)
+    {
+        $request->validate([
+            'ends_at' => 'nullable|date|after:now',
+        ]);
+        $auction = Auction::findOrFail($id);
+
+        if ($auction->stream_status === 'live' ) {
+            return response()->json([
+                'message' => 'Auction is already live.',
+            ], 400);
+        }
+
+          if ($auction->stream_status === 'ended' ) {
+            return response()->json([
+                'message' => 'Auction has already ended.',
+            ], 400);
+        }
+
+        $auction->update([
+            'stream_status' => 'live',
+            'start_at' => now(),
+            'ends_at' =>  $request->input('ends_at') ??now()->addHours(1) , // Set the auction to end in 1 hour
+        ]);
+
+        broadcast(new LiveAuctionStarted($auction));
 
         return response()->json(new AuctionResource($auction));
     }
