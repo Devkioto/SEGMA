@@ -46,7 +46,7 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::get('/auctions/{auction}/messages', [MessageController::class, 'index']);
     Route::post('/messages', [MessageController::class, 'store']);
     Route::put('auctions/{id}', [AuctionController::class, 'update']);
-        Route::post('/posts', [PostController::class, 'store']);
+    Route::post('/posts', [PostController::class, 'store']);
     Route::post('/posts/{post}/like', [PostController::class, 'like']);
     Route::get('/user/posts', [PostController::class, 'userPosts']);
     Route::delete('/posts/{post}', [PostController::class, 'destroy']);
