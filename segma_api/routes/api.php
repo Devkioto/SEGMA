@@ -19,25 +19,24 @@ Route::middleware(['auth:sanctum'])->get(
         return response()->json(new UserResource($user));
     }
 );
+
+Route::get('/watches', [WatchController::class, 'index']);
+Route::get('/watches/{id}', [WatchController::class, 'show']);
+Route::post('/ask', [AIController::class, 'ask']);
+Route::post('/cart/verify', [CartController::class, 'verify']);
+Route::get('categories', [CategorieController::class, 'index']);
+Route::get('case_materials', [CaseMaterialController::class, 'index']);
+Route::get('auctions', [AuctionController::class, 'index']);
+Route::get('auctions/top', [AuctionController::class, 'top_auctions']);
+
 Route::group(['middleware' => ['auth:sanctum']], function () {
-
-    Route::get('/watches', [WatchController::class, 'index']);
-    Route::get('/watches/{id}', [WatchController::class, 'show']);
-    Route::post('/ask', [AIController::class, 'ask']);
-
-    Route::get('categories', [CategorieController::class, 'index']);
-    Route::get('case_materials', [CaseMaterialController::class, 'index']);
     Route::post('case_materials', [CaseMaterialController::class, 'store']);
     Route::post('/watches', [WatchController::class, 'store']);
-    Route::get('/watches/{id}', [WatchController::class, 'show']);
     Route::put('watches/{id}', [WatchController::class, 'update']);
     Route::delete('/watches/{id}', [WatchController::class, 'destroy']);
-    Route::post('/cart/verify', [CartController::class, 'verify']);
-    Route::get('auctions', [AuctionController::class, 'index']);
     Route::post('auctions', [AuctionController::class, 'store'])->middleware('watch.not.in.auction');
     Route::post('auctions/{id}/bid', [AuctionController::class, 'bid']);
     Route::post('auctions/{id}/verify', [AuctionController::class, 'verify']);
-    Route::get('auctions/top', [AuctionController::class, 'top_auctions']);
     Route::get('auctions/{id}', [AuctionController::class, 'show']);
     Route::post('auctions/{id}/start', [AuctionController::class, 'setAuctionStreamLive']);
     Route::get('/auctions/{auction}/messages', [MessageController::class, 'index']);
