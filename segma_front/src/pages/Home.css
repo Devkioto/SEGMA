@@ -66,7 +66,7 @@ body::-webkit-scrollbar {
 }
 
 
-#exclusive__watch__card p {
+#exclusive__watch__card > p {
     -webkit-font-smoothing: antialiased;
 	box-sizing: border-box;
 	color: #555555;

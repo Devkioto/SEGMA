@@ -4,7 +4,7 @@ import { getFavoriteItemsFromCookie, syncFavoriteCookie } from "../../utils/dash
 
 
 export const fetchFavoriteItems = createAsyncThunk(
-  "cart/fetchFavoriteItems",
+  "dashboard/fetchFavoriteItems",
   async (_, thunkAPI) => {
     try {
       const items = await getFavoriteItemsFromCookie();

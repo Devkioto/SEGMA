@@ -7,6 +7,7 @@ import { getImage } from "../utils/imgUtils";
 import { useAuction } from "../hooks/useAuction";
 import Loading from "../components/Loading";
 import { formatCurrency } from "../utils/cartUtils";
+import { Outlet, useParams } from "react-router-dom";
 
 const Auction_Show = ({
   title,
@@ -17,7 +18,7 @@ const Auction_Show = ({
   activeIndex,
   dragConstraints,
   onDragEnd,
-  onDragStart
+  onDragStart,
 }) => {
   const isActive = index === activeIndex;
   const direction = index > activeIndex ? 1 : -1;
@@ -39,8 +40,7 @@ const Auction_Show = ({
       dragConstraints={dragConstraints}
       onDragEnd={onDragEnd}
       onDragStart={onDragStart}
-      dragElastic={0.1}
-    >
+      dragElastic={0.1}>
       <div className="absolute inset-0 z-0">
         <img
           className="w-full h-full object-cover object-center brightness-50"
@@ -54,8 +54,7 @@ const Auction_Show = ({
         className="h-1/2 md:h-1/3 md:w-[442px] m-8 flex flex-col justify-between text-white z-10 relative"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: isActive ? 1 : 0, y: isActive ? 0 : 20 }}
-        transition={{ delay: isActive ? 0.3 : 0 }}
-      >
+        transition={{ delay: isActive ? 0.3 : 0 }}>
         <h2 className="text-4xl font-bold">{title}</h2>
         <div className="flex gap-4">
           <div>
@@ -72,8 +71,7 @@ const Auction_Show = ({
         <motion.button
           className="w-[151px] h-[48px] bg-[#C40D2E] rounded-sm text-base font-semibold"
           whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-        >
+          whileTap={{ scale: 0.95 }}>
           Place Bid Now
         </motion.button>
       </motion.div>
@@ -91,6 +89,7 @@ const Auctions = () => {
 
   const {
     auctions,
+    topAuctions,
     loading,
     handleBrandChange,
     handlePriceChange,
@@ -109,17 +108,17 @@ const Auctions = () => {
     setIsDragging(false);
     if (info.offset.x > 50) {
       // Swiped right
-      setActiveIndex(prev => (prev - 1 + 3) % 3);
+      setActiveIndex((prev) => (prev - 1 + 3) % 3);
     } else if (info.offset.x < -50) {
       // Swiped left
-      setActiveIndex(prev => (prev + 1) % 3);
+      setActiveIndex((prev) => (prev + 1) % 3);
     }
   };
 
   useEffect(() => {
     const interval = setInterval(() => {
       if (!isDragging) {
-        setActiveIndex(prev => (prev + 1) % 3);
+        setActiveIndex((prev) => (prev + 1) % 3);
       }
     }, 5000);
 
@@ -130,14 +129,18 @@ const Auctions = () => {
     handleBrandChange(selectedBrands);
   }, [selectedBrands, handleBrandChange]);
 
+  const id = useParams().id;
+
+  if (id) {
+    return <Outlet />;
+  }
   return (
     <Layout>
       <div className="flex flex-col items-center gap-8 p-8 relative top-10">
         {/* Carousel / Showcases */}
-        <div 
+        <div
           className="w-full h-[500px] rounded-lg relative overflow-hidden"
-          ref={sliderRef}
-        >
+          ref={sliderRef}>
           <div className="h-2.5 w-[52px] flex justify-between items-center absolute bottom-8 left-1/2 -translate-x-1/2 z-40">
             {[0, 1, 2].map((i) => (
               <Active_showBtn
@@ -147,7 +150,21 @@ const Auctions = () => {
               />
             ))}
           </div>
-          
+          {/* {topAuctions.map((auction, index) => (
+            <Auction_Show
+              key={auction.id}
+              title={auction.watch.title}
+              cBid={auction.current_bid}
+              tRemainig={{ heure: 12, minute: "05" }}
+              auctionImg={auction.background_image_url}
+              index={index}
+              activeIndex={activeIndex}
+              dragConstraints={sliderRef}
+              onDragEnd={handleDragEnd}
+              onDragStart={() => setIsDragging(true)}
+            />
+          ))} */}
+
           <Auction_Show
             title="Patek Philippe Nautilus"
             cBid={1230}
@@ -159,7 +176,7 @@ const Auctions = () => {
             onDragEnd={handleDragEnd}
             onDragStart={() => setIsDragging(true)}
           />
-          
+
           <Auction_Show
             title="Segma Watch"
             cBid={2399}
@@ -171,7 +188,7 @@ const Auctions = () => {
             onDragEnd={handleDragEnd}
             onDragStart={() => setIsDragging(true)}
           />
-          
+
           <Auction_Show
             title="Omega Speedmaster"
             cBid={1230}
@@ -297,18 +314,10 @@ const Auctions = () => {
                       </span>
                     </div>
                   ) : (
-                    auctions.map((auction, idx) => (
+                    auctions.map((auction) => (
                       <Auction_Card
-                        key={idx}
-                        imgAuction={getImage(auction.imgAuction, "auction_img")}
-                        titleAuction={auction.titleAuction}
-                        CBid={auction.CBid}
-                        Time={{
-                          heure: auction.Time.heure,
-                          minute: auction.Time.minute,
-                        }}
-                        NBids={auction.NBids}
-                        Verified={auction.Verified}
+                        key={auction.id}
+                        auction={auction}
                       />
                     ))
                   )}

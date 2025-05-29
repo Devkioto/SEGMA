@@ -16,7 +16,7 @@ const Cart = () => {
   if (loading) {
     return (
       <Layout>
-        <div className="w-full h-full flex justify-center items-center">
+        <div className="w-full h-dvh flex justify-center items-center">
           <div className="text-lg text-gray-500 animate-pulse">
             <Loading />
           </div>

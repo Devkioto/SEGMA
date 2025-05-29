@@ -73,6 +73,7 @@ function Login() {
                 <input
                   type="email"
                   id="email"
+                  autoComplete="username"
                   value={user.email}
                   onChange={(e) => setuser({ ...user, email: e.target.value })}
                   placeholder="Enter your email"

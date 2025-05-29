@@ -1,0 +1,89 @@
+import Hls from "hls.js";
+import { useRef, useEffect, useState } from "react";
+
+function AuctionStream({ streamUrl }) {
+  const videoRef = useRef(null);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    let hls;
+    
+    const initPlayer = () => {
+      if (Hls.isSupported()) {
+        hls = new Hls({
+          enableWorker: true, // Better for performance
+          lowLatencyMode: true,
+          xhrSetup: (xhr) => {
+            xhr.withCredentials = false; // Important for CORS
+          }
+        });
+
+        hls.on(Hls.Events.MEDIA_ATTACHED, () => {
+          hls.loadSource(streamUrl);
+        });
+
+        hls.on(Hls.Events.ERROR, (event, data) => {
+          if (data.fatal) {
+            switch (data.type) {
+              case Hls.ErrorTypes.NETWORK_ERROR:
+                hls.startLoad();
+                break;
+              case Hls.ErrorTypes.MEDIA_ERROR:
+                hls.recoverMediaError();
+                break;
+              default:
+                setError("Failed to load stream");
+                break;
+            }
+          }
+        });
+
+        hls.attachMedia(video);
+      } 
+      // Native HLS support (Safari mostly)
+      else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+        video.src = streamUrl;
+        video.addEventListener("error", () => {
+          setError("Failed to load native HLS stream");
+        });
+      } 
+      else {
+        setError("HLS is not supported in your browser");
+      }
+    };
+
+    initPlayer();
+
+    return () => {
+      if (hls) {
+        hls.destroy();
+      }
+      if (video) {
+        video.removeEventListener("error");
+        video.src = "";
+      }
+    };
+  }, [streamUrl]);
+
+  return (
+    <div className="relative aspect-video w-full h-full bg-black">
+      <video
+        ref={videoRef}
+        controls
+        autoPlay
+        playsInline
+        className="w-full h-full"
+      />
+      {error && (
+        <div className="absolute inset-0 flex items-center justify-center text-white bg-red-500/80">
+          {error}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default AuctionStream;

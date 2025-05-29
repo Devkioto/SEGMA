@@ -1,9 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
-import w1 from '/WatchImgs/SeaMaster.webp';
-import w2 from '/WatchImgs/DeVilleRed.webp';
-import w3 from '/WatchImgs/conseltation.webp';
-import w4 from '/WatchImgs/Speedmaster38.webp';
+
 
 const HeroSlider = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -16,22 +13,22 @@ const HeroSlider = () => {
 
   const slides = [
     {
-      image: w1,
+      image: '/WatchImgs/SeaMaster.webp',
       title: 'Seamaster',
       desc: 'Born in 1948, the Seamaster collection possess an exquisite range of timepiece designs, each with their own distinct style and purpose. From the classic elegance of the Aqua Terra to the ingenious functionality of the Diver 300M, there is a model to suit every taste and need. Celebrated for their exceptional craftsmanship and innovative technology...'
     },
     {
-      image: w2,
+      image: '/WatchImgs/DeVilleRed.webp',
       title: 'De Ville Red',
       desc: 'The De Ville collection, OMEGA s prestigious range of luxurious, Swiss‑made dress watches, are a symbol of contemporary refinement. Celebrated for its sleek design and masterful craftsmanship, the De Ville line presents a diverse ensemble of swiss watch models, catering to every discerning taste. Discover the captivating charm of these...'
     },
     {
-      image: w3,
+      image: '/WatchImgs/conseltation.webp',
       title: 'Consultation',
       desc: 'The Constellation collection, OMEGA s distinguished line of luxurious, Swiss‑made watches, are a symbol of classic sophistication. Admired for its elegant design and matchless artistry, the Constellation encompasses an impressive variety of designs that complement any style. Discover the heritage of these iconic Swiss watches and uncover your...'
     },
     {
-      image: w4,
+      image: '/WatchImgs/Speedmaster38.webp',
       title: 'Speedmaster',
       desc: 'Discover the legendary Speedmaster collection, OMEGA s esteemed line of luxury, Swiss‑made watches. With a rich heritage in space exploration, the Speedmaster boasts unparalleled precision and style, with diverse models that each offer distinct features and designs. Unravel the captivating history behind these iconic timepieces and find your...'
     }

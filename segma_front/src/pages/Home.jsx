@@ -9,10 +9,10 @@ import FeaturesHome from "../components/FeaturesHome";
 import HorizontalSection from "./HorizontalSection";
 import { useWatch } from "../hooks/useWatch";
 import ChatBox from "../components/ChatBox";
+import { useAuction } from "../hooks/useAuction";
 function Home() {
-  const [dataWatch, setDataWatch] = useState([]);
   const { exclusiveWatchesFetched, newWatchesFetched, watches } = useWatch();
-
+  const {topAuctions} = useAuction();
   useEffect(() => {
     exclusiveWatchesFetched();
     newWatchesFetched();
@@ -56,7 +56,9 @@ function Home() {
   return (
     <Layout>
       <div id="container__horizontal">
-        <div className=" h-[100vh] bg-[#F5F5F5] md:mt-0 mt-4" id="hero    section">
+        <div
+          className=" h-[100vh] bg-[#F5F5F5] md:mt-0 mt-4"
+          id="hero    section">
           <HeroSlider />
         </div>
 
@@ -65,8 +67,8 @@ function Home() {
           id="model__section">
           <RolexHome />
         </div>
-        
-        <HorizontalSection dataWatch={watches} />
+
+        <HorizontalSection dataWatch={watches} dataAuction={topAuctions} />
       </div>
 
       <FeaturesHome />
