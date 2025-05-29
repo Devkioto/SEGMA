@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\CaseMaterialController;
 use App\Http\Controllers\CategorieController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\WatchController;
 use Illuminate\Http\Request;
@@ -49,8 +51,18 @@ Route::middleware('auth:sanctum')->group(function () {
     // Posts
     Route::post('/posts', [PostController::class, 'store']);
     Route::post('/posts/{post}/like', [PostController::class, 'like']);
-
+    Route::get('/user/posts', [PostController::class, 'userPosts']);
+    Route::delete('/posts/{post}', [PostController::class, 'destroy']);
     // Comments
-    // Route::post('/posts/{post}/comments', [PostCommentController::class, 'store']);
+    Route::post('/posts/{post}/comments', [PostController::class, 'addComment']);
 });
 
+//! payment Stripe routes
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/orders', [OrderController::class, 'createOrder']);
+    Route::put('/orders/{order}/complete', [OrderController::class, 'completeOrder']);
+    Route::get('/user/orders', [OrderController::class, 'getUserOrders']);
+    
+    Route::post('/payment/intent', [PaymentController::class, 'createIntent']);
+    Route::post('/payment/confirm', [PaymentController::class, 'confirmPayment']);
+});

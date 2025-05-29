@@ -10,7 +10,7 @@ class Post extends Model
 {
     use HasFactory;
 
-    protected $guarded = ['id'];
+    protected $fillable = ['title', 'description', 'watch_img', 'user_id' , 'likes'];
     protected $appends = ['watch_img_url'];
     protected $hidden = ['watch_img'];
     public function getWatchImgUrlAttribute()

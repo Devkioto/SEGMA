@@ -1,11 +1,31 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faTimes, faHeart, faComment } from '@fortawesome/free-solid-svg-icons';
 import { getImage } from '../utils/imgUtils';
+import { addComment } from '../services/CommentsApi'; // Import the addComment function
 import "./PostDetails.css";
 
 function PostDetails({ post, onClose }) {
+  const [comments, setComments] = useState(post.comments);
+  const [newComment, setNewComment] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleAddComment = async () => {
+    if (!newComment.trim()) return;
+    
+    setIsSubmitting(true);
+    try {
+      const response = await addComment(post.id, { comment: newComment });
+      setComments([...comments, response.data]);
+      setNewComment('');
+    } catch (error) {
+      console.error('Error adding comment:', error);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const modalVariants = {
     hidden: { opacity: 0, y: 50 },
     visible: { 
@@ -63,7 +83,7 @@ function PostDetails({ post, onClose }) {
               />
               <div>
                 <h3 className="font-medium">{post.user.first_name}</h3>
-                <p className="text-gray-500 text-sm">Membre depuis {post.user.created_at.toLocaleString()}</p>
+                <p className="text-gray-500 text-sm">Membre depuis {new Date(post.user.created_at).toLocaleDateString()}</p>
               </div>
             </div>
 
@@ -84,38 +104,50 @@ function PostDetails({ post, onClose }) {
               </div>
               <div className="flex items-center text-gray-700">
                 <FontAwesomeIcon icon={faComment} className="text-blue-500 mr-2" />
-                <span>{post.comments.length} Commentaires</span>
+                <span>{comments.length} Commentaires</span>
               </div>
             </div>
 
             {/* Comments Section */}
             <div className="border-t pt-4">
               <h3 className="font-medium mb-4">Commentaires</h3>
-              {post.comments.map((comment) => (
-                <div key={comment.id} className="mb-4 last:mb-0">
-                  <div className="flex items-start">
-                    <img
-                      src={comment.user.profile_img_url}
-                      alt={comment.user.first_name}
-                      className="w-8 h-8 rounded-full object-cover mr-3"
-                    />
-                    <div>
-                      <h4 className="font-medium">{comment.user.first_name}</h4>
-                      <p className="text-gray-700">{comment.comment}</p>
+              {comments.length > 0 ? (
+                comments.map((comment) => (
+                  <div key={comment.id} className="mb-4 last:mb-0">
+                    <div className="flex items-start">
+                      <img
+                        src={comment.user.profile_img_url}
+                        alt={comment.user.first_name}
+                        className="w-8 h-8 rounded-full object-cover mr-3"
+                      />
+                      <div>
+                        <h4 className="font-medium">{comment.user.first_name}</h4>
+                        <p className="text-gray-700">{comment.comment}</p>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                ))
+              ) : (
+                <p className="text-gray-500">Aucun commentaire pour le moment</p>
+              )}
 
               {/* Add Comment */}
               <div className="mt-6">
                 <textarea
+                  value={newComment}
+                  onChange={(e) => setNewComment(e.target.value)}
                   placeholder="Ajouter un commentaire..."
                   className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   rows={3}
                 />
-                <button className="mt-2 bg-blue-500 text-white py-2 px-4 rounded-lg hover:bg-blue-600 transition-colors">
-                  Publier
+                <button 
+                  onClick={handleAddComment}
+                  disabled={isSubmitting || !newComment.trim()}
+                  className={`mt-2 bg-[#C40D2E] text-white py-2 px-4 rounded-lg hover:bg-[#c40d2e] transition-colors ${
+                    isSubmitting || !newComment.trim() ? 'opacity-50 cursor-not-allowed' : ''
+                  }`}
+                >
+                  {isSubmitting ? 'Publication...' : 'Publier'}
                 </button>
               </div>
             </div>

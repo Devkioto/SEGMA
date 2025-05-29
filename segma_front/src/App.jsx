@@ -4,7 +4,6 @@ import Community from "./pages/Community";
 import Auctions from "./pages/Auctions";
 import React from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import ScrollToTop from "./components/ScroolToTop";
 import NotFound from "./pages/NotFound";
 import AboutUs from "./pages/AboutUs";
 import Model from "./pages/Model";
@@ -29,15 +28,14 @@ import ProfileFavorites from "./components/ProfileComponents/ProfileFavorites";
 import ProfileServices from "./components/ProfileComponents/ProfileServices";
 import ProfilePosts from "./components/ProfileComponents/ProfilePosts"
 import SmoothScrolling from "./components/SmouthScrolling";
-import Payment from "./components/PaymentComponents/Payment";
 import SmoothCursor from './components/SmoothCursor';
-
+import StripeProvider from "./components/PaymentComponents/StripeProvider";
+import PaymentPage from "./components/PaymentComponents/PaymentPage";
 function App() {
   return (
     <BrowserRouter>
     <SmoothScrolling>
 
-      <ScrollToTop />
       <UserWatcher />
       <Feedback />
       <AnimatePresence mode="wait">
@@ -56,7 +54,7 @@ function App() {
           <Route path="/about_us" element={<AboutUs />} />
           <Route path="/mycart" element={<Cart />} />
           <Route path="/dashboard" element={<DashBoard />} />
-
+          
           <Route
             path="/myprofile"
             element={
@@ -114,13 +112,13 @@ function App() {
             }
           />
           <Route
-            path="/payments"
-            element={
-              <ProtectedRoute>
-                <Payment/>
-              </ProtectedRoute>
-            }
-          />
+                  path="/payment"
+                  element={
+                    <StripeProvider>
+                      <PaymentPage />
+                    </StripeProvider>
+                  }
+                />
 
 
           <Route path="/login" element={<Login />} />

@@ -16,33 +16,35 @@ import Loading from "../components/Loading";
 import PostDetails from "../components/PostDetails";
 import { getImageCommunity } from "../utils/imgUtils";
 import { getGalleryPosts } from '../services/postApi';
+import AddPostForm from "../components/AddPostForm";
 
-// Missing animation variants
 const textAnimation = {
   hidden: { opacity: 0, y: 20 },
   visible: { opacity: 1, y: 0 }
 };
 
-// Missing posts - you need to define this or fetch it
-
-
 const Community = () => {
   const [selectedPost, setSelectedPost] = useState(null);
   const [isJoining, setIsJoining] = useState(false);
-  const { posts, loading, error } = usePost();
+  const [showAddPostForm, setShowAddPostForm] = useState(false);
+  const { posts, loading, error, refetch } = usePost();
 
   const handleJoinCommunity = async () => {
     setIsJoining(true);
     try {
       const response = await getGalleryPosts();
       console.log(response.data);
-
     } catch (error) {
       console.error(error);
     } finally {
       setIsJoining(false);
       alert("Bienvenue dans notre communauté!");
     }
+  };
+
+  const handlePostAdded = () => {
+    refetch();
+    setShowAddPostForm(false);
   };
 
   if (error) {
@@ -101,21 +103,6 @@ const Community = () => {
           </div>
         </div>
 
-        {/* Forums Section
-        <Community_Section
-          sectionTitle="Forums Populaires"
-          sectionDescription="Découvrez nos discussions les plus actives"
-        >
-          {posts?.map(post => ( // Using the posts from usePost hook instead of posts
-            <Forum_Card
-              key={post.id}
-              icon={post.watch_img}
-              title={post.title}
-              description={post.likes}
-            />
-          ))}
-        </Community_Section> */}
-
         {/* Gallery Section */}
         <Community_Section
           sectionTitle="Galerie des Membres"
@@ -127,8 +114,8 @@ const Community = () => {
             posts?.map(post => (
               <Galerie_Card
                 key={post.id}
-                watchImg={post.watch_img_url }
-                ownerImg={post.user?.profile_img_url }
+                watchImg={post.watch_img_url}
+                ownerImg={post.user?.profile_img_url}
                 title={post.title || "Post_Test_Hamza"}
                 ownerName={post.user?.first_name || "hamza o2"}
                 numLikes={post.likes || 120}
@@ -139,25 +126,40 @@ const Community = () => {
           )}
         </Community_Section>
 
-        {/* Events Section
-        <Community_Section
-          sectionTitle="Événements à Venir"
-          sectionDescription="Ne manquez aucun rendez-vous de l'horlogerie"
+        {/* Floating Add Post Button */}
+        <motion.button
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.9 }}
+          onClick={() => setShowAddPostForm(true)}
+          className="fixed bottom-8 right-8 w-16 h-16 bg-[#FACC15] rounded-full flex items-center justify-center text-3xl text-white shadow-lg z-40"
+          animate={showAddPostForm ? { rotate: 45 } : { rotate: 0 }}
         >
-          {posts?.map(post => (
-            <Event_Card
-              key={post.id}
-              date={post.created_at}
-              place={post.user?.country_region || "Inconnu"}
-              title={post.title}
-              description={post.description}
-            />
-          ))}
-        </Community_Section> */}
+          +
+        </motion.button>
       </div>
 
-      {/* Post Details Modal */}
+      {/* Modals */}
       <AnimatePresence>
+        {/* Backdrop */}
+        {showAddPostForm && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0  bg-opacity-30 backdrop-blur-md z-40"
+            onClick={() => setShowAddPostForm(false)}
+          />
+        )}
+        
+        {/* Add Post Form */}
+        {showAddPostForm && (
+          <AddPostForm 
+            onClose={() => setShowAddPostForm(false)} 
+            onPostAdded={handlePostAdded}
+          />
+        )}
+        
+        {/* Post Details Modal */}
         {selectedPost && (
           <PostDetails 
             post={selectedPost} 

@@ -1,8 +1,20 @@
 import React from "react";
 import { formatCurrency } from "../utils/cartUtils";
 import { motion } from "framer-motion";
+import { useNavigate } from "react-router-dom";
 
 const Cart_Summary = ({ subTotal }) => {
+  const navigate = useNavigate();
+
+  const handleProceedToPayment = () => {
+    navigate("/payment", {
+      state: {
+        amount: subTotal + subTotal * 0.2, // Total including VAT
+        currency: "USD" // or any currency you're using
+      }
+    });
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0 }}
@@ -32,7 +44,7 @@ const Cart_Summary = ({ subTotal }) => {
         <div className="w-full h-[45px] flex items-end justify-between border-t-2 border-[#d3dae0] pt-2">
           <span className="text-lg font-semibold">Total</span>
           <span className="text-lg font-semibold">
-            {formatCurrency(subTotal + (subTotal * 0.2))}
+            {formatCurrency(subTotal + subTotal * 0.2)}
           </span>
         </div>
       </motion.div>
@@ -54,11 +66,14 @@ const Cart_Summary = ({ subTotal }) => {
           Apply
         </button>
       </motion.div>
+
+      {/* ✅ This is the working navigation button */}
       <motion.button
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.5, delay: 0.6 }}
         type="button"
+        onClick={handleProceedToPayment}
         className="w-full h-[48px] bg-[#C40D2E] text-white cursor-pointer mt-2"
       >
         Proceed to payment
@@ -68,4 +83,3 @@ const Cart_Summary = ({ subTotal }) => {
 };
 
 export default Cart_Summary;
-

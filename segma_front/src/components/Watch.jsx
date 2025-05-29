@@ -27,7 +27,7 @@ function useIsMobile(threshold = 800) {
 function Watch({ WatchList, title, subtitle }) {
   const navigate = useNavigate();
   const isMobile = useIsMobile();
-  const displayedWatches = useMemo(() => (isMobile ? WatchList.slice(0, 6) : WatchList), [isMobile, WatchList]);
+  const displayedWatches = useMemo(() => (isMobile ? WatchList.slice(0, 4) : WatchList), [isMobile, WatchList]);
 
   const fadeInUp = useMemo(() => ({
     hidden: { opacity: 0, y: 40 },
@@ -59,7 +59,7 @@ function Watch({ WatchList, title, subtitle }) {
   return (
     <motion.div
       id="Watch__exclusive"
-      className="py-5 grid grid-cols-1 items-center sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-10 w-full"
+      className="py-5 grid  grid-cols-1 items-center sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-10 w-full"
     >
       {(title || subtitle) && (
         <motion.div
@@ -86,7 +86,7 @@ function Watch({ WatchList, title, subtitle }) {
       {displayedWatches.map((item, index) => (
         <motion.div
           key={item.id || index}
-          className="cursor-pointer w-[190px] justify-self-center group"
+          className="cursor-pointer h-auto w-[190px] justify-self-center group"
           id="exclusive__watch__card"
           custom={index}
           variants={fadeInUp}
