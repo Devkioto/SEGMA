@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
+import BackButton from '../components/BackButton'
 import {
   ViewerApp,
   addBasePlugins,
@@ -66,7 +67,7 @@ function Model() {
 
   return (
     <>
-
+  <BackButton />
     <motion.div
       ref={containerRef}
       className='bg-[#f5f5f5] '

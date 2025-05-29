@@ -30,9 +30,8 @@ class Watch extends Model
         'size',
     ];
 
-    protected $appends = [
-        'main_img_url'
-    ];
+    protected $appends = ['main_img_url'];
+
 
     public function getMainImgUrlAttribute()
     {

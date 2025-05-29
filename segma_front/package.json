@@ -24,6 +24,7 @@
     "hls.js": "^1.6.2",
     "js-cookie": "^3.0.5",
     "laravel-echo": "^2.1.4",
+    "locomotive-scroll": "^4.1.4",
     "lucide-react": "^0.503.0",
     "motion": "^12.6.2",
     "pusher-js": "^8.4.0",

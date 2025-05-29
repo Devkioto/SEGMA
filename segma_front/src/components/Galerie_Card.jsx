@@ -1,7 +1,7 @@
 import React from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faHeart, faComment } from "@fortawesome/free-regular-svg-icons";
-import { motion } from "framer-motion"; // ✅ Import motion
+import { motion } from "framer-motion";
 
 const Galerie_Card = ({
   watchImg,
@@ -10,15 +10,18 @@ const Galerie_Card = ({
   ownerName,
   numLikes,
   numComments,
+  onClick, // Add onClick prop
 }) => {
   return (
     <motion.div
       className="h-[328px] w-[384px] rounded-lg bg-white[#F2F3F6] shadow-lg hover:shadow-xl transition-shadow duration-300 ease-in-out flex flex-col items-center justify-center gap-4 relative cursor-pointer"
-      initial={{ opacity: 0, y: 50 }}        // Start hidden & pushed down
-      whileInView={{ opacity: 1, y: 0 }}     // Animate in when visible
+      initial={{ opacity: 0, y: 50 }}
+      whileInView={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: "easeOut" }}
-      viewport={{ once: false }}              // Animate only once
-      
+      viewport={{ once: false }}
+      onClick={onClick} // Add onClick handler
+      whileHover={{ scale: 1.03 }} // Add hover animation
+      whileTap={{ scale: 0.98 }} // Add tap animation
     >
       <img
         className="w-full h-[192px] rounded-t-lg object-cover"
@@ -28,7 +31,11 @@ const Galerie_Card = ({
       />
       <div className="h-[136px] ps-4 flex flex-col items-center justify-center gap-4">
         <div className="w-[336px] h-[48px] flex items-center overflow-hidden gap-4">
-          <img className="aspect-square w-[45px]" src={ownerImg} alt="" />
+          <img 
+            className="aspect-square w-[45px] rounded-full object-cover" // Added rounded-full
+            src={ownerImg} 
+            alt={`${ownerName}'s profile`} // Improved alt text
+          />
           <div className="h-[48px]">
             <h3 className="text-[18px] font-semibold">{title}</h3>
             <p className="text-[#6B7280]">{`Par ${ownerName}`}</p>

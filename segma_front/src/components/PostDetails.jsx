@@ -1,0 +1,129 @@
+import React from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faTimes, faHeart, faComment } from '@fortawesome/free-solid-svg-icons';
+import { getImage } from '../utils/imgUtils';
+import "./PostDetails.css";
+
+function PostDetails({ post, onClose }) {
+  const modalVariants = {
+    hidden: { opacity: 0, y: 50 },
+    visible: { 
+      opacity: 1, 
+      y: 0,
+      transition: { duration: 0.3 }
+    },
+    exit: { 
+      opacity: 0, 
+      y: 50,
+      transition: { duration: 0.2 }
+    }
+  };
+
+  const overlayVariants = {
+    hidden: { opacity: 0 },
+    visible: { opacity: 1 },
+    exit: { opacity: 0 }
+  };
+
+  return (
+    <AnimatePresence>
+      <motion.div
+        className="fixed inset-0 bg-[#f5f5f5] bg-opacity-70 z-50 flex items-center justify-center p-4"
+        variants={overlayVariants}
+        initial="hidden"
+        animate="visible"
+        exit="exit"
+        onClick={onClose}
+      >
+        <motion.div
+          className="bg-white rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto"
+          variants={modalVariants}
+          onClick={(e) => e.stopPropagation()}
+        >
+          {/* Header */}
+          <div className="sticky top-0 bg-white p-4 border-b flex justify-between items-center">
+            <h2 className="text-xl font-bold">{post.title}</h2>
+            <button 
+              onClick={onClose}
+              className="text-gray-500 hover:text-gray-700"
+            >
+              <FontAwesomeIcon icon={faTimes} size="lg" />
+            </button>
+          </div>
+
+          {/* Content */}
+          <div className="p-6">
+            {/* Owner Info */}
+            <div className="flex items-center mb-4">
+              <img 
+                src={post.user?.profile_img_url} 
+                alt={post.user.first_name}
+                className="w-12 h-12 rounded-full object-cover mr-3"
+              />
+              <div>
+                <h3 className="font-medium">{post.user.first_name}</h3>
+                <p className="text-gray-500 text-sm">Membre depuis {post.user.created_at.toLocaleString()}</p>
+              </div>
+            </div>
+
+            {/* Watch Image */}
+            <div className="mb-6">
+              <img 
+                src={post.watch_img_url} 
+                alt={post.title}
+                className="w-full h-auto rounded-lg object-contain max-h-[400px]"
+              />
+            </div>
+
+            {/* Stats */}
+            <div className="flex gap-6 mb-6">
+              <div className="flex items-center text-gray-700">
+                <FontAwesomeIcon icon={faHeart} className="text-red-500 mr-2" />
+                <span>{post.likes} J'aime</span>
+              </div>
+              <div className="flex items-center text-gray-700">
+                <FontAwesomeIcon icon={faComment} className="text-blue-500 mr-2" />
+                <span>{post.comments.length} Commentaires</span>
+              </div>
+            </div>
+
+            {/* Comments Section */}
+            <div className="border-t pt-4">
+              <h3 className="font-medium mb-4">Commentaires</h3>
+              {post.comments.map((comment) => (
+                <div key={comment.id} className="mb-4 last:mb-0">
+                  <div className="flex items-start">
+                    <img
+                      src={comment.user.profile_img_url}
+                      alt={comment.user.first_name}
+                      className="w-8 h-8 rounded-full object-cover mr-3"
+                    />
+                    <div>
+                      <h4 className="font-medium">{comment.user.first_name}</h4>
+                      <p className="text-gray-700">{comment.comment}</p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+
+              {/* Add Comment */}
+              <div className="mt-6">
+                <textarea
+                  placeholder="Ajouter un commentaire..."
+                  className="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  rows={3}
+                />
+                <button className="mt-2 bg-blue-500 text-white py-2 px-4 rounded-lg hover:bg-blue-600 transition-colors">
+                  Publier
+                </button>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+      </motion.div>
+    </AnimatePresence>
+  );
+}
+
+export default PostDetails;

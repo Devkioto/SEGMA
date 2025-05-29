@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CaseMaterialController;
 use App\Http\Controllers\CategorieController;
+use App\Http\Controllers\PostController;
 use App\Http\Controllers\WatchController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -28,6 +29,7 @@ Route::get('categories', [CategorieController::class, 'index']);
 Route::get('case_materials', [CaseMaterialController::class, 'index']);
 Route::get('auctions', [AuctionController::class, 'index']);
 Route::get('auctions/top', [AuctionController::class, 'top_auctions']);
+Route::get('/posts', [PostController::class, 'index']);
 
 Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::post('case_materials', [CaseMaterialController::class, 'store']);
@@ -42,4 +44,8 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::get('/auctions/{auction}/messages', [MessageController::class, 'index']);
     Route::post('/messages', [MessageController::class, 'store']);
     Route::put('auctions/{id}', [AuctionController::class, 'update']);
+        Route::post('/posts', [PostController::class, 'store']);
+    Route::post('/posts/{post}/like', [PostController::class, 'like']);
+    // Comments
+    // Route::post('/posts/{post}/comments', [PostCommentController::class, 'store']);
 });
