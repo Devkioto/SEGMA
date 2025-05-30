@@ -8,8 +8,10 @@ import { useAuction } from "../hooks/useAuction";
 import Loading from "../components/Loading";
 import { formatCurrency } from "../utils/cartUtils";
 import { Outlet, useParams } from "react-router-dom";
+import { useAuctionTimer } from "../hooks/useAuctionTimer";
 
 const Auction_Show = ({
+  id,
   title,
   cBid,
   tRemainig,
@@ -22,6 +24,7 @@ const Auction_Show = ({
 }) => {
   const isActive = index === activeIndex;
   const direction = index > activeIndex ? 1 : -1;
+    const Time = useAuctionTimer({ endsAt: tRemainig });
 
   return (
     <motion.div
@@ -64,7 +67,9 @@ const Auction_Show = ({
           <div>
             <span className="text-[#D1D5DB]">Time remaining</span>
             <p className="text-2xl font-bold">
-              {tRemainig.heure}h {tRemainig.minute}m
+              {new Date(tRemainig) < new Date()
+                ? "Ended"
+                : `${Time.hours}h ${Time.minutes}m`}
             </p>
           </div>
         </div>
@@ -150,56 +155,21 @@ const Auctions = () => {
               />
             ))}
           </div>
-          {/* {topAuctions.map((auction, index) => (
+          {topAuctions.map((auction, index) => (
             <Auction_Show
               key={auction.id}
+              id={auction.id}
               title={auction.watch.title}
               cBid={auction.current_bid}
-              tRemainig={{ heure: 12, minute: "05" }}
-              auctionImg={auction.background_image_url}
+              tRemainig={auction.ends_at}
+              auctionImg={auction.background_image_url || "/auction_img/default.png"}
               index={index}
               activeIndex={activeIndex}
               dragConstraints={sliderRef}
               onDragEnd={handleDragEnd}
               onDragStart={() => setIsDragging(true)}
             />
-          ))} */}
-
-          <Auction_Show
-            title="Patek Philippe Nautilus"
-            cBid={1230}
-            tRemainig={{ heure: 12, minute: "05" }}
-            auctionImg={getImage("auction.png", "auction_img")}
-            index={0}
-            activeIndex={activeIndex}
-            dragConstraints={sliderRef}
-            onDragEnd={handleDragEnd}
-            onDragStart={() => setIsDragging(true)}
-          />
-
-          <Auction_Show
-            title="Segma Watch"
-            cBid={2399}
-            tRemainig={{ heure: 12, minute: 45 }}
-            auctionImg={getImage("auction2.jpg", "auction_img")}
-            index={1}
-            activeIndex={activeIndex}
-            dragConstraints={sliderRef}
-            onDragEnd={handleDragEnd}
-            onDragStart={() => setIsDragging(true)}
-          />
-
-          <Auction_Show
-            title="Omega Speedmaster"
-            cBid={1230}
-            tRemainig={{ heure: 12, minute: "05" }}
-            auctionImg={getImage("auction.png", "auction_img")}
-            index={2}
-            activeIndex={activeIndex}
-            dragConstraints={sliderRef}
-            onDragEnd={handleDragEnd}
-            onDragStart={() => setIsDragging(true)}
-          />
+          ))}
         </div>
 
         {/* Filters + Auction Cards */}

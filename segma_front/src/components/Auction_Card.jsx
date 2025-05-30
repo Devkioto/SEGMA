@@ -36,7 +36,11 @@ const Auction_Card = ({ auction }) => {
           </div>
           <div className="w-full h-[20px] flex justify-between ">
             <span className="text-[#6B7280]">Time Left</span>
-            <span className="font-semibold ">{`${Time.hours}h ${Time.minutes}m`}</span>
+            <span className="font-semibold">
+              {new Date(auction.ends_at) < new Date()
+                ? "Ended"
+                : `${Time.hours}h ${Time.minutes}m`}
+            </span>
           </div>
           <div className="w-full h-[20px] flex justify-between ">
             <span className="text-[#6B7280]">Bids</span>

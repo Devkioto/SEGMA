@@ -10,15 +10,20 @@ function AuctionStream({ streamUrl }) {
     if (!video) return;
 
     let hls;
-    
+
+    // ✅ Store the error handler so we can remove it later
+    const nativeErrorHandler = () => {
+      setError("Failed to load native HLS stream");
+    };
+
     const initPlayer = () => {
       if (Hls.isSupported()) {
         hls = new Hls({
-          enableWorker: true, // Better for performance
+          enableWorker: true,
           lowLatencyMode: true,
           xhrSetup: (xhr) => {
-            xhr.withCredentials = false; // Important for CORS
-          }
+            xhr.withCredentials = false;
+          },
         });
 
         hls.on(Hls.Events.MEDIA_ATTACHED, () => {
@@ -42,15 +47,12 @@ function AuctionStream({ streamUrl }) {
         });
 
         hls.attachMedia(video);
-      } 
-      // Native HLS support (Safari mostly)
+      }
+      // ✅ Add with a named handler
       else if (video.canPlayType("application/vnd.apple.mpegurl")) {
         video.src = streamUrl;
-        video.addEventListener("error", () => {
-          setError("Failed to load native HLS stream");
-        });
-      } 
-      else {
+        video.addEventListener("error", nativeErrorHandler);
+      } else {
         setError("HLS is not supported in your browser");
       }
     };
@@ -62,7 +64,8 @@ function AuctionStream({ streamUrl }) {
         hls.destroy();
       }
       if (video) {
-        video.removeEventListener("error");
+        // ✅ Remove it correctly
+        video.removeEventListener("error", nativeErrorHandler);
         video.src = "";
       }
     };
