@@ -52,14 +52,13 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::delete('/posts/{post}', [PostController::class, 'destroy']);
     // Comments
     Route::post('/posts/{post}/comments', [PostController::class, 'addComment']);
-});
 
-//! payment Stripe routes
-Route::middleware('auth:sanctum')->group(function () {
+    // ----------------------
     Route::post('/orders', [OrderController::class, 'createOrder']);
     Route::put('/orders/{order}/complete', [OrderController::class, 'completeOrder']);
     Route::get('/user/orders', [OrderController::class, 'getUserOrders']);
-    
+
     Route::post('/payment/intent', [PaymentController::class, 'createIntent']);
     Route::post('/payment/confirm', [PaymentController::class, 'confirmPayment']);
 });
+

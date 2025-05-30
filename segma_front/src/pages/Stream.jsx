@@ -15,7 +15,7 @@ const Stream = () => {
   const id = useParams().id;
   const [message, setMessage] = useState("");
   const [bid, setBid] = useState("");
-  const { auction, loading, fetchAuctionById, placeBid } = useAuction();
+  const { auction, loading,error, fetchAuctionById, placeBid } = useAuction();
   const { messages, fetchedMessages, messageSent } = useMessage();
   const time = useAuctionTimer({ endsAt: auction?.ends_at });
   useEffect(() => {
@@ -23,7 +23,10 @@ const Stream = () => {
     fetchedMessages(id);
   }, [id, fetchAuctionById]);
 
+  
+
   if (loading || !auction) {
+    
     return (
       <Layout>
         <div className="flex items-center justify-center h-screen">
@@ -32,6 +35,8 @@ const Stream = () => {
       </Layout>
     );
   }
+
+
   const handleBid = () => {
     const bidAmount = parseFloat(bid);
     placeBid(bidAmount, auction.id);

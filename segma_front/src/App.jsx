@@ -39,15 +39,19 @@ function App() {
       <UserWatcher />
       <Feedback />
       <AnimatePresence mode="wait">
-      <SmoothCursor />
+      <SmoothCursor key={0} />
 
-        <Routes>
+        <Routes key={1}>
 
           <Route path="/" element={<Home />}></Route>
           <Route path="details/:id" element={<WatchDetails />} />
           <Route path="/community" element={<Community />} />
           <Route path="/auctions" element={<Auctions />}>
-            <Route path=":id" element={<Stream />} />
+            <Route path=":id" element={
+           
+                <Stream />
+             
+            } />
           </Route>
           <Route path="/model" element={<Model />} />
           <Route path="/catalogue" element={<Catalogue />} />

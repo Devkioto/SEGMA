@@ -6,20 +6,19 @@ use Illuminate\Database\Eloquent\Model;
 
 class Order extends Model
 {
-    protected $guarded = ['id'];
+    protected $fillable = ['user_id', 'status', 'shipping_address'];
 
     public function watches()
     {
         return $this->belongsToMany(Watch::class, 'order_items', 'order_id', 'watch_id');
     }
 
-      public function user()
+    public function user()
     {
         return $this->belongsTo(User::class);
     }
     public function payment()
-{
-    return $this->hasOne(Payment::class);
-}
-
+    {
+        return $this->hasOne(Payment::class);
+    }
 }

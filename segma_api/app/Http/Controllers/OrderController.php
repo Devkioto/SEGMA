@@ -2,9 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\OrderResource;
 use Illuminate\Http\Request;
 use App\Models\Order;
-use App\Models\OrderItem;
+use App\Models\Watch;
 use Illuminate\Support\Facades\Auth;
 
 class OrderController extends Controller
@@ -14,31 +15,57 @@ class OrderController extends Controller
     {
         $request->validate([
             'items' => 'required|array',
+            'items.*.watch_id' => 'required|exists:watches,id',
+            'items.*.quantity' => 'required|integer|min:1',
             'shipping_address' => 'required|string',
         ]);
 
-        // Create order with status 'pending'
+        $items = collect($request->items);
+        $watches = Watch::whereIn('id', $items->pluck('watch_id'))->get();
+
+        // Attach requested quantity to each watch & check stock
+        foreach ($watches as $watch) {
+            $requestedQty = $items->firstWhere('watch_id', $watch->id)['quantity'] ?? 0;
+
+            if ($watch->stock < $requestedQty) {
+                return response()->json([
+                    'message' => "Not enough stock for watch: {$watch->name}. Available: {$watch->stock}, requested: {$requestedQty}"
+                ], 422);
+            }
+
+            $watch->requested_quantity = $requestedQty;
+        }
+
+        // Create order with status 'pending_payment'
         $order = Order::create([
             'user_id' => Auth::id(),
             'status' => 'pending_payment',
             'shipping_address' => $request->shipping_address,
         ]);
 
-        // Create order items
-        foreach ($request->items as $item) {
-            OrderItem::create([
-                'order_id' => $order->id,
-                'watch_id' => $item['watch_id'],
-                'quantity' => $item['quantity'],
-                'price' => $item['price'],
+        // Attach watches with pivot data
+        foreach ($watches as $watch) {
+            $order->watches()->attach($watch->id, [
+                'quantity' => $watch->requested_quantity,
+                'price' => $watch->price * $watch->requested_quantity,
+                'created_at' => now(),
+                'updated_at' => now(),
             ]);
         }
 
         return response()->json([
-            'order_id' => $order->id,
-            'message' => 'Order created',
+            'order' => new OrderResource(
+                $order->load([
+                    'watches' => fn($q) => $q->withPivot('price', 'quantity'),
+                    'user',
+                    'payment',
+                ])
+            ),
+            'message' => 'Order created successfully',
         ]);
     }
+
+
 
     // Mark order as paid
     public function completeOrder($orderId)
@@ -47,14 +74,24 @@ class OrderController extends Controller
 
         $order->update(['status' => 'paid']);
 
+        $order->watches->each(function ($watch) {
+            $watch->decrement('stock', $watch->pivot->quantity);
+        });
+
         return response()->json(['status' => 'success']);
     }
 
     // Get all orders of the authenticated user
     public function getUserOrders()
     {
-        $orders = Order::where('user_id', Auth::id())->get();
+        $orders = Order::with([
+            'watches' => function ($query) {
+                $query->withPivot('price', 'quantity');
+            },
+            'user',
+            'payment',
+        ])->where('user_id', Auth::id())->get();
 
-        return response()->json($orders);
+        return response()->json(OrderResource::collection($orders), 200);
     }
 }
