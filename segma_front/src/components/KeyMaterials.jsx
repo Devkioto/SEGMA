@@ -1,15 +1,16 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import "./KeyMaterials.css";
-import { getImage } from "../utils/imgUtils";
 import { getCaseMaterials } from "../services/CaseMaterialsApi";
+
 const variants = {
   hidden: { opacity: 0 },
   visible: { opacity: 1, transition: { duration: 1 } },
 };
 
 function KeyMaterials({ caseMaterial }) {
-  const [selectedMaterial, setSelectedMaterial] = useState(caseMaterial[0].id);
+  const [selectedMaterial, setSelectedMaterial] = useState(caseMaterial?.[0]?.id || null);
+  const [materialDetails, setMaterialDetails] = useState();
 
   const handleMaterialSelect = (material_id) => {
     setSelectedMaterial(material_id);
@@ -28,44 +29,49 @@ function KeyMaterials({ caseMaterial }) {
     fetchMaterialDetails();
   }, []);
 
-  const [materialDetails, setMaterialDetails] = useState();
-
   return (
     <>
       <motion.h2
         className="text-[20px] p-5 w-full text-center"
         variants={variants}
         initial="hidden"
-        whileInView="visible">
+        whileInView="visible"
+      >
         Key Materials
       </motion.h2>
 
       {materialDetails && (
-        <div className="w-full bg-black  justify-end  hidden md:flex ">
+        <div className="w-full bg-black flex flex-col md:flex-row relative overflow-hidden">
           <motion.img
-            className=""
+            className="w-full md:w-1/2 object-cover"
             variants={variants}
             initial="hidden"
             animate="visible"
             src={
-              materialDetails.find(
-                (material) => material.id === selectedMaterial
-              ).image_path
+              materialDetails.find((m) => m.id === selectedMaterial)
+                ?.image_path
             }
-            alt={materialDetails[selectedMaterial]?.material}
+            alt={
+              materialDetails.find((m) => m.id === selectedMaterial)
+                ?.material
+            }
           />
 
           <motion.div
-            className="watch-materials w-1/2 absolute"
+            className="watch-materials w-full md:w-1/2 p-4 relative"
             variants={variants}
             initial="hidden"
-            animate="visible">
-            <nav className="material-nav">
+            animate="visible"
+          >
+            <nav className="material-nav flex flex-wrap justify-center md:justify-start gap-6">
               {caseMaterial.map((material) => (
                 <span
                   key={material.id}
-                  className={selectedMaterial === material.id ? "active" : ""}
-                  onClick={() => handleMaterialSelect(material.id)}>
+                  className={
+                    selectedMaterial === material.id ? "active" : ""
+                  }
+                  onClick={() => handleMaterialSelect(material.id)}
+                >
                   {
                     materialDetails.find(
                       (case_material) => case_material.id === material.id
@@ -74,18 +80,18 @@ function KeyMaterials({ caseMaterial }) {
                 </span>
               ))}
             </nav>
-            <div className="material-description p-4 mt-10">
+            <div className="material-description mt-10 overflow-y-auto break-words max-h-[300px]">
               <h2>
                 {
                   materialDetails.find(
-                    (case_material) => case_material.id === selectedMaterial
+                    (m) => m.id === selectedMaterial
                   )?.material
                 }
               </h2>
               <p>
                 {
                   materialDetails.find(
-                    (case_material) => case_material.id === selectedMaterial
+                    (m) => m.id === selectedMaterial
                   )?.description
                 }
               </p>

@@ -22,7 +22,7 @@ class PostController extends Controller
 
     public function userPosts()
     {
-        $posts = Post::where('user_id', auth()->id())
+        $posts = Post::where('user_id', Auth::id())
             ->with('user', 'comments.user')
             ->latest()
             ->get();
@@ -68,7 +68,6 @@ class PostController extends Controller
         $validated['watch_img'] = $this->imageService->uploadAndConvertToWebp($file, 'posts/images', 700, 700, 100);
         $validated['user_id'] = Auth::id();
         $validated['likes'] = 0;
-        Log::info($validated);
         $post = Post::create($validated);
 
         return response()->json($post, 201);
@@ -81,7 +80,7 @@ class PostController extends Controller
         ]);
 
         $comment = $post->comments()->create([
-            'user_id' => auth()->id(),
+            'user_id' => Auth::id(),
             'comment' => $request->comment,
         ]);
 

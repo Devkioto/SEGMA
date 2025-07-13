@@ -1,34 +1,48 @@
 .watch-materials {
-    background-color: black;
-    color: white;
-    padding: 20px;
-  }
-  
+  background-color: black;
+  color: white;
+  padding: 20px;
+}
+
+.material-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px;
+}
+.material-nav span {
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.material-nav span.active {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.material-nav .active {
+  border-bottom: 2px solid white;
+}
+
+.material-description h2 {
+  font-size: 32px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.material-description p {
+  font-size: 18px;
+  line-height: 1.5;
+}
+.material-description {
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+/* ---------------- */
+
+@media (min-width: 768px) {
   .material-nav {
-    display: flex;
-    justify-content: space-around;
-    margin-bottom: 20px;
+    justify-content: flex-start;
   }
-  
-  .material-nav span {
-    cursor: pointer;
-    padding: 10px;
-    font-size: 18px;
-    font-weight: bold;
-  }
-  
-  .material-nav .active {
-    border-bottom: 2px solid white;
-  }
-  
-  .material-description h2 {
-    font-size: 32px;
-    font-weight: bold;
-    margin-bottom: 10px;
-  }
-  
-  .material-description p {
-    font-size: 18px;
-    line-height: 1.5;
-  }
-  
+}

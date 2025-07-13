@@ -11,30 +11,30 @@ use Illuminate\Support\Facades\Auth;
 class MessageController extends Controller
 {
     public function index($auctionId)
-{
-    $messages = Message::with('user')
-        ->where('auction_id', $auctionId)
-        ->orderBy('created_at')
-        ->get();
+    {
+        $messages = Message::with('user')
+            ->where('auction_id', $auctionId)
+            ->orderBy('created_at')
+            ->get();
 
-    return response()->json(MessageResource::collection($messages));
-}
+        return response()->json(MessageResource::collection($messages));
+    }
 
-public function store(Request $request)
-{
-    $validated = $request->validate([
-        'content' => 'required|string',
-        'auction_id' => 'required|exists:auctions,id',
-    ]);
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'content' => 'required|string',
+            'auction_id' => 'required|exists:auctions,id',
+        ]);
 
-    $message = Message::create([
-        'user_id' =>     Auth::id(),
-        'auction_id' => $validated['auction_id'],
-        'content' => $validated['content'],
-    ]);
+        $message = Message::create([
+            'user_id' =>     Auth::id(),
+            'auction_id' => $validated['auction_id'],
+            'content' => $validated['content'],
+        ]);
 
-    broadcast(new MessageSent($message->load('user')))->toOthers();
+        broadcast(new MessageSent($message->load('user')))->toOthers();
 
-    return response()->json($message);
-}
+        return response()->json($message);
+    }
 }

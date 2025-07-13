@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><project name="Untitled Gantt Project" company="" webLink="http://" view-date="2025-03-27" view-index="0" gantt-divider-location="314" resource-divider-location="300" version="3.3.3316" locale="en_US">
+<?xml version="1.0" encoding="UTF-8"?><project name="Untitled Gantt Project" company="" webLink="http://" view-date="2025-03-26" view-index="0" gantt-divider-location="314" resource-divider-location="300" version="3.3.3312" locale="en_US">
     <description/>
     <view zooming-state="default:2" id="gantt-chart">
         <field id="tpd3" name="Name" width="179" order="0"/>
@@ -6,8 +6,6 @@
         <field id="tpd5" name="End date" width="67" order="2"/>
         <field id="tpd15" name="Notes" width="20" order="3"/>
         <option id="taskLabelUp" value="name"/>
-        <option id="taskLabelDown" value="resources"/>
-        <option id="taskLabelRight" value=""/>
         <option id="filter.completedTasks" value="false"/>
         <option id="filter.dueTodayTasks" value="false"/>
         <option id="filter.overdueTasks" value="false"/>
@@ -15,7 +13,7 @@
     </view>
     <view id="resource-table">
         <field id="0" name="Name" width="210" order="0"/>
-        <field id="1" name="Default role" width="86" order="1"/>
+        <field id="1" name="Default role" width="87" order="1"/>
     </view>
     <!-- -->
     <calendars>
@@ -41,12 +39,12 @@
             <taskproperty id="tpd8" name="coordinator" type="default" valuetype="text"/>
             <taskproperty id="tpd9" name="predecessorsr" type="default" valuetype="text"/>
         </taskproperties>
-        <task id="12" uid="1b1174687b174d49817ade5bf38b93d3" name="Front-End tasks" meeting="false" start="2025-03-28" duration="9" complete="0" expand="false">
+        <task id="12" uid="1b1174687b174d49817ade5bf38b93d3" name="Front-End tasks" meeting="false" start="2025-03-28" duration="9" complete="0" expand="true">
+            <depend id="24" type="2" difference="0" hardness="Strong"/>
             <task id="3" uid="3d72c49a19604ee6ab008743b6beb1db" name="Layout" meeting="false" start="2025-03-28" duration="1" complete="0" expand="true">
                 <depend id="1" type="2" difference="0" hardness="Strong"/>
                 <depend id="4" type="2" difference="0" hardness="Strong"/>
                 <depend id="5" type="2" difference="0" hardness="Strong"/>
-                <depend id="6" type="2" difference="0" hardness="Strong"/>
                 <depend id="7" type="2" difference="0" hardness="Strong"/>
                 <depend id="10" type="2" difference="0" hardness="Strong"/>
                 <depend id="22" type="2" difference="0" hardness="Strong"/>
@@ -58,34 +56,52 @@
                 <depend id="9" type="2" difference="0" hardness="Strong"/>
             </task>
             <task id="9" uid="36e1ef1579f347d1b20dbe3ab5910417" name="Stream Auction" meeting="false" start="2025-04-01" duration="1" complete="0" expand="true"/>
-            <task id="10" uid="4bd33f828a644b2a9e1c77c3c5a8441d" name="Filter" meeting="false" start="2025-03-31" duration="3" complete="0" expand="true">
+            <task id="10" uid="4bd33f828a644b2a9e1c77c3c5a8441d" name="Catalogue" meeting="false" start="2025-03-31" duration="3" complete="0" expand="true">
                 <depend id="8" type="2" difference="0" hardness="Strong"/>
             </task>
             <task id="8" uid="238be86b0a944b4692929988e62ef9a5" name="Watch Details" meeting="false" start="2025-04-03" duration="3" complete="0" expand="true">
                 <depend id="11" type="2" difference="0" hardness="Strong"/>
             </task>
             <task id="11" uid="a58ab518d3f54452a2f96897f4f6054c" name="Goods-Cart" meeting="false" start="2025-04-08" duration="2" complete="0" expand="true"/>
-            <task id="6" uid="68c6831faa504beab09091ef808abe1e" name="Catalogue" meeting="false" start="2025-03-31" duration="1" complete="0" expand="true"/>
             <task id="5" uid="52783f7e5e004e81bfc4d7ee27f4e234" name="About US" meeting="false" start="2025-03-31" duration="1" complete="0" expand="true"/>
-            <task id="23" uid="7ad56d0edfac483b9885e062734b2efe" name="Profile" meeting="false" start="2025-03-31" duration="1" complete="0" expand="true"/>
-            <task id="22" uid="7211a6c9638b4ca6a0448a0c7f6b40f7" name="Login-Page" meeting="false" start="2025-03-31" duration="1" complete="0" expand="true"/>
+            <task id="22" uid="7211a6c9638b4ca6a0448a0c7f6b40f7" name="Login-Page" meeting="false" start="2025-03-31" duration="1" complete="0" expand="true">
+                <depend id="23" type="2" difference="0" hardness="Strong"/>
+            </task>
+            <task id="23" uid="7ad56d0edfac483b9885e062734b2efe" name="Profile" meeting="false" start="2025-04-01" duration="2" complete="0" expand="true"/>
         </task>
-        <task id="18" uid="2acf6684f6aa413a97c0e03c6907821c" name="Database" meeting="false" start="2025-03-28" duration="3" complete="0" expand="false">
+        <task id="18" uid="2acf6684f6aa413a97c0e03c6907821c" name="Database" meeting="false" start="2025-03-28" duration="3" complete="0" expand="true">
             <task id="19" uid="1c1f1b7998d4409ca4110a1454ef6990" name="ConfigDB" meeting="false" start="2025-03-28" duration="1" complete="0" expand="true">
                 <depend id="20" type="2" difference="0" hardness="Strong"/>
             </task>
-            <task id="20" uid="386f27c86bf244a1a704fdb57f7f35fb" name="Create Collections" meeting="false" start="2025-03-31" duration="2" complete="0" expand="true"/>
+            <task id="20" uid="386f27c86bf244a1a704fdb57f7f35fb" name="Create et Execution des Migrations" meeting="false" start="2025-03-31" duration="2" complete="0" expand="true">
+                <depend id="31" type="2" difference="0" hardness="Strong"/>
+            </task>
         </task>
-        <task id="13" uid="cbeea614f5094c7bae26bcd4983c1002" name="Back-End tasks" meeting="false" start="2025-03-28" duration="1" complete="0" expand="false">
-            <task id="30" uid="fb0cb44b00bc4ab788d367cd90a76455" name="Controllers" meeting="false" start="2025-03-28" duration="1" complete="0" expand="true"/>
-            <task id="15" uid="96f1485dfa704cda8e8bd83fb0a34742" name="API-Routes" meeting="false" start="2025-03-28" duration="1" complete="0" expand="true"/>
+        <task id="13" uid="cbeea614f5094c7bae26bcd4983c1002" name="Back-End tasks" meeting="false" start="2025-04-02" duration="6" complete="0" expand="true">
+            <depend id="24" type="2" difference="0" hardness="Strong"/>
+            <task id="31" uid="3691f6d3a8da4a929c5aa096c15987d8" name="Models" meeting="false" start="2025-04-02" duration="1" complete="0" expand="true">
+                <depend id="30" type="2" difference="0" hardness="Strong"/>
+                <depend id="32" type="2" difference="0" hardness="Strong"/>
+            </task>
+            <task id="30" uid="fb0cb44b00bc4ab788d367cd90a76455" name="Controllers" meeting="false" start="2025-04-03" duration="4" complete="0" expand="true">
+                <depend id="15" type="2" difference="0" hardness="Strong"/>
+                <depend id="33" type="2" difference="0" hardness="Strong"/>
+            </task>
+            <task id="15" uid="96f1485dfa704cda8e8bd83fb0a34742" name="API-Routes" meeting="false" start="2025-04-09" duration="1" complete="0" expand="true"/>
+            <task id="32" uid="ae54d90958834d67876cb18f0a63016b" name="Resource" meeting="false" start="2025-04-03" duration="2" complete="0" expand="true"/>
+            <task id="33" uid="e376929339a04249abfca5a5b34d0c6c" name="events" meeting="false" start="2025-04-09" duration="1" complete="0" expand="true"/>
         </task>
-        <task id="24" uid="e8262ced1ccc43cb92eb8ba8014bc34f" name="Test-Tasks" meeting="false" start="2025-03-28" duration="1" complete="0" expand="false">
-            <task id="29" uid="3f1fd4c0c37c4214a5f481bfd2060f85" name="Test-Qualite de Code" meeting="false" start="2025-03-28" duration="1" complete="0" expand="true"/>
-            <task id="28" uid="cf398d3d07e34fa9a2dc79cd98cccf73" name="Test-Performance" meeting="false" start="2025-03-28" duration="1" complete="0" expand="true"/>
-            <task id="25" uid="a55ca7c6c31b41e9a9ad3d37793f1194" name="Test-Api" meeting="false" start="2025-03-28" duration="1" complete="0" expand="true"/>
-            <task id="26" uid="d2d92a1db9104badb5f6c0847894311f" name="Test-FrontEnd" meeting="false" start="2025-03-28" duration="1" complete="0" expand="true"/>
-            <task id="27" uid="3d081e5320df48f69c9a47efa34ba5aa" name="Test-Animation" meeting="false" start="2025-03-28" duration="1" complete="0" expand="true"/>
+        <task id="24" uid="e8262ced1ccc43cb92eb8ba8014bc34f" name="Test-Tasks" meeting="false" start="2025-04-10" duration="4" complete="0" expand="true">
+            <task id="26" uid="d2d92a1db9104badb5f6c0847894311f" name="Test-FrontEnd" meeting="false" start="2025-04-10" duration="1" complete="0" expand="true">
+                <depend id="25" type="2" difference="0" hardness="Strong"/>
+                <depend id="27" type="2" difference="0" hardness="Strong"/>
+            </task>
+            <task id="27" uid="3d081e5320df48f69c9a47efa34ba5aa" name="Test-Animation" meeting="false" start="2025-04-11" duration="2" complete="0" expand="true"/>
+            <task id="29" uid="3f1fd4c0c37c4214a5f481bfd2060f85" name="Test-Qualite de Code" meeting="false" start="2025-04-10" duration="2" complete="0" expand="true">
+                <depend id="28" type="2" difference="0" hardness="Strong"/>
+            </task>
+            <task id="28" uid="cf398d3d07e34fa9a2dc79cd98cccf73" name="Test-Performance" meeting="false" start="2025-04-14" duration="2" complete="0" expand="true"/>
+            <task id="25" uid="a55ca7c6c31b41e9a9ad3d37793f1194" name="Test-Api" meeting="false" start="2025-04-11" duration="3" complete="0" expand="true"/>
         </task>
     </tasks>
     <resources/>

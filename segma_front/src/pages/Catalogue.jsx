@@ -155,10 +155,11 @@ function Catalogue() {
       [name]: prev[name] === value ? "" : value,
     }));
   };
+  console.log(filteredWatches);
   return (
     <>
     <Header />
-      <div className="flex flex-col h-[200vh] bg-[#f5f5f5] pt-12 lg:h-h-screen lg:flex-row">
+      <div className="flex flex-col  bg-[#f5f5f5] pt-12 lg:h-h-screen lg:flex-row">
         {/* Animated Sidebar Filters */}
         <motion.div
           className="w-full pr-10 pl-10 mt-3 z-10 h-full lg:w-1/4 shadow-lg shadow-right bg-[#f5f5f5]"
@@ -366,6 +367,7 @@ function Catalogue() {
               </motion.p>
             ) : (
               <Watch WatchList={filteredWatches} />
+             
             )}
           </AnimatePresence>
         </div>
