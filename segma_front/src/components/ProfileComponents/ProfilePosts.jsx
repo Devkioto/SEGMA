@@ -87,6 +87,7 @@ function ProfilePosts() {
                                 ownerName={post.user?.first_name || "Unknown"}
                                 numLikes={post.likes || 0}
                                 numComments={post.comments?.length || 0}
+                                isPro={post.user?.is_pro}
                             />
                             <button
                                 onClick={() => handleDeletePost(post.id)}

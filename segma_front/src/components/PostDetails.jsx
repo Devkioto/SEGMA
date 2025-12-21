@@ -82,7 +82,14 @@ function PostDetails({ post, onClose }) {
                 className="w-12 h-12 rounded-full object-cover mr-3"
               />
               <div>
-                <h3 className="font-medium">{post.user.first_name}</h3>
+                <div className="flex items-center gap-2">
+                  <h3 className="font-medium">{post.user.first_name}</h3>
+                  {post.user?.is_pro && (
+                    <span className="bg-gradient-to-r from-yellow-400 to-yellow-600 text-white px-2 py-0.5 rounded-full text-xs font-bold uppercase tracking-wide">
+                      ⭐ PRO
+                    </span>
+                  )}
+                </div>
                 <p className="text-gray-500 text-sm">Membre depuis {new Date(post.user.created_at).toLocaleDateString()}</p>
               </div>
             </div>

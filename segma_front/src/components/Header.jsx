@@ -147,11 +147,18 @@ function Header() {
           <Header_IconLink linkTo="/myprofile">
         
             {isLoggedIn ? (
-              <img
-                src={user.avatar}
-                alt="Profile"
-                className="w-6 h-6 rounded-full object-center object-cover"
-              />
+              <div className="relative">
+                <img
+                  src={user.avatar}
+                  alt="Profile"
+                  className="w-6 h-6 rounded-full object-center object-cover"
+                />
+                {user?.is_pro && (
+                  <span className="absolute -top-1 -right-1 bg-yellow-500 text-white text-[8px] font-bold rounded-full w-3 h-3 flex items-center justify-center" title="PRO Member">
+                    ⭐
+                  </span>
+                )}
+              </div>
             ) : (
               <FontAwesomeIcon icon={faUser}/>
             )}
