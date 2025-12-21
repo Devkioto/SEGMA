@@ -30,7 +30,8 @@ class User extends Authenticatable implements MustVerifyEmail
         'profile_img',
         'google_id',
         'facebook_id',
-        'email_verified_at'
+        'email_verified_at',
+        'is_pro'
     ];
 
     protected $appends = [
@@ -59,6 +60,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'datetime',
             'birth_date' => 'date',
             'password' => 'hashed',
+            'is_pro' => 'boolean',
         ];
     }
 
@@ -106,5 +108,15 @@ class User extends Authenticatable implements MustVerifyEmail
     public function messages()
     {
         return $this->hasMany(Message::class);
+    }
+
+    /**
+     * Check if the user has pro membership.
+     *
+     * @return bool
+     */
+    public function isPro()
+    {
+        return $this->is_pro;
     }
 }
