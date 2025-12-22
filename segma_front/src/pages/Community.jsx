@@ -121,6 +121,7 @@ const Community = () => {
                 numLikes={post.likes || 120}
                 numComments={post.comments?.length || 0}
                 onClick={() => setSelectedPost(post)}
+                isPro={post.user?.is_pro}
               />
             ))
           )}

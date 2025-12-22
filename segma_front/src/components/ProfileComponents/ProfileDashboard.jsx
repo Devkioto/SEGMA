@@ -29,6 +29,13 @@ function ProfileDashboard(props) {
               <h1 className="text-[36px] text-[#C6002F] mt-18 tracking-[0.2em]">
                 Profile
               </h1>
+              {user?.is_pro && (
+                <div className="mt-2 mb-2">
+                  <span className="bg-gradient-to-r from-yellow-400 to-yellow-600 text-white px-4 py-1 rounded-full text-sm font-bold uppercase tracking-wider shadow-lg">
+                    ⭐ PRO Member
+                  </span>
+                </div>
+              )}
               <button
                 type="button"
                 onClick={handleLogout}
@@ -40,6 +47,14 @@ function ProfileDashboard(props) {
                   <h2 className="text-xl font-semibold mb-4">
                     User Information
                   </h2>
+                  {user?.is_pro && (
+                    <div className="mb-3 p-3 bg-gradient-to-r from-yellow-50 to-yellow-100 border-l-4 border-yellow-500 rounded">
+                      <p className="text-sm font-semibold text-yellow-800 flex items-center">
+                        <span className="mr-2">⭐</span>
+                        PRO Membership Active
+                      </p>
+                    </div>
+                  )}
                   <p>
                   </p>
                     <strong>Name:</strong> {user.first_name}

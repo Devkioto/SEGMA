@@ -11,6 +11,7 @@ const Galerie_Card = ({
   numLikes,
   numComments,
   onClick, // Add onClick prop
+  isPro, // Add isPro prop
 }) => {
   return (
     <motion.div
@@ -37,7 +38,14 @@ const Galerie_Card = ({
             alt={`${ownerName}'s profile`} // Improved alt text
           />
           <div className="h-[48px]">
-            <h3 className="text-[18px] font-semibold">{title}</h3>
+            <div className="flex items-center gap-2">
+              <h3 className="text-[18px] font-semibold">{title}</h3>
+              {isPro && (
+                <span className="bg-gradient-to-r from-yellow-400 to-yellow-600 text-white px-1.5 py-0.5 rounded-full text-[10px] font-bold">
+                  ⭐
+                </span>
+              )}
+            </div>
             <p className="text-[#6B7280]">{`Par ${ownerName}`}</p>
           </div>
         </div>
