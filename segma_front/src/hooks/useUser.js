@@ -1,7 +1,5 @@
 import { useDispatch, useSelector, shallowEqual } from "react-redux";
-
 import { useCallback } from "react";
-
 import {
   setUser as setUserAction,
   fetchUser,
@@ -16,13 +14,11 @@ export const useUser = () => {
     shallowEqual
   );
 
-  const getUser = useCallback(() => {
-    dispatch(fetchUser());
-  }, [dispatch]);
+  // Initial user fetch is done once in UserWatcher (after CSRF). No duplicate dispatch here.
 
   const updateUser = useCallback(
-    (user) => {
-      dispatch(setUserAction(user));
+    (userData) => {
+      dispatch(setUserAction(userData));
     },
     [dispatch]
   );
@@ -31,13 +27,16 @@ export const useUser = () => {
     dispatch(clearUserAction());
   }, [dispatch]);
 
+  // Helper to check if user is logged in
+  const isLoggedIn = hasFetched && user !== null;
+
   return {
     user,
-    loading,
+    loading: loading && !hasFetched,
     error,
-    getUser,
     updateUser,
     removeUser,
-    isLoggedIn: hasFetched && user !== null,
+    isLoggedIn,
+    hasFetched,
   };
 };

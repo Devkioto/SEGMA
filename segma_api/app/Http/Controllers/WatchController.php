@@ -23,55 +23,55 @@ class WatchController extends Controller
     }
     public function index(Request $request)
     {
-        // We will use actions inside the index method later
+        // Pagination limit
+        $limit = min((int)$request->input('limit', 12), 100); // Max 100 per page
+        $page = max(1, (int)$request->input('page', 1));
+
         if ($request->has('type')) {
-            $number = $request->input('number'); // nullable, no default
+            $number = $request->input('number');
 
             switch ($request->input('type')) {
                 case 'exclusive':
                     $query = Watch::with([
-                        'categories',
-                        'case_materials',
-                        'watch_images',
-                        'watch_videos',
-                        'technical_data'
-                    ])->whereHas('categories', fn($query) => $query->where('name', 'Exclusive'));
+                        'categories' => fn($q) => $q->select('categories.id', 'categories.name'),
+                        'case_materials' => fn($q) => $q->select('case_materials.id', 'case_materials.material'),
+                        'watch_images' => fn($q) => $q->select('id', 'watch_id', 'image_url')->limit(3),
+                        'technical_data' => fn($q) => $q->select('id', 'watch_id', 'features', 'dial_color')
+                    ])->whereHas('categories', fn($q) => $q->where('name', 'Exclusive'));
                     break;
 
                 case 'new':
                     $query = Watch::with([
-                        'categories',
-                        'case_materials',
-                        'watch_images',
-                        'watch_videos',
-                        'technical_data'
+                        'categories' => fn($q) => $q->select('categories.id', 'categories.name'),
+                        'case_materials' => fn($q) => $q->select('case_materials.id', 'case_materials.material'),
+                        'watch_images' => fn($q) => $q->select('id', 'watch_id', 'image_url')->limit(3),
+                        'technical_data' => fn($q) => $q->select('id', 'watch_id', 'features', 'dial_color')
                     ])->where('release_date', '>=', now()->subYear());
                     break;
 
                 default:
-                    return response()->json([
-                        'message' => 'Invalid type provided'
-                    ], 400);
+                    return response()->json(['message' => 'Invalid type provided'], 400);
             }
 
-            // Apply limit only if number is set and not 'all'
+            // Apply limit if specified
             if ($number !== null && strtolower($number) !== 'all') {
-                $query->limit((int) $number);
+                $query->limit((int)$number);
+            } else {
+                $query->paginate($limit);
             }
 
             return WatchResource::collection($query->get());
         }
 
-        // If no type is provided, return all watches
-        return WatchResource::collection(
-            Watch::with([
-                'categories',
-                'case_materials',
-                'watch_images',
-                'watch_videos',
-                'technical_data'
-            ])->get()
-        );
+        // Default: paginated list
+        $watches = Watch::with([
+            'categories' => fn($q) => $q->select('categories.id', 'categories.name'),
+            'case_materials' => fn($q) => $q->select('case_materials.id', 'case_materials.material'),
+            'watch_images' => fn($q) => $q->select('id', 'watch_id', 'image_url')->limit(3),
+            'technical_data' => fn($q) => $q->select('id', 'watch_id', 'features', 'dial_color')
+        ])->paginate($limit);
+
+        return WatchResource::collection($watches);
     }
 
 
@@ -328,7 +328,16 @@ class WatchController extends Controller
             ])), 201);
         } catch (\Exception $e) {
             DB::rollBack();
-            return response()->json(['error' => $e->getMessage()], 500);
+            Log::error('Watch creation failed: ' . $e->getMessage(), [
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            return response()->json([
+                'error' => 'Failed to create watch',
+                'message' => $e->getMessage(),
+                'debug' => config('app.debug') ? $e->getTraceAsString() : null
+            ], 500);
         }
     }
 }

@@ -16,16 +16,27 @@ class PostController extends Controller
 
     public function index()
     {
-        $posts = Post::with('user', 'comments.user')->latest()->get();
+        $limit = 10;
+        $posts = Post::with([
+            // Include social/profile fields so User::profile_img_url can be computed
+            'user' => fn($q) => $q->select('id', 'first_name', 'last_name', 'email', 'profile_img', 'google_id', 'facebook_id', 'is_pro', 'created_at'),
+            'comments' => fn($q) => $q->latest()->limit(5),
+            // Same for comment owners (so their avatar shows too)
+            'comments.user' => fn($q) => $q->select('id', 'first_name', 'last_name', 'email', 'profile_img', 'google_id', 'facebook_id', 'is_pro', 'created_at')
+        ])->latest()->paginate($limit);
         return response()->json($posts);
     }
 
     public function userPosts()
     {
+        $limit = 15;
         $posts = Post::where('user_id', Auth::id())
-            ->with('user', 'comments.user')
-            ->latest()
-            ->get();
+            ->with([
+                'user' => fn($q) => $q->select('id', 'first_name', 'last_name', 'email', 'profile_img', 'google_id', 'facebook_id', 'is_pro', 'created_at'),
+                'comments' => fn($q) => $q->latest()->limit(5),
+                'comments.user' => fn($q) => $q->select('id', 'first_name', 'last_name', 'email', 'profile_img', 'google_id', 'facebook_id', 'is_pro', 'created_at')
+            ])->latest()
+            ->paginate($limit);
         return response()->json($posts);
     }
 
@@ -88,6 +99,15 @@ class PostController extends Controller
         $comment->load('user');
 
         return response()->json($comment, 201);
+    }
+
+    /**
+     * Like a post (increments likes count).
+     */
+    public function like(Post $post)
+    {
+        $post->increment('likes');
+        return response()->json(['likes' => $post->fresh()->likes]);
     }
 }
 

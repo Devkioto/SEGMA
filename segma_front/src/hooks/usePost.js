@@ -1,5 +1,4 @@
 import { useDispatch, useSelector, shallowEqual } from "react-redux";
-
 import { useEffect, useCallback } from "react";
 import { fetchLastPosts } from "../features/post/postSlice";
 
@@ -18,11 +17,15 @@ export const usePost = () => {
     }
   }, [dispatch, hasFetched]);
 
-  // Memoized action dispatchers
+  // Memoized refetch function
+  const refetch = useCallback(() => {
+    dispatch(fetchLastPosts());
+  }, [dispatch]);
 
   return {
     posts,
     loading,
     error,
+    refetch,
   };
 };

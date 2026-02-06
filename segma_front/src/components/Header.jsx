@@ -148,11 +148,18 @@ function Header() {
         
             {isLoggedIn ? (
               <div className="relative">
-                <img
-                  src={user.avatar}
-                  alt="Profile"
-                  className="w-6 h-6 rounded-full object-center object-cover"
-                />
+                {(user?.avatar || user?.profile_img_url || user?.profile_img) ? (
+                  <img
+                    src={user.avatar || user.profile_img_url || user.profile_img}
+                    alt="Profile"
+                    className="w-6 h-6 rounded-full object-center object-cover"
+                    referrerPolicy="no-referrer"
+                  />
+                ) : (
+                  <span className="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center">
+                    <FontAwesomeIcon icon={faUser} className="w-3 h-3 text-gray-600" />
+                  </span>
+                )}
                 {user?.is_pro && (
                   <span className="absolute -top-1 -right-1 bg-yellow-500 text-white text-[8px] font-bold rounded-full w-3 h-3 flex items-center justify-center" title="PRO Member">
                     ⭐

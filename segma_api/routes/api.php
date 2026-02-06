@@ -12,8 +12,12 @@ use App\Http\Controllers\AIController;
 use App\Http\Controllers\AuctionController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\MessageController;
+use App\Http\Controllers\UserController;
 use App\Http\Resources\UserResource;
 use Illuminate\Support\Facades\Broadcast;
+
+// Auth routes
+require __DIR__ . '/auth.php';
 
 Route::middleware(['auth:sanctum'])->get(
     '/user',
@@ -34,10 +38,12 @@ Route::get('auctions/top', [AuctionController::class, 'top_auctions']);
 Route::get('/posts', [PostController::class, 'index']);
 
 Route::group(['middleware' => ['auth:sanctum']], function () {
+    Route::post('categories', [CategorieController::class, 'store']);
     Route::post('case_materials', [CaseMaterialController::class, 'store']);
     Route::post('/watches', [WatchController::class, 'store']);
     Route::put('watches/{id}', [WatchController::class, 'update']);
     Route::delete('/watches/{id}', [WatchController::class, 'destroy']);
+    Route::delete('/users/{user}', [UserController::class, 'destroy']);
     Route::post('auctions', [AuctionController::class, 'store'])->middleware('watch.not.in.auction');
     Route::post('auctions/{id}/bid', [AuctionController::class, 'bid']);
     Route::post('auctions/{id}/verify', [AuctionController::class, 'verify']);

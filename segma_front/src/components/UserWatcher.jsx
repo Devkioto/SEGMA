@@ -1,32 +1,43 @@
 import { useEffect } from "react";
+import { useDispatch } from "react-redux";
 import { getCookie, deleteCookie } from "../utils/cookieUtils";
 import useFeedback from "../hooks/useFeedback";
-import { useUser } from "../hooks/useUser";
 import fetchCsrf from "../utils/fetchCsrf";
+import { fetchUser } from "../features/user/userSlice";
+
+// Module-level guard: survives React Strict Mode double-mount and remounts in same page load
+let authBootstrapped = false;
 
 const UserWatcher = () => {
   const { triggerFeedback } = useFeedback();
-  const { getUser } = useUser();
+  const dispatch = useDispatch();
 
   useEffect(() => {
+    if (authBootstrapped) return;
+    authBootstrapped = true;
+
     const bootstrap = async () => {
-      await fetchCsrf(); // fetch fresh CSRF cookie when user changes
-      getUser(); // Fetch user data when the component mounts
-      const resetEmailSent = decodeURIComponent(
-        getCookie("reset_email_sent") || ""
-      );
+      try {
+        await fetchCsrf();
+        dispatch(fetchUser());
 
-      if (resetEmailSent) {
-        triggerFeedback({
-          message: "We have sent you an email to set a password.",
-        });
+        const resetEmailSent = decodeURIComponent(
+          getCookie("reset_email_sent") || ""
+        );
 
-        deleteCookie("reset_email_sent");
+        if (resetEmailSent) {
+          triggerFeedback({
+            message: "We have sent you an email to set a password.",
+          });
+          deleteCookie("reset_email_sent");
+        }
+      } catch (error) {
+        console.error("Bootstrap error:", error);
       }
     };
 
     bootstrap();
-  }, []);
+  }, [dispatch]);
 
   return null;
 };

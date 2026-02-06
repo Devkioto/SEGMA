@@ -29,6 +29,11 @@ return new class extends Migration
             $table->tinyInteger('gender');
             $table->timestamps();
             
+            // Add indexes for faster queries
+            $table->index('price');
+            $table->index('release_date');
+            $table->index('stock');
+            $table->index('created_at');
         });
     }
 

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import ProfileLayout from './ProfileLayout';
-import { userPosts, deletePost } from '../../services/postApi';
+import { userPosts, deletePost, likePost } from '../../services/postApi';
 import Galerie_Card from '../Galerie_Card';
 import { motion } from 'framer-motion';
 import Loading from '../Loading';
@@ -18,9 +18,13 @@ function ProfilePosts() {
     const fetchPosts = async () => {
         try {
             const response = await userPosts();
-            setPosts(response.data);
+            // Backend returns paginated data: { data: [...posts...], current_page, per_page, ... }
+            const postsData = response.data?.data || response.data || [];
+            setPosts(Array.isArray(postsData) ? postsData : []);
         } catch (err) {
+            console.error('Error fetching posts:', err);
             setError(err.response?.data?.message || err.message || 'Failed to fetch posts');
+            setPosts([]); // Ensure posts is empty array on error
         } finally {
             setLoading(false);
         }
@@ -80,11 +84,13 @@ function ProfilePosts() {
                             transition={{ duration: 0.2 }}
                         >
                             <Galerie_Card 
+                                postId={post.id}
+                                onLike={likePost}
                                 watchImg={post.watch_img_url || post.watch_img}
-                                ownerImg={post.user?.profile_img_url}
+                                ownerImg={post.user?.avatar || post.user?.profile_img_url || post.user?.profile_img}
                                 title={post.title}
                                 description={post.description}
-                                ownerName={post.user?.first_name || "Unknown"}
+                                ownerName={post.user?.full_name || post.user?.first_name || "Unknown"}
                                 numLikes={post.likes || 0}
                                 numComments={post.comments?.length || 0}
                                 isPro={post.user?.is_pro}

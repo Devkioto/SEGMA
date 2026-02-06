@@ -6,12 +6,13 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
 
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, HasApiTokens;
 
     /**
      * The attributes that are mass assignable.
@@ -66,18 +67,23 @@ class User extends Authenticatable implements MustVerifyEmail
 
 
     /**
-     * Get the profile image URL.
+     * Get the profile image URL (Gmail/Google or Facebook avatar for social login, or uploaded image).
      *
-     * @return string
+     * @return string|null
      */
     public function getProfileImgUrlAttribute()
     {
         if ($this->google_id || $this->facebook_id) {
-            return $this->profile_img;
+            $url = $this->profile_img;
+            // Request larger Gmail/Google profile image (default is 96px; 400px looks better in UI)
+            if ($url && $this->google_id && str_contains((string) $url, 'googleusercontent.com')) {
+                $url = preg_replace('/=s\d+(-c)?/', '=s400$1', $url) ?: $url;
+            }
+            return $url;
         }
         return $this->profile_img
             ? asset('storage/' . $this->profile_img)
-            : asset('storage/default-avatar.png');
+            : null;
     }
 
     public function orders()

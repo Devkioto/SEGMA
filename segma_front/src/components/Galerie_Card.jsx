@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faHeart, faComment } from "@fortawesome/free-regular-svg-icons";
+import { faHeart as faHeartSolid } from "@fortawesome/free-solid-svg-icons";
 import { motion } from "framer-motion";
 
 const Galerie_Card = ({
@@ -10,9 +11,29 @@ const Galerie_Card = ({
   ownerName,
   numLikes,
   numComments,
-  onClick, // Add onClick prop
-  isPro, // Add isPro prop
+  onClick,
+  isPro,
+  postId,
+  onLike,
 }) => {
+  const [likes, setLikes] = useState(typeof numLikes === "number" ? numLikes : 0);
+  const [liked, setLiked] = useState(false);
+  const [liking, setLiking] = useState(false);
+
+  const handleLikeClick = async (e) => {
+    e.stopPropagation();
+    if (!onLike || !postId || liking) return;
+    setLiking(true);
+    try {
+      const res = await onLike(postId);
+      const newCount = res?.data?.likes ?? likes + 1;
+      setLikes(newCount);
+      setLiked(true);
+    } catch (_) {}
+    setLiking(false);
+  };
+
+  const displayLikes = typeof likes === "number" ? likes : 0;
   return (
     <motion.div
       className="h-[328px] w-[384px] rounded-lg bg-white[#F2F3F6] shadow-lg hover:shadow-xl transition-shadow duration-300 ease-in-out flex flex-col items-center justify-center gap-4 relative cursor-pointer"
@@ -50,10 +71,20 @@ const Galerie_Card = ({
           </div>
         </div>
         <div className="w-[336px] h-[24px] flex items-center gap-4">
-          <span className="flex items-center gap-2">
-            <FontAwesomeIcon className="text-[18px]" icon={faHeart} />
-            <span className="text-[16px]">{numLikes}</span>
-          </span>
+          <button
+            type="button"
+            onClick={handleLikeClick}
+            disabled={!onLike || liking}
+            className="flex items-center gap-2 border-0 bg-transparent cursor-pointer p-0 text-inherit hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed"
+            aria-label="Like"
+          >
+            <FontAwesomeIcon
+              className="text-[18px]"
+              icon={liked ? faHeartSolid : faHeart}
+              style={liked ? { color: "#ef4444" } : undefined}
+            />
+            <span className="text-[16px]">{displayLikes}</span>
+          </button>
           <span className="flex items-center gap-2">
             <FontAwesomeIcon className="text-[18px]" icon={faComment} />
             <span className="text-[16px]">{numComments}</span>

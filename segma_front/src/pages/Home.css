@@ -4,15 +4,24 @@ body::-webkit-scrollbar {
 #horizontal {
     display: flex;
     overflow-x: hidden; /* Hide horizontal overflow */
+    overflow-y: hidden; /* Prevent vertical scroll */
     min-width: 100vw;
+    width: 100%;
+    height: 100vh;
+    contain: strict; /* Strict containment for best performance */
 }
 .content {
     width: 100vw; /* Take full viewport width */
     height: 100vh; /* Take full viewport height */
     display: flex;
-
-    font-size: 30px;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0; /* Prevent shrinking */
+    font-size: 30px;
+    contain: layout style paint; /* Optimize rendering and prevent layout recalculation */
+    overflow: hidden; /* Prevent any overflow that causes shifts */
+    padding: 0 !important;
+    margin: 0 !important;
 }
 
 .content:nth-child(1) {

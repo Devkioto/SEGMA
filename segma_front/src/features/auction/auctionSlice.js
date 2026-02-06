@@ -7,8 +7,11 @@ export const fetchAuctions = createAsyncThunk(
   async (_, thunkAPI) => {
     try {
       const response = await getAuctions();
-      return { auctions: response.data };
+      // Handle paginated response
+      const auctionsData = response.data.data || response.data;
+      return { auctions: Array.isArray(auctionsData) ? auctionsData : [] };
     } catch (error) {
+      console.error("Failed to fetch auctions:", error);
       return thunkAPI.rejectWithValue(
         error.response?.data || "Failed to fetch auctions"
       );
@@ -21,8 +24,11 @@ export const fetchTopAuctions = createAsyncThunk(
   async (_, thunkAPI) => {
     try {
       const response = await getTopAuctions();
-      return { auctions: response.data };
+      // Handle paginated response
+      const auctionsData = response.data.data || response.data;
+      return { auctions: Array.isArray(auctionsData) ? auctionsData : [] };
     } catch (error) {
+      console.error("Failed to fetch top auctions:", error);
       return thunkAPI.rejectWithValue(
         error.response?.data || "Failed to fetch auctions"
       );
@@ -37,8 +43,9 @@ export const fetchAuction = createAsyncThunk(
       const response = await getAuction(id);
       return { auction: response.data };
     } catch (error) {
+      console.error("Failed to fetch auction:", error);
       return thunkAPI.rejectWithValue(
-        error.response?.data || "Failed to fetch auctions"
+        error.response?.data || "Failed to fetch auction"
       );
     }
   }

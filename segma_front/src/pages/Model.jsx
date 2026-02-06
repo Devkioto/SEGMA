@@ -63,6 +63,14 @@ function Model() {
     }
 
     setupViewer()
+
+    // Cleanup when component unmounts
+    return () => {
+      if (window.viewer) {
+        window.viewer.dispose()
+        window.viewer = null
+      }
+    }
   }, [viewerReady])
 
   return (

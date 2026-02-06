@@ -3,13 +3,28 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faTimes, faHeart, faComment } from '@fortawesome/free-solid-svg-icons';
 import { getImage } from '../utils/imgUtils';
-import { addComment } from '../services/CommentsApi'; // Import the addComment function
+import { addComment } from '../services/CommentsApi';
+import { likePost } from '../services/postApi';
 import "./PostDetails.css";
 
 function PostDetails({ post, onClose }) {
   const [comments, setComments] = useState(post.comments);
   const [newComment, setNewComment] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [likes, setLikes] = useState(post.likes ?? 0);
+  const [liked, setLiked] = useState(false);
+  const [liking, setLiking] = useState(false);
+
+  const handleLike = async () => {
+    if (liking) return;
+    setLiking(true);
+    try {
+      const res = await likePost(post.id);
+      setLikes(res?.data?.likes ?? likes + 1);
+      setLiked(true);
+    } catch (_) {}
+    setLiking(false);
+  };
 
   const handleAddComment = async () => {
     if (!newComment.trim()) return;
@@ -77,13 +92,14 @@ function PostDetails({ post, onClose }) {
             {/* Owner Info */}
             <div className="flex items-center mb-4">
               <img 
-                src={post.user?.profile_img_url} 
-                alt={post.user.first_name}
+                src={post.user?.avatar || post.user?.profile_img_url || post.user?.profile_img} 
+                alt={post.user?.full_name || post.user?.first_name || "User"}
                 className="w-12 h-12 rounded-full object-cover mr-3"
+                referrerPolicy="no-referrer"
               />
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="font-medium">{post.user.first_name}</h3>
+                  <h3 className="font-medium">{post.user?.full_name || post.user?.first_name}</h3>
                   {post.user?.is_pro && (
                     <span className="bg-gradient-to-r from-yellow-400 to-yellow-600 text-white px-2 py-0.5 rounded-full text-xs font-bold uppercase tracking-wide">
                       ⭐ PRO
@@ -105,10 +121,15 @@ function PostDetails({ post, onClose }) {
 
             {/* Stats */}
             <div className="flex gap-6 mb-6">
-              <div className="flex items-center text-gray-700">
-                <FontAwesomeIcon icon={faHeart} className="text-red-500 mr-2" />
-                <span>{post.likes} J'aime</span>
-              </div>
+              <button
+                type="button"
+                onClick={handleLike}
+                disabled={liking}
+                className="flex items-center text-gray-700 hover:opacity-80 disabled:opacity-50 border-0 bg-transparent cursor-pointer p-0"
+              >
+                <FontAwesomeIcon icon={faHeart} className={`mr-2 ${liked ? 'text-red-500' : 'text-gray-400'}`} />
+                <span>{likes} J'aime</span>
+              </button>
               <div className="flex items-center text-gray-700">
                 <FontAwesomeIcon icon={faComment} className="text-blue-500 mr-2" />
                 <span>{comments.length} Commentaires</span>
@@ -123,12 +144,13 @@ function PostDetails({ post, onClose }) {
                   <div key={comment.id} className="mb-4 last:mb-0">
                     <div className="flex items-start">
                       <img
-                        src={comment.user.profile_img_url}
-                        alt={comment.user.first_name}
+                        src={comment.user?.avatar || comment.user?.profile_img_url || comment.user?.profile_img}
+                        alt={comment.user?.full_name || comment.user?.first_name || "User"}
                         className="w-8 h-8 rounded-full object-cover mr-3"
+                        referrerPolicy="no-referrer"
                       />
                       <div>
-                        <h4 className="font-medium">{comment.user.first_name}</h4>
+                        <h4 className="font-medium">{comment.user?.full_name || comment.user?.first_name}</h4>
                         <p className="text-gray-700">{comment.comment}</p>
                       </div>
                     </div>

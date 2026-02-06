@@ -18,9 +18,10 @@ class AuthenticatedSessionController extends Controller
     {
         $request->authenticate();
 
-        $request->session()->regenerate();
-
         $user = Auth::user();
+
+        // Create Sanctum token for API requests
+        $token = $user->createToken('auth_token')->plainTextToken;
 
         // You can include the id, name, email, and other basic profile info
         return response()->json([
@@ -30,6 +31,7 @@ class AuthenticatedSessionController extends Controller
                 'email' => $user->email,
                 'profile_img' => $user->profile_img_url,
             ],
+            'token' => $token,
             'message' => 'Successfully logged in',
         ]);
     }

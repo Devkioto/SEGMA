@@ -1,20 +1,24 @@
 import Echo from "laravel-echo";
 import Pusher from "pusher-js";
 import api from "../services/api";
+import { validateEnvironment } from "./envValidator";
+
+// Validate environment variables
+const env = validateEnvironment();
 
 window.Pusher = Pusher;
 
 const echo = new Echo({
   broadcaster: "pusher",
-  key: import.meta.env.VITE_PUSHER_APP_KEY,
-  cluster: import.meta.env.VITE_PUSHER_APP_CLUSTER,
-  wsHost: import.meta.env.VITE_PUSHER_HOST,
+  key: env.pusherKey,
+  cluster: env.pusherCluster,
+  wsHost: env.pusherHost,
   wsPort: 6001,
   forceTLS: false,
   disableStats: true,
   enabledTransports: ["ws", "wss"],
   withCredentials: true,
-  authEndpoint: `${import.meta.env.VITE_API_URL}/broadcasting/auth`,
+  authEndpoint: `${env.apiUrl}/broadcasting/auth`,
   authorizer: (channel, options) => {
     return {
       authorize: (socketId, callback) => {

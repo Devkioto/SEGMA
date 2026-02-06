@@ -19,7 +19,7 @@ const Profile = () => {
             <div className="text-center">
               <p className="uppercase text-[#555555] text-[14px] ">My SEGMA</p>
               <h1 className="text-center uppercase text-[#555555]  mb-[25px] text-[30px] tracking-[1.2px] leading-[39.99px] my-0 mx-0 ">
-                <strong>WELCOME {user.full_name}</strong>
+                <strong>WELCOME {user?.full_name || [user?.first_name, user?.last_name].filter(Boolean).join(" ") || "Member"}</strong>
               </h1>
               <p className="text-center w-[450px] text-[#555555] text-[14px] ">
                 Your personal SEGMA space is here to enjoy. Whether you’re

@@ -6,12 +6,15 @@ export const fetchLastPosts = createAsyncThunk(
   async (_, thunkAPI) => {
     try {
       const response = await getGalleryPosts();
+      // Handle both paginated and non-paginated responses
+      const postsData = response.data.data || response.data;
       return {
-        posts: response.data,
+        posts: Array.isArray(postsData) ? postsData : [],
       };
     } catch (error) {
+      console.error("Failed to fetch posts:", error);
       return thunkAPI.rejectWithValue(
-        error.response?.data || "Failed to fetch cart"
+        error.response?.data || "Failed to fetch posts"
       );
     }
   }

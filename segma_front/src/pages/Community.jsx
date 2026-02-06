@@ -15,7 +15,7 @@ import { usePost } from "../hooks/usePost";
 import Loading from "../components/Loading";
 import PostDetails from "../components/PostDetails";
 import { getImageCommunity } from "../utils/imgUtils";
-import { getGalleryPosts } from '../services/postApi';
+import { getGalleryPosts, likePost } from '../services/postApi';
 import AddPostForm from "../components/AddPostForm";
 
 const textAnimation = {
@@ -114,11 +114,13 @@ const Community = () => {
             posts?.map(post => (
               <Galerie_Card
                 key={post.id}
+                postId={post.id}
+                onLike={likePost}
                 watchImg={post.watch_img_url}
-                ownerImg={post.user?.profile_img_url}
+                ownerImg={post.user?.avatar || post.user?.profile_img_url || post.user?.profile_img}
                 title={post.title || "Post_Test_Hamza"}
-                ownerName={post.user?.first_name || "hamza o2"}
-                numLikes={post.likes || 120}
+                ownerName={post.user?.full_name || post.user?.first_name || "Member"}
+                numLikes={post.likes || 0}
                 numComments={post.comments?.length || 0}
                 onClick={() => setSelectedPost(post)}
                 isPro={post.user?.is_pro}

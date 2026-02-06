@@ -19,8 +19,12 @@ class AuctionController extends Controller
 
     public function index()
     {
-        // Fetch all auctions
-        $auctions = Auction::where('verified', 1)->with('watch')->get();
+        // Fetch all auctions with pagination
+        $limit = 12;
+        $auctions = Auction::where('verified', 1)
+            ->with('watch' => fn($q) => $q->select('id', 'title', 'price', 'main_img', 'review'))
+            ->select('id', 'watch_id', 'current_bid', 'start_at', 'ends_at', 'winner_id', 'verified')
+            ->paginate($limit);
 
         return response()->json(AuctionResource::collection($auctions));
     }
@@ -28,15 +32,25 @@ class AuctionController extends Controller
     public function show($id)
     {
         // Fetch a specific auction by ID
-        $auction = Auction::where('verified', 1)->with('watch','winner')->findOrFail($id);
+        $auction = Auction::where('verified', 1)
+            ->with([
+                'watch' => fn($q) => $q->select('id', 'title', 'price', 'main_img', 'description'),
+                'winner' => fn($q) => $q->select('id', 'name', 'email')
+            ])
+            ->select('id', 'watch_id', 'current_bid', 'start_at', 'ends_at', 'winner_id', 'verified')
+            ->findOrFail($id);
 
         return response()->json(new AuctionResource($auction));
     }
 
     public function top_auctions(Request $request)
     {
-
-        $auctions = Auction::where('verified', 1)->with('watch')->orderBy('current_bid', 'desc')->get();
+        $limit = 10;
+        $auctions = Auction::where('verified', 1)
+            ->with('watch' => fn($q) => $q->select('id', 'title', 'price', 'main_img', 'review'))
+            ->select('id', 'watch_id', 'current_bid', 'start_at', 'ends_at', 'winner_id', 'verified')
+            ->orderBy('current_bid', 'desc')
+            ->paginate($limit);
 
         return response()->json(AuctionResource::collection($auctions));
     }

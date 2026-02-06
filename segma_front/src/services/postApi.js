@@ -8,5 +8,7 @@ export const addPost = (formData) => {
         "Content-Type": "multipart/form-data",
       }
     });
-  };export const deletePost = (id) => api.delete(`/api/posts/${id}`);
+  };
+export const deletePost = (id) => api.delete(`/api/posts/${id}`);
 export const userPosts = () => api.get("/api/user/posts");
+export const likePost = (postId) => api.post(`/api/posts/${postId}/like`);

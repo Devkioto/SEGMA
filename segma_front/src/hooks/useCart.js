@@ -29,8 +29,8 @@ export const useCart = () => {
     if (hasVerified || !hasFetched || items.length === 0) return;
 
     const data = items.map((item) => ({
-      id: item.id,
-      quantity: item.quantity,
+      id: parseInt(item.id),
+      quantity: parseInt(item.quantity),
     }));
 
     dispatch(verifyCartItems(data));

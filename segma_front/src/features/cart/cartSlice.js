@@ -32,7 +32,10 @@ export const verifyCartItems = createAsyncThunk(
         total: calculateTotal(res.data.verified_items),
       };
     } catch (error) {
-      return thunkAPI.rejectWithValue("Failed to read cart from cookie.");
+      console.error("Cart verification error:", error.response?.data || error);
+      return thunkAPI.rejectWithValue(
+        error.response?.data?.message || "Failed to verify cart items."
+      );
     }
   }
 );
@@ -49,7 +52,12 @@ const cartSlice = createSlice({
   },
   reducers: {
     addToCart(state, action) {
-      state.items.push(action.payload);
+      const item = {
+        ...action.payload,
+        quantity: parseInt(action.payload.quantity) || 1,
+        id: parseInt(action.payload.id)
+      };
+      state.items.push(item);
       syncCartCookie(state.items);
       state.total = calculateTotal(state.items);
     },
@@ -62,8 +70,9 @@ const cartSlice = createSlice({
       const { id, quantity } = action.payload;
       const item = state.items.find((i) => i.id === id);
       if (item) {
-        const difference = quantity - item.quantity;
-        item.quantity = quantity;
+        const newQuantity = parseInt(quantity);
+        const difference = newQuantity - item.quantity;
+        item.quantity = newQuantity;
         state.total += difference * item.price;
       }
       syncCartCookie(state.items);
