@@ -11,6 +11,7 @@ function Catalogue() {
   const [filteredWatches, setFilteredWatches] = useState([]);
   const [orderBy, setOrderBy] = useState("");
   const { watches, allWatchesFetched } = useWatch();
+  const [showFilters, setShowFilters] = useState(false);
 
   const [filters, setFilters] = useState({
     priceRange: [0, 50000],
@@ -95,6 +96,13 @@ function Catalogue() {
     };
 
     fetchFilterData();
+
+    // Show filters after 2 seconds
+    const filterTimer = setTimeout(() => {
+      setShowFilters(true);
+    }, 2800);
+
+    return () => clearTimeout(filterTimer);
   }, []);
   console.log(categories);
   useEffect(() => {
@@ -159,12 +167,12 @@ function Catalogue() {
   return (
     <>
     <Header />
-      <div className="flex flex-col  bg-[#f5f5f5] pt-12 lg:h-h-screen lg:flex-row">
+      <div className="flex flex-col min-h-[150vh] bg-[#f5f5f5] pt-12 lg:min-h-[150vh] lg:flex-row">
         {/* Animated Sidebar Filters */}
         <motion.div
           className="w-full pr-10 pl-10 mt-3 z-10 h-full lg:w-1/4 shadow-lg shadow-right bg-[#f5f5f5]"
           initial="hidden"
-          animate="visible"
+          animate={showFilters ? "visible" : "hidden"}
           variants={containerVariants}>
           <motion.h2 className="text-xl font-bold mb-4" variants={itemVariants}>
             Filters
@@ -342,7 +350,7 @@ function Catalogue() {
         </motion.div>
 
         {/* Watch List */}
-        <div className="w-full h-auto bg-[#f5f5f5]   transition duration-500 ease-in-out">
+        <div className="w-full h-full bg-[#f5f5f5]   transition duration-500 ease-in-out">
           <div className="flex justify-end">
             <motion.select
               className="mr-5 lg:mr-20 p-2 mt-4 text-[#555555]"
@@ -367,7 +375,6 @@ function Catalogue() {
               </motion.p>
             ) : (
               <Watch WatchList={filteredWatches} />
-             
             )}
           </AnimatePresence>
         </div>

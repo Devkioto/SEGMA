@@ -24,6 +24,7 @@ class UserResource extends JsonResource
             'email' => $this->email,
             'avatar' => $this->profile_img_url,
             'is_pro' => $this->is_pro,
+            'is_admin' => \App\Models\Admin::where('email', $this->email)->exists(),
             'posts' => $this->posts,
         ];
     }

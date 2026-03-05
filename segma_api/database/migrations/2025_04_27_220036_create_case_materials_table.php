@@ -6,23 +6,19 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-        Schema::create('case_materials', function (Blueprint $table) {
-            $table->id();
-            $table->string('material',255);
-            $table->timestamps();
+        Schema::table('case_materials', function (Blueprint $table) {
+            // Add the missing columns
+            $table->text('description')->nullable()->after('material');
+            $table->string('path')->nullable()->after('description');
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        Schema::dropIfExists('case_materials');
+        Schema::table('case_materials', function (Blueprint $table) {
+            $table->dropColumn(['description', 'path']);
+        });
     }
 };

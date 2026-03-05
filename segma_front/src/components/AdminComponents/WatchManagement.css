@@ -1,0 +1,38 @@
+.watch-management {
+  /* Custom watch management styles */
+}
+
+.watch-table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.watch-table tbody tr {
+  transition: background-color 0.2s ease;
+}
+
+.watch-table tbody tr:hover {
+  background-color: #f9fafb;
+}
+
+.watch-image {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.25rem;
+  object-fit: cover;
+}
+
+.action-button {
+  padding: 0.5rem;
+  border-radius: 0.25rem;
+  transition: all 0.2s ease;
+}
+
+.action-button:hover {
+  transform: scale(1.1);
+}
+
+.action-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

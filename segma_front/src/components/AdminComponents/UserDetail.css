@@ -1,0 +1,24 @@
+/* UserDetail Modal Styles */
+
+.user-detail-modal {
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.user-detail-modal::-webkit-scrollbar {
+  width: 8px;
+}
+
+.user-detail-modal::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+
+.user-detail-modal::-webkit-scrollbar-thumb {
+  background: #C40D2E;
+  border-radius: 10px;
+}
+
+.user-detail-modal::-webkit-scrollbar-thumb:hover {
+  background: #a30e25;
+}

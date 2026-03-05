@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
-import { useParams, useLocation, Link } from "react-router-dom";
+import { useParams, useLocation, Link, useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faCamera,
@@ -76,9 +76,11 @@ const renderStars = (rating) => {
 };
 
 function WatchDetails() {
+  const navigate = useNavigate();
   const { id } = useParams();
   const { state } = useLocation();
   const { watch, loading, error, watchFetched } = useWatch();
+  const { watches } = useWatch();
   const { addItem } = useCart();
   const [showAnimatedImage, setShowAnimatedImage] = useState(true);
   const [mainImageLoaded, setMainImageLoaded] = useState(false);
@@ -430,9 +432,10 @@ function WatchDetails() {
               {watch?.features && typeof watch.features === "object" && (
                 <AccordionItem
                   title="Features"
+                  className="flex flex-row flex-wrap gap-3"
                   content={Object.entries(watch.features).map(
                     ([key, value]) => (
-                      <p key={key}>- {value}</p>
+                      <p className="bg-gray-200 text-black font-medium px-4 py-2 rounded-[15px]" key={key}>{value}</p>
                     )
                   )}
                   iconClass="plus-icon"
@@ -463,6 +466,80 @@ function WatchDetails() {
               preload="auto">
               <source src={videoSrc} />
             </video>
+          </motion.div>
+        )}
+
+        {/* Similar Watches Section */}
+        {watch?.categories && watch.categories.length > 0 && watches?.all?.filter((w) => w.id !== watch.id && w.categories?.some((cat) => watch.categories.some((wc) => wc.id === cat.id))).length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="w-full my-20 px-4 md:px-10">
+            <div className="max-w-7xl mx-auto">
+              <motion.h2
+                className="text-2xl md:text-3xl font-bold mb-2"
+                initial={{ opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                transition={{ duration: 0.6 }}>
+                Similar Timepieces
+              </motion.h2>
+              <motion.p
+                className="text-sm md:text-base text-gray-600 mb-8 md:mb-10"
+                initial={{ opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                transition={{ duration: 0.6, delay: 0.1 }}>
+                Other watches from {watch.categories[0]?.name || 'this collection'}
+              </motion.p>
+
+              <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6 lg:gap-8">
+                {watches?.all
+                  ?.filter(
+                    (w) =>
+                      w.id !== watch.id &&
+                      w.categories?.some((cat) =>
+                        watch.categories.some((wc) => wc.id === cat.id)
+                      )
+                  )
+                  ?.slice(0, 8)
+                  ?.map((similarWatch, index) => (
+                    <motion.div
+                      key={similarWatch.id}
+                      className="cursor-pointer h-auto group"
+                      initial={{ opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.3 }}
+                      transition={{ duration: 0.5, delay: index * 0.1 }}
+                      onClick={(e) => {
+                        const img = e.currentTarget.querySelector('img');
+                        const rect = img.getBoundingClientRect();
+                        navigate(`/details/${similarWatch.id}`, {
+                          state: {
+                            rect,
+                            src: similarWatch.main_img,
+                            name: similarWatch.title,
+                            price: similarWatch.price
+                          }
+                        });
+                      }}>
+                      <div className="relative overflow-hidden rounded-lg bg-[#f5f5f5] flex items-center justify-center mb-3 aspect-square md:mb-4">
+                        <img
+                          src={similarWatch.main_img}
+                          alt={similarWatch.title}
+                          className="max-w-[90%] max-h-[90%] object-contain transition duration-300 ease-in-out group-hover:scale-110"
+                          loading="lazy"
+                        />
+                      </div>
+                      <h3 className="font-semibold text-gray-800 text-sm md:text-base truncate group-hover:text-[#C40D2E] transition duration-300 line-clamp-2">
+                        {similarWatch.title}
+                      </h3>
+                      <p className="text-[#C40D2E] font-bold text-sm md:text-lg mt-2">
+                        {formatCurrency(similarWatch.price)}
+                      </p>
+                    </motion.div>
+                  ))}
+              </div>
+            </div>
           </motion.div>
         )}
       </motion.div>

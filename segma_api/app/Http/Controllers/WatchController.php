@@ -35,7 +35,7 @@ class WatchController extends Controller
                     $query = Watch::with([
                         'categories' => fn($q) => $q->select('categories.id', 'categories.name'),
                         'case_materials' => fn($q) => $q->select('case_materials.id', 'case_materials.material'),
-                        'watch_images' => fn($q) => $q->select('id', 'watch_id', 'image_url')->limit(3),
+                        'watch_images' => fn($q) => $q->select('id', 'watch_id', 'image_path')->limit(3),
                         'technical_data' => fn($q) => $q->select('id', 'watch_id', 'features', 'dial_color')
                     ])->whereHas('categories', fn($q) => $q->where('name', 'Exclusive'));
                     break;
@@ -44,7 +44,7 @@ class WatchController extends Controller
                     $query = Watch::with([
                         'categories' => fn($q) => $q->select('categories.id', 'categories.name'),
                         'case_materials' => fn($q) => $q->select('case_materials.id', 'case_materials.material'),
-                        'watch_images' => fn($q) => $q->select('id', 'watch_id', 'image_url')->limit(3),
+                        'watch_images' => fn($q) => $q->select('id', 'watch_id', 'image_path')->limit(3),
                         'technical_data' => fn($q) => $q->select('id', 'watch_id', 'features', 'dial_color')
                     ])->where('release_date', '>=', now()->subYear());
                     break;
@@ -67,7 +67,7 @@ class WatchController extends Controller
         $watches = Watch::with([
             'categories' => fn($q) => $q->select('categories.id', 'categories.name'),
             'case_materials' => fn($q) => $q->select('case_materials.id', 'case_materials.material'),
-            'watch_images' => fn($q) => $q->select('id', 'watch_id', 'image_url')->limit(3),
+            'watch_images' => fn($q) => $q->select('id', 'watch_id', 'image_path')->limit(3),
             'technical_data' => fn($q) => $q->select('id', 'watch_id', 'features', 'dial_color')
         ])->paginate($limit);
 

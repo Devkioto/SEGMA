@@ -40,6 +40,7 @@ Route::get('/posts', [PostController::class, 'index']);
 Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::post('categories', [CategorieController::class, 'store']);
     Route::post('case_materials', [CaseMaterialController::class, 'store']);
+    Route::get('/users', [UserController::class, 'index']);
     Route::post('/watches', [WatchController::class, 'store']);
     Route::put('watches/{id}', [WatchController::class, 'update']);
     Route::delete('/watches/{id}', [WatchController::class, 'destroy']);
@@ -55,6 +56,7 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::post('/posts', [PostController::class, 'store']);
     Route::post('/posts/{post}/like', [PostController::class, 'like']);
     Route::get('/user/posts', [PostController::class, 'userPosts']);
+    Route::get('/users/{userId}/posts', [PostController::class, 'getUserPosts']);
     Route::delete('/posts/{post}', [PostController::class, 'destroy']);
     // Comments
     Route::post('/posts/{post}/comments', [PostController::class, 'addComment']);

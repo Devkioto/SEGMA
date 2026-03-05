@@ -19,8 +19,17 @@ class UserController extends Controller
     {
         //
     }
+
+    public function index()
+    {
+        $limit = 50;
+        $users = User::select('id', 'first_name', 'last_name', 'email', 'profile_img', 'is_pro', 'created_at')
+            ->latest()
+            ->paginate($limit);
+        return response()->json($users);
+    }
+
     // fun to get users if needed
-    // ...
 
     public function store(StoreUserRequest $request)
     {

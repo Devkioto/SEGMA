@@ -11,4 +11,5 @@ export const addPost = (formData) => {
   };
 export const deletePost = (id) => api.delete(`/api/posts/${id}`);
 export const userPosts = () => api.get("/api/user/posts");
+export const getUserPosts = (userId) => api.get(`/api/users/${userId}/posts`);
 export const likePost = (postId) => api.post(`/api/posts/${postId}/like`);

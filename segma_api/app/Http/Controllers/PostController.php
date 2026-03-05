@@ -40,6 +40,19 @@ class PostController extends Controller
         return response()->json($posts);
     }
 
+    public function getUserPosts($userId)
+    {
+        $limit = 15;
+        $posts = Post::where('user_id', $userId)
+            ->with([
+                'user' => fn($q) => $q->select('id', 'first_name', 'last_name', 'email', 'profile_img', 'google_id', 'facebook_id', 'is_pro', 'created_at'),
+                'comments' => fn($q) => $q->latest()->limit(5),
+                'comments.user' => fn($q) => $q->select('id', 'first_name', 'last_name', 'email', 'profile_img', 'google_id', 'facebook_id', 'is_pro', 'created_at')
+            ])->latest()
+            ->paginate($limit);
+        return response()->json($posts);
+    }
+
     public function destroy($id)
     {
         $post = Post::findOrFail($id);

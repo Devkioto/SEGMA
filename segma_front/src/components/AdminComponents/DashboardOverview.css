@@ -1,0 +1,26 @@
+.dashboard-overview {
+  /* Custom styles if needed */
+}
+
+.stat-card {
+  transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+.chart-container {
+  background: white;
+  border-radius: 1rem;
+  padding: 1.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.progress-bar {
+  background: linear-gradient(to right, #C40D2E, #a30e0e);
+  border-radius: 9999px;
+  height: 0.75rem;
+  overflow: hidden;
+}

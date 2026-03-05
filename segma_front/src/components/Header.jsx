@@ -241,16 +241,18 @@ function Header() {
                   <h2 className="text-sm font-semibold tracking-widest uppercase text-gray-600 cursor-default">
                     Dashboard
                   </h2>
-                  <motion.div
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.3, delay: 0.6 }}>
-                    <SideMenu_Link
-                      linkKey="dashboard"
-                      linkName="Add Watch"
-                      linkTo="/dashboard"
-                    />
-                  </motion.div>
+                  {isLoggedIn && user?.is_admin && (
+                    <motion.div
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.3, delay: 0.6 }}>
+                      <SideMenu_Link
+                        linkKey="dashboard"
+                        linkName="Admin Dashboard"
+                        linkTo="/dashboard"
+                      />
+                    </motion.div>
+                  )}
                 </div>
               </nav>
             </motion.aside>

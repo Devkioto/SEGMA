@@ -4,7 +4,9 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faX } from "@fortawesome/free-solid-svg-icons";
 import { getCaseMaterials } from "../../services/CaseMaterialsApi";
 import { getCategories } from "../../services/CategorieApi";
-function AddWatch() {
+import { motion } from "framer-motion";
+
+function AddWatch({ onClose, onWatchAdded }) {
   const [categories, setCategories] = useState([]);
   const [caseMaterials, setCaseMaterials] = useState([]);
   useEffect(() => {
@@ -188,8 +190,9 @@ function AddWatch() {
     }
 
     try {
-      await AddWatchInfo(formDataToSend);
-      alert("Watch added successfully!");
+      const response = await AddWatchInfo(formDataToSend);
+      const newWatch = response.data;
+      
       // Reset form after successful submission
       setFormData({
         title: "",
@@ -225,6 +228,11 @@ function AddWatch() {
       });
       setPreviewImage(null);
       setPreviewMoreImages([]);
+      
+      // Call parent callbacks
+      if (onWatchAdded) {
+        onWatchAdded(newWatch);
+      }
     } catch (error) {
       alert(
         "Error adding watch: " +
@@ -249,14 +257,33 @@ function AddWatch() {
   ];
 
   return (
-    <div className="max-w-5xl mx-auto p-8 bg-white shadow-xl rounded-2xl mt-10">
-      <h2 className="text-3xl font-bold mb-8 text-center text-gray-800">
-        Add New Watch
-      </h2>
-      <form
-        onSubmit={handleSubmit}
-        className="grid grid-cols-1 md:grid-cols-2 gap-6"
-        encType="multipart/form-data">
+    <motion.div
+      className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 overflow-y-auto py-8"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}>
+      <motion.div
+        className="bg-white shadow-xl rounded-2xl max-w-5xl w-full mx-4 p-8 relative max-h-[90vh] overflow-y-auto"
+        initial={{ scale: 0.95, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        exit={{ scale: 0.95, opacity: 0 }}>
+        {/* Close Button */}
+        {onClose && (
+          <button
+            onClick={onClose}
+            className="absolute top-4 right-4 text-gray-500 hover:text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-full p-2 transition-colors"
+            aria-label="Close">
+            <FontAwesomeIcon icon={faX} className="w-5 h-5" />
+          </button>
+        )}
+
+        <h2 className="text-3xl font-bold mb-8 text-center text-gray-800">
+          Add New Watch
+        </h2>
+        <form
+          onSubmit={handleSubmit}
+          className="grid grid-cols-1 md:grid-cols-2 gap-6"
+          encType="multipart/form-data">
         <input
           className="input border p-2 rounded"
           name="title"
@@ -609,7 +636,8 @@ function AddWatch() {
           Add Watch
         </button>
       </form>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }
 

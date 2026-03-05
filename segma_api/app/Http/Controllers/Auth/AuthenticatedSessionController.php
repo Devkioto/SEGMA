@@ -23,6 +23,9 @@ class AuthenticatedSessionController extends Controller
         // Create Sanctum token for API requests
         $token = $user->createToken('auth_token')->plainTextToken;
 
+        // Check if user is an admin
+        $isAdmin = \App\Models\Admin::where('email', $user->email)->exists();
+
         // You can include the id, name, email, and other basic profile info
         return response()->json([
             'user' => [
@@ -30,6 +33,8 @@ class AuthenticatedSessionController extends Controller
                 'first_name' => $user->first_name,
                 'email' => $user->email,
                 'profile_img' => $user->profile_img_url,
+                'is_admin' => $isAdmin,
+                'is_pro' => $user->is_pro,
             ],
             'token' => $token,
             'message' => 'Successfully logged in',

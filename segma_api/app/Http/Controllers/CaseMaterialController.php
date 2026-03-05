@@ -24,7 +24,7 @@ class CaseMaterialController extends Controller
         $attributes = $request->validate([
             'material' => 'required|string',
             'description' => 'required|string',
-            'path' => 'required|image',
+            'path' => 'required|file',
         ]);
 
         $file = $request->file('path');
@@ -35,6 +35,7 @@ class CaseMaterialController extends Controller
 
         return response()->json([
             'message' => 'case material created successfully',
+            
         ], 200);
     }
 }

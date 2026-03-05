@@ -1,0 +1,46 @@
+.admin-dashboard {
+  display: flex;
+  min-height: 100vh;
+}
+
+.admin-dashboard-sidebar {
+  width: 16rem;
+  background: linear-gradient(to bottom, #1a1a1a, #2a2a2a);
+  height: 100vh;
+  position: fixed;
+  left: 0;
+  top: 0;
+  overflow-y: auto;
+  z-index: 40;
+}
+
+.admin-dashboard-content {
+  flex: 1;
+  margin-left: 16rem;
+  padding: 2rem;
+  background: #f9fafb;
+}
+
+@media (max-width: 1024px) {
+  .admin-dashboard-sidebar {
+    width: 14rem;
+  }
+
+  .admin-dashboard-content {
+    margin-left: 14rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .admin-dashboard-sidebar {
+    position: relative;
+    width: 100%;
+    height: auto;
+    margin-bottom: 2rem;
+  }
+
+  .admin-dashboard-content {
+    margin-left: 0;
+    padding: 1rem;
+  }
+}

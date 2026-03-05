@@ -59,7 +59,7 @@ function Watch({ WatchList, title, subtitle }) {
   return (
     <motion.div
       id="Watch__exclusive"
-      className="py-5 grid   items-center sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-10 w-full"
+      className="py-5 grid  grid-cols-1 items-center sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-10 w-full"
     >
       {(title || subtitle) && (
         <motion.div

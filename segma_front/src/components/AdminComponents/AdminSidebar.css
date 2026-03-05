@@ -1,0 +1,26 @@
+.admin-sidebar {
+  background: linear-gradient(to bottom, #1a1a1a, #2a2a2a);
+  height: 100vh;
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 16rem;
+  overflow-y: auto;
+}
+
+.admin-sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.admin-sidebar::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.admin-sidebar::-webkit-scrollbar-thumb {
+  background: rgba(192, 13, 46, 0.5);
+  border-radius: 3px;
+}
+
+.admin-sidebar::-webkit-scrollbar-thumb:hover {
+  background: rgba(192, 13, 46, 0.8);
+}

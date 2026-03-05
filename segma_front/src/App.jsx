@@ -11,6 +11,7 @@ import Stream from "./pages/Stream";
 import Cart from "./pages/Cart";
 import WatchDetails from "./components/WatchDetails";
 import DashBoard from "./pages/Admin/DashBoard";
+import AdminDashboard from "./pages/Admin/AdminDashboard";
 import Login from "./components/Login";
 import SignUpForm from "./components/SignUpForm";
 import Catalogue from "./pages/Catalogue";
@@ -21,6 +22,7 @@ import Feedback from "./components/FeedBack";
 import Profile from "./pages/Profile";
 import UserWatcher from "./components/UserWatcher";
 import ProtectedRoute from "./components/ProtectedRoute";
+import AdminRoute from "./components/AdminRoute";
 import ProfileInfo from "./components/ProfileComponents/ProfileInfo";
 import Profilewatches from "./components/ProfileComponents/Profilewatches";
 import ProfileOrders from "./components/ProfileComponents/ProfileOrders";
@@ -60,7 +62,14 @@ function App() {
             <Route path="/catalogue" element={<Catalogue />} />
             <Route path="/about_us" element={<AboutUs />} />
             <Route path="/mycart" element={<Cart />} />
-            <Route path="/dashboard" element={<DashBoard />} />
+            <Route
+              path="/dashboard"
+              element={
+                <AdminRoute>
+                  <AdminDashboard />
+                </AdminRoute>
+              }
+            />
             
             <Route
               path="/myprofile"

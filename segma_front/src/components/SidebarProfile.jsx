@@ -5,7 +5,7 @@ import { logout } from "../services/authApi";
 import { useUser } from "../hooks/useUser";
 
 function SidebarProfile() {
-  const {  removeUser } = useUser();
+  const {  removeUser, user } = useUser();
   const navigate = useNavigate();
 
   const handleLogout = async () => {
@@ -60,6 +60,13 @@ function SidebarProfile() {
             label="My Posts" 
             to="/Post"
           />
+          {user?.is_admin && (
+            <NavItem 
+              icon="admin" 
+              label="Admin Dashboard" 
+              to="/dashboard"
+            />
+          )}
         </nav>
 
         {/* Logout Button */}
@@ -150,6 +157,11 @@ const IconComponent = ({ icon }) => {
           strokeLinecap="round"
           strokeLinejoin="round"
         />
+      </svg>
+    ),
+    "admin": (
+      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M13 10V3L4 14h7v7l9-11h-7z" />
       </svg>
     )
   };
