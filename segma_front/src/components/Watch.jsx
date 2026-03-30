@@ -27,7 +27,7 @@ function useIsMobile(threshold = 800) {
 function Watch({ WatchList, title, subtitle }) {
   const navigate = useNavigate();
   const isMobile = useIsMobile();
-  const displayedWatches = useMemo(() => (isMobile ? WatchList.slice(0, 4) : WatchList), [isMobile, WatchList]);
+  const displayedWatches = useMemo(() => WatchList, [WatchList]);
 
   const fadeInUp = useMemo(() => ({
     hidden: { opacity: 0, y: 40 },

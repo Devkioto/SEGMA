@@ -1,19 +1,9 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Layout from "../components/Layout";
-import {
-  faClock,
-  faCrown,
-  faNewspaper,
-  faTools,
-} from "@fortawesome/free-solid-svg-icons";
-import Forum_Card from "../components/Forum_Card";
-import Community_Section from "../components/Community_Section";
 import Galerie_Card from "../components/Galerie_Card";
-import Event_Card from "../components/Event_Card";
 import { motion, AnimatePresence } from "framer-motion";
 import { usePost } from "../hooks/usePost";
 import Loading from "../components/Loading";
-import PostDetails from "../components/PostDetails";
 import { getImageCommunity } from "../utils/imgUtils";
 import { getGalleryPosts, likePost } from '../services/postApi';
 import AddPostForm from "../components/AddPostForm";
@@ -24,10 +14,32 @@ const textAnimation = {
 };
 
 const Community = () => {
-  const [selectedPost, setSelectedPost] = useState(null);
   const [isJoining, setIsJoining] = useState(false);
   const [showAddPostForm, setShowAddPostForm] = useState(false);
-  const { posts, loading, error, refetch } = usePost();
+  const { posts, loading, error, refetch, hasMore, isLoadingMore, loadMore } = usePost();
+  const observerTarget = useRef(null);
+
+  // Infinite scroll observer
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      entries => {
+        if (entries[0].isIntersecting && hasMore && !isLoadingMore && !loading) {
+          loadMore();
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    if (observerTarget.current) {
+      observer.observe(observerTarget.current);
+    }
+
+    return () => {
+      if (observerTarget.current) {
+        observer.unobserve(observerTarget.current);
+      }
+    };
+  }, [hasMore, isLoadingMore, loading, loadMore]);
 
   const handleJoinCommunity = async () => {
     setIsJoining(true);
@@ -103,31 +115,73 @@ const Community = () => {
           </div>
         </div>
 
-        {/* Gallery Section */}
-        <Community_Section
-          sectionTitle="Galerie des Membres"
-          sectionDescription="Découvrez les collections de nos membres"
-        >
-          {loading ? (
+        {/* Gallery Section - Infinite Scroll Feed */}
+        <div className="w-full max-w-2xl mx-auto flex flex-col items-center gap-4 py-8">
+          <h2 className="text-[36px] font-semibold text-[#C40D2E] text-center mb-4">
+            Galerie des Membres
+          </h2>
+          <p className="text-[20px] text-[#6B7280] text-center mb-8">
+            Découvrez les collections de nos membres
+          </p>
+          
+          {loading && posts.length === 0 ? (
             <Loading />
           ) : (
-            posts?.map(post => (
-              <Galerie_Card
-                key={post.id}
-                postId={post.id}
-                onLike={likePost}
-                watchImg={post.watch_img_url}
-                ownerImg={post.user?.avatar || post.user?.profile_img_url || post.user?.profile_img}
-                title={post.title || "Post_Test_Hamza"}
-                ownerName={post.user?.full_name || post.user?.first_name || "Member"}
-                numLikes={post.likes || 0}
-                numComments={post.comments?.length || 0}
-                onClick={() => setSelectedPost(post)}
-                isPro={post.user?.is_pro}
-              />
-            ))
+            <>
+              {/* Posts Feed - Vertical Layout */}
+              <div className="w-full flex flex-col gap-6">
+                {posts?.map((post, index) => (
+                  <motion.div
+                    key={post.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.1 }}
+                    className="w-full">
+                    <Galerie_Card
+                      postId={post.id}
+                      onLike={likePost}
+                      watchImg={post.watch_img_url}
+                      ownerImg={post.user?.avatar || post.user?.profile_img_url || post.user?.profile_img}
+                      title={post.title || "Post_Test_Hamza"}
+                      ownerName={post.user?.full_name || post.user?.first_name || "Member"}
+                      numLikes={post.likes || 0}
+                      numComments={post.comments?.length || 0}
+                      isPro={post.user?.is_pro}
+                      comments={post.comments || []}
+                    />
+                  </motion.div>
+                ))}
+              </div>
+
+              {/* Infinite Scroll Observer Target */}
+              <div ref={observerTarget} className="w-full flex justify-center py-8">
+                {isLoadingMore && (
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="text-center">
+                    <div className="inline-block">
+                      <div className="w-8 h-8 border-4 border-[#C40D2E] border-t-transparent rounded-full animate-spin"></div>
+                    </div>
+                    <p className="text-[#6B7280] mt-2">Chargement de plus de posts...</p>
+                  </motion.div>
+                )}
+              </div>
+
+              {!hasMore && posts.length > 0 && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="text-center py-8">
+                  <div className="inline-block mb-3 text-[10px]">
+                    <Loading />
+                  </div>
+                  <p className="text-[#6B7280] text-sm">Vous avez atteint la fin de la galerie</p>
+                </motion.div>
+              )}
+            </>
           )}
-        </Community_Section>
+        </div>
 
         {/* Floating Add Post Button */}
         <motion.button
@@ -159,14 +213,6 @@ const Community = () => {
           <AddPostForm 
             onClose={() => setShowAddPostForm(false)} 
             onPostAdded={handlePostAdded}
-          />
-        )}
-        
-        {/* Post Details Modal */}
-        {selectedPost && (
-          <PostDetails 
-            post={selectedPost} 
-            onClose={() => setSelectedPost(null)} 
           />
         )}
       </AnimatePresence>

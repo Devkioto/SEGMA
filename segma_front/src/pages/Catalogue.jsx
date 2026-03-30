@@ -7,11 +7,13 @@ import { getCaseMaterials } from "../services/CaseMaterialsApi";
 import { getCategories } from "../services/CategorieApi";
 import ChatBox from "../components/ChatBox";
 import Header from "../components/Header";
+import Loading from "../components/Loading";
 function Catalogue() {
   const [filteredWatches, setFilteredWatches] = useState([]);
   const [orderBy, setOrderBy] = useState("");
   const { watches, allWatchesFetched } = useWatch();
   const [showFilters, setShowFilters] = useState(false);
+  const [isLoadingFilters, setIsLoadingFilters] = useState(true);
 
   const [filters, setFilters] = useState({
     priceRange: [0, 50000],
@@ -90,8 +92,10 @@ function Catalogue() {
           })
         );
         setCategories(resCategories.data);
+        setIsLoadingFilters(false);
       } catch (error) {
         console.error("Error fetching material details:", error);
+        setIsLoadingFilters(false);
       }
     };
 
@@ -167,16 +171,27 @@ function Catalogue() {
   return (
     <>
     <Header />
-      <div className="flex flex-col min-h-[150vh] bg-[#f5f5f5] pt-12 lg:min-h-[150vh] lg:flex-row">
+      <div className="flex flex-col bg-[#f5f5f5] pt-12 lg:flex-row">
         {/* Animated Sidebar Filters */}
         <motion.div
-          className="w-full pr-10 pl-10 mt-3 z-10 h-full lg:w-1/4 shadow-lg shadow-right bg-[#f5f5f5]"
+          className="w-full pr-10 pl-10 mt-3 z-10 h-auto lg:w-1/4 shadow-lg shadow-right bg-[#f5f5f5]"
           initial="hidden"
           animate={showFilters ? "visible" : "hidden"}
           variants={containerVariants}>
-          <motion.h2 className="text-xl font-bold mb-4" variants={itemVariants}>
-            Filters
-          </motion.h2>
+          <div className="flex items-center justify-between mb-4">
+            <motion.h2 className="text-xl font-bold" variants={itemVariants}>
+              Filters
+            </motion.h2>
+            {isLoadingFilters && (
+              <motion.div
+                animate={{ rotate: 360 }}
+                transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+                className="w-5 h-5"
+              >
+                <div className="w-5 h-5 border-2 border-[#C40D2E] border-t-transparent rounded-full"></div>
+              </motion.div>
+            )}
+          </div>
 
           {/* Price Filter with Animation */}
           <motion.div className="mb-4" variants={itemVariants}>
@@ -350,7 +365,7 @@ function Catalogue() {
         </motion.div>
 
         {/* Watch List */}
-        <div className="w-full h-full bg-[#f5f5f5]   transition duration-500 ease-in-out">
+        <div className="w-full h-auto bg-[#f5f5f5]   transition duration-500 ease-in-out">
           <div className="flex justify-end">
             <motion.select
               className="mr-5 lg:mr-20 p-2 mt-4 text-[#555555]"
@@ -364,19 +379,40 @@ function Catalogue() {
             </motion.select>
           </div>
 
-          <AnimatePresence>
+          <AnimatePresence className="w-full">
             {filteredWatches.length === 0 ? (
-              <motion.p
-                className="p-10 text-center text-[20px]  text-[#555555]"
+              <motion.div
+                className=" flex flex-col items-center justify-center py-16 px-4"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}>
-                No watches match the selected filters.
-              </motion.p>
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.4 }}>
+                <motion.div
+                  animate={{ scale: [1, 1.05, 1] }}
+                  transition={{ duration: 2, repeat: Infinity }}
+                  className="mb-6">
+                  <Loading />
+                </motion.div>
+                <motion.p
+                  className="text-center text-gray-600 font-medium"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.2 }}>
+                  No watches available
+                </motion.p>
+                <motion.p
+                  className="text-center text-gray-400 text-sm"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.3 }}>
+                  Try adjusting your filters
+                </motion.p>
+              </motion.div>
             ) : (
               <Watch WatchList={filteredWatches} />
             )}
           </AnimatePresence>
+
         </div>
       </div>
       <ChatBox />

@@ -1,6 +1,6 @@
 import api from "./api";
 
-export const getWatches = (params) => api.get(`/api/watches${params?`?${params}`:""}`);
+export const getWatches = (params) => api.get(`/api/watches${params?`?${params}&limit=100`:`?limit=100`}`);
 export const getWatch = (id) => api.get(`/api/watches/${id}`);
 export const AddWatchInfo = (watch) => api.post("api/watches", watch,{
     headers: {
