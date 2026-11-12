@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faTimes, faHeart, faComment } from '@fortawesome/free-solid-svg-icons';
+import { useSelector } from 'react-redux';
 import { getImage } from '../utils/imgUtils';
 import { addComment } from '../services/CommentsApi';
 import { likePost } from '../services/postApi';
@@ -12,18 +13,27 @@ function PostDetails({ post, onClose }) {
   const [newComment, setNewComment] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [likes, setLikes] = useState(post.likes ?? 0);
-  const [liked, setLiked] = useState(false);
+  const [liked, setLiked] = useState(Boolean(post.is_liked_by_user));
   const [liking, setLiking] = useState(false);
+  const [likeError, setLikeError] = useState('');
+  const user = useSelector((state) => state.user?.user);
 
   const handleLike = async () => {
-    if (liking) return;
+    if (!user || liking) return;
     setLiking(true);
+    setLikeError('');
     try {
       const res = await likePost(post.id);
-      setLikes(res?.data?.likes ?? likes + 1);
-      setLiked(true);
-    } catch (_) {}
-    setLiking(false);
+      const nextLiked = typeof res?.data?.liked === 'boolean' ? res.data.liked : !liked;
+      const nextLikes = res?.data?.likes;
+      setLiked(nextLiked);
+      setLikes(typeof nextLikes === 'number' ? nextLikes : Math.max(0, likes + (nextLiked ? 1 : -1)));
+    } catch (error) {
+      console.error('Failed to toggle post like:', error);
+      setLikeError(error.response?.data?.message || 'Failed to update like. Please try again.');
+    } finally {
+      setLiking(false);
+    }
   };
 
   const handleAddComment = async () => {
@@ -124,12 +134,15 @@ function PostDetails({ post, onClose }) {
               <button
                 type="button"
                 onClick={handleLike}
-                disabled={liking}
+                disabled={!user || liking}
+                aria-pressed={liked}
+                title={!user ? 'Log in to like this post' : undefined}
                 className="flex items-center text-gray-700 hover:opacity-80 disabled:opacity-50 border-0 bg-transparent cursor-pointer p-0"
               >
                 <FontAwesomeIcon icon={faHeart} className={`mr-2 ${liked ? 'text-red-500' : 'text-gray-400'}`} />
                 <span>{likes} J'aime</span>
               </button>
+              {likeError && <p role="alert" className="text-sm text-red-600">{likeError}</p>}
               <div className="flex items-center text-gray-700">
                 <FontAwesomeIcon icon={faComment} className="text-blue-500 mr-2" />
                 <span>{comments.length} Commentaires</span>

@@ -10,6 +10,7 @@ import {
 } from "../features/auction/auctionSlice";
 import { placeAmountBid } from "../services/auctionApi";
 import useFeedback from "./useFeedback";
+import { logger } from "../utils/loggingService";
 
 export const useAuction = () => {
   const dispatch = useDispatch();
@@ -37,10 +38,7 @@ export const useAuction = () => {
     (updatedAuction) => {
       const Auction = auctions.find((a) => a.id === updatedAuction.auction_id);
       if (!Auction) {
-        console.error(
-          "Auction not found for update:",
-          updatedAuction.auction_id
-        );
+        logger.error("Auction not found for update", updatedAuction.auction_id);
         return;
       }
       const upAuction = {
@@ -57,7 +55,7 @@ export const useAuction = () => {
 
   const setAuction = useCallback(
     (updatedAuction) => {
-      console.log("Updating auction:", updatedAuction);
+      logger.debug("Updating auction", updatedAuction);
 
       dispatch(updateAuction(updatedAuction));
     },
@@ -95,11 +93,10 @@ export const useAuction = () => {
 
   const placeBid = useCallback(async (bidAmount, auctionId) => {
     try {
-      const response = await placeAmountBid(auctionId, bidAmount);
+      await placeAmountBid(auctionId, bidAmount);
     } catch (error) {
-      console.error("Failed to send message:", error);
-
-      triggerFeedback(error.response.data, "error", 2000);
+      logger.error("Failed to place bid", error.message);
+      triggerFeedback(error.response?.data, "error", 2000);
     }
   }, []);
   return {

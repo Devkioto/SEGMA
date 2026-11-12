@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faHeart, faComment } from "@fortawesome/free-regular-svg-icons";
 import { faHeart as faHeartSolid, faEllipsisV, faTrash, faPencil } from "@fortawesome/free-solid-svg-icons";
@@ -6,12 +6,21 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useSelector } from "react-redux";
 import { addComment, deleteComment, updateComment } from "../services/postApi";
 
+const getCommentText = (comment) => comment.text ?? comment.comment ?? "";
+
+const getCommenterName = (comment) =>
+  comment.user?.name ||
+  comment.user?.full_name ||
+  [comment.user?.first_name, comment.user?.last_name].filter(Boolean).join(" ") ||
+  "Anonymous";
+
 const Galerie_Card = ({
   watchImg,
   ownerImg,
   title,
   ownerName,
   numLikes,
+  isLikedByUser = false,
   numComments,
   isPro,
   postId,
@@ -19,8 +28,9 @@ const Galerie_Card = ({
   comments = [],
 }) => {
   const [likes, setLikes] = useState(typeof numLikes === "number" ? numLikes : 0);
-  const [liked, setLiked] = useState(false);
+  const [liked, setLiked] = useState(Boolean(isLikedByUser));
   const [liking, setLiking] = useState(false);
+  const [likeError, setLikeError] = useState("");
   const [showComments, setShowComments] = useState(false);
   const [commentText, setCommentText] = useState("");
   const [commentsList, setCommentsList] = useState(comments);
@@ -34,17 +44,28 @@ const Galerie_Card = ({
   // Get current user from Redux
   const user = useSelector((state) => state.user?.user);
 
+  useEffect(() => {
+    setLikes(typeof numLikes === "number" ? numLikes : 0);
+    setLiked(Boolean(isLikedByUser));
+  }, [isLikedByUser, numLikes, postId]);
+
   const handleLikeClick = async (e) => {
     e.stopPropagation();
-    if (!onLike || !postId || liking) return;
+    if (!user || !onLike || !postId || liking) return;
     setLiking(true);
+    setLikeError("");
     try {
       const res = await onLike(postId);
-      const newCount = res?.data?.likes ?? likes + 1;
-      setLikes(newCount);
-      setLiked(true);
-    } catch (_) {}
-    setLiking(false);
+      const nextLiked = typeof res?.data?.liked === "boolean" ? res.data.liked : !liked;
+      const nextLikes = res?.data?.likes;
+      setLiked(nextLiked);
+      setLikes(typeof nextLikes === "number" ? nextLikes : Math.max(0, likes + (nextLiked ? 1 : -1)));
+    } catch (error) {
+      console.error("Failed to toggle post like:", error);
+      setLikeError(error.response?.data?.message || "Failed to update like. Please try again.");
+    } finally {
+      setLiking(false);
+    }
   };
 
   const handleSubmitComment = async () => {
@@ -78,6 +99,7 @@ const Galerie_Card = ({
         id: response.data?.id || Date.now(),
         text: commentText,
         user: {
+          id: user.id,
           name: user.full_name || user.first_name || "Anonymous",
           avatar: user.avatar || user.profile_img_url || user.profile_img,
         },
@@ -122,7 +144,7 @@ const Galerie_Card = ({
 
   const handleEditComment = (comment) => {
     setEditingCommentId(comment.id);
-    setEditingText(comment.text);
+    setEditingText(getCommentText(comment));
     setOpenMenuId(null);
   };
 
@@ -209,7 +231,9 @@ const Galerie_Card = ({
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           onClick={handleLikeClick}
-          disabled={!onLike || liking}
+          disabled={!user || !onLike || liking}
+          aria-pressed={liked}
+          title={!user ? "Log in to like this post" : undefined}
           className="flex-1 flex items-center justify-center gap-2 py-2 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50"
         >
           <FontAwesomeIcon
@@ -217,7 +241,7 @@ const Galerie_Card = ({
             icon={liked ? faHeartSolid : faHeart}
             style={liked ? { color: "#ef4444" } : { color: "#6B7280" }}
           />
-          <span className="text-gray-600">J'aime</span>
+          <span className="text-gray-600">{liked ? "Je n'aime plus" : "J'aime"}</span>
         </motion.button>
 
         <motion.button
@@ -233,6 +257,7 @@ const Galerie_Card = ({
           <span className="text-gray-600">Commenter</span>
         </motion.button>
       </div>
+      {likeError && <p role="alert" className="px-4 pt-2 text-sm text-red-600">{likeError}</p>}
 
       {/* Comments Section */}
       <AnimatePresence>
@@ -310,14 +335,14 @@ const Galerie_Card = ({
                     >
                       <img 
                         className="w-8 h-8 rounded-full object-cover" 
-                        src={comment.user?.avatar || ownerImg} 
-                        alt={comment.user?.name}
+                        src={comment.user?.avatar || comment.user?.profile_img_url || comment.user?.profile_img || ownerImg}
+                        alt={getCommenterName(comment)}
                       />
                       <div className="flex-1">
                         {editingCommentId === comment.id ? (
                           <div className="bg-gray-100 rounded-lg px-3 py-2 flex flex-col gap-2">
                             <p className="font-semibold text-sm text-gray-900">
-                              {comment.user?.name || "Anonymous"}
+                              {getCommenterName(comment)}
                             </p>
                             <textarea
                               value={editingText}
@@ -343,15 +368,17 @@ const Galerie_Card = ({
                         ) : (
                           <div className="bg-gray-100 rounded-lg px-3 py-2">
                             <p className="font-semibold text-sm text-gray-900">
-                              {comment.user?.name || "Anonymous"}
+                              {getCommenterName(comment)}
                             </p>
-                            <p className="text-sm text-gray-700">{comment.text}</p>
+                            <p className="text-sm text-gray-700">{getCommentText(comment)}</p>
                           </div>
                         )}
                       </div>
 
                       {/* 3-dots Menu Button */}
-                      {editingCommentId !== comment.id && (
+                      {user &&
+                        (user.is_admin || Number(comment.user?.id) === Number(user.id)) &&
+                        editingCommentId !== comment.id && (
                         <div className="relative">
                           <motion.button
                             whileHover={{ scale: 1.1 }}

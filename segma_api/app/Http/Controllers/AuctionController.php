@@ -9,6 +9,7 @@ use App\Models\Auction;
 use App\Models\Watch;
 use App\Services\ImageService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class AuctionController extends Controller
 {
@@ -132,6 +133,11 @@ class AuctionController extends Controller
         $auction->verified = true;
         $auction->save();
 
+        Log::channel('auction')->info('Auction verified', [
+            'auction_id' => $id,
+            'watch_id' => $auction->watch_id,
+        ]);
+
         return response()->json(new AuctionResource($auction));
     }
 
@@ -140,6 +146,10 @@ class AuctionController extends Controller
         $auction = Auction::findOrFail($id);
 
         if ($auction->stream_status !== 'live') {
+            Log::channel('auction')->warning('Bid rejected - auction not live', [
+                'auction_id' => $id,
+                'status' => $auction->stream_status,
+            ]);
             return response()->json([
                 'message' => 'Bidding is only allowed during a live auction.',
             ], 403);
@@ -155,6 +165,13 @@ class AuctionController extends Controller
             'current_bid' => $validated['bid'],
             'number_of_bids' => $auction->number_of_bids + 1,
             'winner_id' => $request->user()->id,
+        ]);
+
+        Log::channel('auction')->info('Bid placed', [
+            'auction_id' => $id,
+            'bid' => $validated['bid'],
+            'user_id' => $request->user()->id,
+            'total_bids' => $auction->number_of_bids,
         ]);
 
         broadcast(new BidPlaced($auction))->toOthers();

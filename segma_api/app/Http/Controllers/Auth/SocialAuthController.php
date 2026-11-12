@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\Controller;
 use App\Mail\WelcomeMail;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Password;
 
@@ -34,12 +35,19 @@ class SocialAuthController extends Controller
         );
 
         if ($user->password === null) {
-            Password::sendResetLink(['email' => $user->email]);
-            cookie()->queue(cookie('reset_email_sent', true, 5)); // expires in 5 minutes
+            try {
+                Password::sendResetLink(['email' => $user->email]);
+                cookie()->queue(cookie('reset_email_sent', true, 5));
+            } catch (\Throwable $e) {
+                Log::warning('Google login: failed to send reset link - ' . $e->getMessage());
+            }
         }
         if ($user->wasRecentlyCreated) {
-            // Send welcome mail
-            Mail::to($user->email)->send(new WelcomeMail($user));
+            try {
+                Mail::to($user->email)->send(new WelcomeMail($user));
+            } catch (\Throwable $e) {
+                Log::warning('Google login: failed to send welcome email - ' . $e->getMessage());
+            }
         }
 
         Auth::login($user);
@@ -68,12 +76,19 @@ class SocialAuthController extends Controller
         );
 
         if ($user->password === null) {
-            Password::sendResetLink(['email' => $user->email]);
-            cookie()->queue(cookie('reset_email_sent', true, 5)); // expires in 5 minutes
+            try {
+                Password::sendResetLink(['email' => $user->email]);
+                cookie()->queue(cookie('reset_email_sent', true, 5));
+            } catch (\Throwable $e) {
+                Log::warning('Facebook login: failed to send reset link - ' . $e->getMessage());
+            }
         }
         if ($user->wasRecentlyCreated) {
-            // Send welcome mail
-            Mail::to($user->email)->send(new WelcomeMail($user));
+            try {
+                Mail::to($user->email)->send(new WelcomeMail($user));
+            } catch (\Throwable $e) {
+                Log::warning('Facebook login: failed to send welcome email - ' . $e->getMessage());
+            }
         }
 
         Auth::login($user);

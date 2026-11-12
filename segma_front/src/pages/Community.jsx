@@ -145,6 +145,7 @@ const Community = () => {
                       title={post.title || "Post_Test_Hamza"}
                       ownerName={post.user?.full_name || post.user?.first_name || "Member"}
                       numLikes={post.likes || 0}
+                      isLikedByUser={post.is_liked_by_user}
                       numComments={post.comments?.length || 0}
                       isPro={post.user?.is_pro}
                       comments={post.comments || []}

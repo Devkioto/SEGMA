@@ -30,37 +30,30 @@ class WatchController extends Controller
         if ($request->has('type')) {
             $number = $request->input('number');
 
-            switch ($request->input('type')) {
-                case 'exclusive':
-                    $query = Watch::with([
-                        'categories' => fn($q) => $q->select('categories.id', 'categories.name'),
-                        'case_materials' => fn($q) => $q->select('case_materials.id', 'case_materials.material'),
-                        'watch_images' => fn($q) => $q->select('id', 'watch_id', 'image_path')->limit(3),
-                        'technical_data' => fn($q) => $q->select('id', 'watch_id', 'features', 'dial_color')
-                    ])->whereHas('categories', fn($q) => $q->where('name', 'Exclusive'));
-                    break;
+            $baseWith = [
+                'categories' => fn($q) => $q->select('categories.id', 'categories.name'),
+                'case_materials' => fn($q) => $q->select('case_materials.id', 'case_materials.material'),
+                'watch_images' => fn($q) => $q->select('id', 'watch_id', 'image_path')->limit(3),
+                'technical_data' => fn($q) => $q->select('id', 'watch_id', 'features', 'dial_color')
+            ];
 
-                case 'new':
-                    $query = Watch::with([
-                        'categories' => fn($q) => $q->select('categories.id', 'categories.name'),
-                        'case_materials' => fn($q) => $q->select('case_materials.id', 'case_materials.material'),
-                        'watch_images' => fn($q) => $q->select('id', 'watch_id', 'image_path')->limit(3),
-                        'technical_data' => fn($q) => $q->select('id', 'watch_id', 'features', 'dial_color')
-                    ])->where('release_date', '>=', now()->subYear());
-                    break;
+            $query = match ($request->input('type')) {
+                'exclusive' => Watch::with($baseWith)->whereHas('categories', fn($q) => $q->where('name', 'Exclusive')),
+                'new' => Watch::with($baseWith)->where('release_date', '>=', now()->subYear()),
+                'all' => Watch::with($baseWith),
+                default => null,
+            };
 
-                default:
-                    return response()->json(['message' => 'Invalid type provided'], 400);
+            if ($query === null) {
+                return response()->json(['message' => 'Invalid type provided'], 400);
             }
 
-            // Apply limit if specified
             if ($number !== null && strtolower($number) !== 'all') {
                 $query->limit((int)$number);
-            } else {
-                $query->paginate($limit);
+                return WatchResource::collection($query->get());
             }
 
-            return WatchResource::collection($query->get());
+            return WatchResource::collection($query->paginate($limit));
         }
 
         // Default: paginated list

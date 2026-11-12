@@ -6,39 +6,40 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFacebookF, faGoogle } from "@fortawesome/free-brands-svg-icons";
 import { useUser } from "../hooks/useUser";
 import { login } from "../services/authApi";
+import { useDispatch } from "react-redux";
+import { loginUser } from "../features/auth/authSlice";
 import useFeedback from "../hooks/useFeedback";
+import { logger } from "../utils/loggingService";
 function Login() {
   const segma_api_url = import.meta.env.VITE_API_URL;
   const [user, setuser] = useState({ email: "", password: "", remember: false });
-  const { updateUser } = useUser();
+  const dispatch = useDispatch();
   const navigate = useNavigate();
   const { triggerFeedback } = useFeedback();
 
   const handleLogin = async (e) => {
     e.preventDefault();
     try {
-      const res = await login(user);
-      if (res.status === 200) {
-        updateUser(res.data.user);
+      const result = await dispatch(loginUser(user)).unwrap();
+      if (result?.user) {
         navigate("/myprofile", { replace: true });
-      } else {
-        console.error("Login failed:", res.data.message);
       }
-    } catch (error) {
-      console.error("Login error:", error);
-      if (error.response && error.response.status === 422) {
+    } catch (err) {
+      logger.error("Login error", err);
+      const status = err?.response?.status || err?.status;
+      if (status === 422) {
         triggerFeedback({
           message: "Invalid credentials. Please try again.",
           type: "error",
         });
-      } else if (error.response && error.response.status === 403) {
+      } else if (status === 403) {
         triggerFeedback({
           message: "You are already logged in.",
           type: "error",
         });
       } else
         triggerFeedback({
-          message: error.message || "An unexpected error occurred.",
+          message: err.message || "An unexpected error occurred.",
           type: "error",
         });
     }

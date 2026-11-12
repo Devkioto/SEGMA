@@ -4,6 +4,7 @@ import { getCookie, deleteCookie } from "../utils/cookieUtils";
 import useFeedback from "../hooks/useFeedback";
 import fetchCsrf from "../utils/fetchCsrf";
 import { fetchUser } from "../features/user/userSlice";
+import { logger } from "../utils/loggingService";
 
 // Module-level guard: survives React Strict Mode double-mount and remounts in same page load
 let authBootstrapped = false;
@@ -32,7 +33,7 @@ const UserWatcher = () => {
           deleteCookie("reset_email_sent");
         }
       } catch (error) {
-        console.error("Bootstrap error:", error);
+        logger.error("Bootstrap error", error.message);
       }
     };
 

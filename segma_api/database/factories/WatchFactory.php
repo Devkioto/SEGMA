@@ -29,7 +29,8 @@ class WatchFactory extends Factory
             'description' => fake()->text(),
             'main_img' => fake()->imageUrl(),
             'serial_number' => fake()->unique()->word(),
-            'Size' => fake()->randomElement(['bald', 'discreet']),
+            'size' => fake()->randomElement(['bald', 'discreet']),
+            'gender' => fake()->numberBetween(0, 2),
         ];
     }
 }

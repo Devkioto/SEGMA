@@ -1,4 +1,4 @@
-import { CardElement, useStripe, useElements } from "@stripe/react-stripe-js";
+import { PaymentElement, useStripe, useElements } from "@stripe/react-stripe-js";
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { createPaymentIntent, confirmPayment } from "../../services/PaymentApi";
@@ -24,36 +24,32 @@ export default function PaymentPage() {
     setError("");
 
     try {
-      // 1. Create Payment Intent on backend
       const intent = await createPaymentIntent({
-        amount: Math.round(state.amount * 100), // in cents
+        amount: Math.round(state.amount * 100),
         currency: state.currency,
         email,
       });
 
-      // 2. Confirm payment with Stripe.js
-      const { error: stripeError, paymentIntent } = await stripe.confirmCardPayment(
-        intent.data.client_secret,
-        {
-          payment_method: {
-            card: elements.getElement(CardElement),
+      const { error: stripeError, paymentIntent } = await stripe.confirmPayment({
+        elements,
+        clientSecret: intent.data.client_secret,
+        confirmParams: {
+          payment_method_data: {
             billing_details: {
               email,
               name: billingName,
-              address: {
-                line1: billingAddress, // simplification; for full address use object
-              },
+              address: { line1: billingAddress },
             },
           },
-        }
-      );
+        },
+        redirect: "if_required",
+      });
 
       if (stripeError) throw stripeError;
 
-      // 3. Confirm payment on backend and save to DB
       await confirmPayment({
         payment_id: paymentIntent.id,
-        amount: paymentIntent.amount,      // already in cents
+        amount: paymentIntent.amount,
         currency: paymentIntent.currency,
         email: paymentIntent.receipt_email || email,
         status: paymentIntent.status,
@@ -76,7 +72,7 @@ export default function PaymentPage() {
     <>
     <BackButton className="absolute top-2 left-2" />
 
-    <div className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 max-w-md mx-auto p-4  bg-[#f5f5f5] shadow-md">
+    <div className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 max-w-md mx-auto p-4 bg-[#f5f5f5] shadow-md">
       <h1 className="text-2xl font-bold mb-4">Complete Payment</h1>
       <p className="text-lg mb-6">
         Total: {state.currency} {state.amount.toFixed(2)}
@@ -110,9 +106,7 @@ export default function PaymentPage() {
           required
         />
 
-        <div className="p-3 border rounded">
-          <CardElement options={{ hidePostalCode: true }} />
-        </div>
+        <PaymentElement />
 
         {error && <p className="text-red-500">{error}</p>}
 

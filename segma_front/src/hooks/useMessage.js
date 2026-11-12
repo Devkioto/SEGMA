@@ -4,6 +4,7 @@ import { useDispatch, useSelector, shallowEqual } from "react-redux";
 import { useCallback } from "react";
 import { fetchMessages, pushMessage } from "../features/messages/messageSlice";
 import { sendMessage } from "../services/messageApi";
+import { logger } from "../utils/loggingService";
 
 export const useMessage = () => {
   const dispatch = useDispatch();
@@ -33,9 +34,9 @@ export const useMessage = () => {
   const messageSent = useCallback(
    async (message , auction_id) => {
       try{
-        const response = await sendMessage(auction_id, message);
+        await sendMessage(auction_id, message);
       }catch (error) {
-        console.error("Failed to send message:", error);
+        logger.error("Failed to send message", error.message);
       }
     },
     []

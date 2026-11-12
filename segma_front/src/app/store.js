@@ -5,10 +5,11 @@ import watchReducer from "../features/watch/watchSlice";
 import auctionReducer from "../features/auction/auctionSlice";
 import feedbackReducer from "../features/feedback/feedbackSlice";
 import userReducer from "../features/user/userSlice";
+import authReducer from "../features/auth/authSlice";
 import dashboardReducer from "../features/user/dashboardSlice";
 import messageReducer  from "../features/messages/messageSlice";
+import { injectStore } from "../utils/storeInjector";
 
-// import productReducer from '../features/products/productSlice';
 export const store = configureStore({
   reducer: {
     cart: cartReducer,
@@ -17,8 +18,10 @@ export const store = configureStore({
     auction: auctionReducer,
     feedback: feedbackReducer,
     user: userReducer,
+    auth: authReducer,
     dashboard: dashboardReducer,
-    message:messageReducer
-    // products: productReducer,
+    message: messageReducer,
   },
 });
+
+injectStore(store);

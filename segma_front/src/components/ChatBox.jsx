@@ -5,6 +5,7 @@ import api from '../services/api';
 const ChatBox = () => {
   const [question, setQuestion] = useState('');
   const [answer, setAnswer] = useState('');
+  const [isWatchAnswer, setIsWatchAnswer] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [isOpen, setIsOpen] = useState(false);
@@ -81,7 +82,7 @@ const ChatBox = () => {
     setStartY(e.clientY);
     setScrollTop(messagesContainerRef.current.scrollTop);
     messagesContainerRef.current.style.cursor = 'grabbing';
-    messagesContainerRef.current.classList.add('no-select');
+    messagesContainerRef.current.classList.add('watch-chat-no-select');
   };
 
   // Handle mouse up to stop drag scroll
@@ -89,7 +90,7 @@ const ChatBox = () => {
     if (isDragging) {
       setIsDragging(false);
       messagesContainerRef.current.style.cursor = 'grab';
-      messagesContainerRef.current.classList.remove('no-select');
+      messagesContainerRef.current.classList.remove('watch-chat-no-select');
     }
   };
 
@@ -98,7 +99,7 @@ const ChatBox = () => {
     if (isDragging) {
       setIsDragging(false);
       messagesContainerRef.current.style.cursor = 'grab';
-      messagesContainerRef.current.classList.remove('no-select');
+      messagesContainerRef.current.classList.remove('watch-chat-no-select');
     }
   };
 
@@ -134,17 +135,20 @@ const ChatBox = () => {
     setLoading(true);
     setError('');
     setAnswer('');
+    setIsWatchAnswer(false);
 
     try {
-      const response = await api.post('/api/ask', { question });
-      
-      if (response.data.is_watch) {
-        setAnswer(response.data.answer);
-      } else {
-        setAnswer(`<div class="prose max-w-none p-4 bg-white rounded-lg shadow-sm">${response.data.answer}</div>`);
-      }
+      const response = await api.post('/api/ask', { question: question.trim() }, { timeout: 120000 });
+      setIsWatchAnswer(Boolean(response.data.is_watch));
+      setAnswer(response.data.answer);
     } catch (err) {
-      setError(err.response?.data?.error || 
+      const validationMessages = err.response?.data?.messages;
+      const validationError = validationMessages
+        ? Object.values(validationMessages).flat().find(Boolean)
+        : null;
+
+      setError(validationError ||
+              err.response?.data?.error ||
               err.response?.data?.message || 
               err.message || 
               'An error occurred');
@@ -159,24 +163,24 @@ const ChatBox = () => {
 
   return (
     <>
-      <style jsx>{`
-        .no-select {
+      <style>{`
+        .watch-chat-no-select {
           -webkit-user-select: none;
           -moz-user-select: none;
           -ms-user-select: none;
           user-select: none;
         }
-        .chat-messages {
+        .watch-chat-messages {
           cursor: grab;
         }
-        .chat-messages.grabbing {
+        .watch-chat-messages.grabbing {
           cursor: grabbing;
         }
-        .typing-indicator {
+        .watch-chat-typing-indicator {
           display: flex;
           padding: 8px;
         }
-        .typing-dot {
+        .watch-chat-typing-dot {
           width: 8px;
           height: 8px;
           margin: 0 2px;
@@ -241,7 +245,7 @@ const ChatBox = () => {
               onMouseLeave={handleMouseLeave}
               onMouseMove={handleMouseMove}
               onWheel={handleWheel}
-              className={`flex-1 overflow-y-auto p-4 chat-messages ${isDragging ? 'grabbing' : ''}`}
+              className={`flex-1 overflow-y-auto p-4 watch-chat-messages ${isDragging ? 'grabbing' : ''}`}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.2 }}
@@ -255,10 +259,15 @@ const ChatBox = () => {
                     animate="visible"
                     exit="hidden"
                   >
-                    <div 
-                      className="watch-response" 
-                      dangerouslySetInnerHTML={{ __html: answer }}
-                    />
+                    <div className="watch-response">
+                      {isWatchAnswer ? (
+                        <div dangerouslySetInnerHTML={{ __html: answer }} />
+                      ) : (
+                        <div className="prose max-w-none p-4 bg-white rounded-lg shadow-sm whitespace-pre-wrap">
+                          {answer}
+                        </div>
+                      )}
+                    </div>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -272,9 +281,9 @@ const ChatBox = () => {
                 >
                   <div className="bg-gray-100 text-gray-800 rounded-lg px-4 py-2">
                     <div className="flex items-center">
-                      <div className="typing-indicator">
+                      <div className="watch-chat-typing-indicator">
                         <motion.div 
-                          className="typing-dot"
+                          className="watch-chat-typing-dot"
                           animate={{ 
                             y: [0, -5, 0],
                             opacity: [0.4, 1, 0.4]
@@ -287,7 +296,7 @@ const ChatBox = () => {
                           }}
                         />
                         <motion.div 
-                          className="typing-dot"
+                          className="watch-chat-typing-dot"
                           animate={{ 
                             y: [0, -5, 0],
                             opacity: [0.4, 1, 0.4]
@@ -301,7 +310,7 @@ const ChatBox = () => {
                           }}
                         />
                         <motion.div 
-                          className="typing-dot"
+                          className="watch-chat-typing-dot"
                           animate={{ 
                             y: [0, -5, 0],
                             opacity: [0.4, 1, 0.4]

@@ -123,6 +123,22 @@ return [
             'handler' => NullHandler::class,
         ],
 
+        'auction' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/auction.log'),
+            'level' => 'info',
+            'days' => 90,
+            'replace_placeholders' => true,
+        ],
+
+        'payment' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/payment.log'),
+            'level' => 'info',
+            'days' => 365,
+            'replace_placeholders' => true,
+        ],
+
         'emergency' => [
             'path' => storage_path('logs/laravel.log'),
         ],

@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { getGalleryPosts } from "../../services/postApi";
+import { logger } from "../../utils/loggingService";
 
 export const fetchLastPosts = createAsyncThunk(
   "post/fetchLastPosts",
@@ -13,7 +14,7 @@ export const fetchLastPosts = createAsyncThunk(
         currentPage: 1,
       };
     } catch (error) {
-      console.error("Failed to fetch posts:", error);
+      logger.error("Failed to fetch posts", error.message);
       return thunkAPI.rejectWithValue(
         error.response?.data || "Failed to fetch posts"
       );
@@ -33,7 +34,7 @@ export const fetchMorePosts = createAsyncThunk(
         currentPage: page,
       };
     } catch (error) {
-      console.error("Failed to fetch more posts:", error);
+      logger.error("Failed to fetch more posts", error.message);
       return thunkAPI.rejectWithValue(
         error.response?.data || "Failed to fetch posts"
       );

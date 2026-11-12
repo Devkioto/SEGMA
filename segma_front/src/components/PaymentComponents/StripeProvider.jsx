@@ -1,14 +1,19 @@
 import { loadStripe } from "@stripe/stripe-js";
 import { Elements } from "@stripe/react-stripe-js";
 
-// ❌ Don't use process.env here
-// ✅ Use import.meta.env for Vite
-const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY);
+const publishableKey = import.meta.env.VITE_STRIPE_PUBLIC_KEY;
+const stripePromise = publishableKey ? loadStripe(publishableKey) : null;
 
 export default function StripeProvider({ children }) {
+  if (!stripePromise) {
+    return (
+      <div role="alert" className="p-6 text-center text-red-700">
+        Payments are unavailable. Configure VITE_STRIPE_PUBLIC_KEY in the frontend environment.
+      </div>
+    );
+  }
+
   return (
-    <Elements stripe={stripePromise}>
-      {children}
-    </Elements>
+    <Elements stripe={stripePromise}>{children}</Elements>
   );
 }

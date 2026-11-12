@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AIController;
 use App\Http\Controllers\AuctionController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\HealthController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\UserController;
 use App\Http\Resources\UserResource;
@@ -37,6 +38,10 @@ Route::get('auctions', [AuctionController::class, 'index']);
 Route::get('auctions/top', [AuctionController::class, 'top_auctions']);
 Route::get('/posts', [PostController::class, 'index']);
 
+Route::get('/health', HealthController::class);
+
+Route::post('/stripe/webhook', [PaymentController::class, 'handleWebhook']);
+
 Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::post('categories', [CategorieController::class, 'store']);
     Route::post('case_materials', [CaseMaterialController::class, 'store']);
@@ -60,6 +65,8 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::delete('/posts/{post}', [PostController::class, 'destroy']);
     // Comments
     Route::post('/posts/{post}/comments', [PostController::class, 'addComment']);
+    Route::put('/posts/{post}/comments/{comment}', [PostController::class, 'updateComment']);
+    Route::delete('/posts/{post}/comments/{comment}', [PostController::class, 'deleteComment']);
 
     // ----------------------
     Route::post('/orders', [OrderController::class, 'createOrder']);

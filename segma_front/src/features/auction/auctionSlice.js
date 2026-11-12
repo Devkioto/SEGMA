@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { getAuction, getAuctions, getTopAuctions } from "../../services/auctionApi";
+import { logger } from "../../utils/loggingService";
 
 // Async fetch
 export const fetchAuctions = createAsyncThunk(
@@ -11,7 +12,7 @@ export const fetchAuctions = createAsyncThunk(
       const auctionsData = response.data.data || response.data;
       return { auctions: Array.isArray(auctionsData) ? auctionsData : [] };
     } catch (error) {
-      console.error("Failed to fetch auctions:", error);
+      logger.error("Failed to fetch auctions", error.message);
       return thunkAPI.rejectWithValue(
         error.response?.data || "Failed to fetch auctions"
       );
@@ -28,7 +29,7 @@ export const fetchTopAuctions = createAsyncThunk(
       const auctionsData = response.data.data || response.data;
       return { auctions: Array.isArray(auctionsData) ? auctionsData : [] };
     } catch (error) {
-      console.error("Failed to fetch top auctions:", error);
+      logger.error("Failed to fetch top auctions", error.message);
       return thunkAPI.rejectWithValue(
         error.response?.data || "Failed to fetch auctions"
       );
@@ -43,7 +44,7 @@ export const fetchAuction = createAsyncThunk(
       const response = await getAuction(id);
       return { auction: response.data };
     } catch (error) {
-      console.error("Failed to fetch auction:", error);
+      logger.error("Failed to fetch auction", error.message);
       return thunkAPI.rejectWithValue(
         error.response?.data || "Failed to fetch auction"
       );

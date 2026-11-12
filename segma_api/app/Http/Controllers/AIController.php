@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use GuzzleHttp\Client;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use App\Models\Watch;
 
@@ -14,10 +14,8 @@ class AIController extends Controller
         try {
             // Validate the request
             $validated = $request->validate([
-                'question' => 'required|string|min:3'
+                'question' => 'required|string'
             ]);
-
-            Log::info('AI Controller - Received question: ' . $validated['question']);
 
             // First try to find a matching watch
             $watchData = $this->findWatchInQuestion($validated['question']);
@@ -33,43 +31,40 @@ class AIController extends Controller
 
             Log::info('No matching watch found, querying AI...');
 
-            $client = new Client([
-                'timeout' => 60,
-                'verify' => false // Only for development!
-            ]);
-
             // Strong system prompt to focus only on watches
             $systemPrompt = "You are an expert watch assistant. You ONLY answer questions about watches, 
                             watch brands, watch models, watch history, watch maintenance, and watch-related topics. 
                             If asked about anything else, politely respond that you can only discuss watches. 
-                            For watch models, provide technical specifications when available.";
+                            For watch models, provide technical specifications when available. Keep answers concise (about 80 words) unless asked for detail.";
 
-            $response = $client->post('https://openrouter.ai/api/v1/chat/completions', [
-                'json' => [
-                    'model' => 'deepseek/deepseek-r1:free',
-                    'messages' => [
-                        [
-                            'role' => 'system',
-                            'content' => $systemPrompt
-                        ],
-                        [
-                            'role' => 'user',
-                            'content' => $validated['question']
-                        ]
+            $ollamaUrl = rtrim(config('services.ollama.base_url'), '/');
+            $response = Http::timeout(120)->post($ollamaUrl . '/api/chat', [
+                'model' => config('services.ollama.model'),
+                'messages' => [
+                    [
+                        'role' => 'system',
+                        'content' => $systemPrompt
+                    ],
+                    [
+                        'role' => 'user',
+                        'content' => $validated['question']
                     ]
                 ],
-                'headers' => [
-                    'Authorization' => 'Bearer ' . env('OPENROUTER_API_KEY'),
-                    'HTTP-Referer' => env('APP_URL'),
-                    'X-Title' => env('APP_NAME', 'My AI App'),
-                    'Content-Type' => 'application/json',
-                ]
+                'think' => false,
+                'options' => [
+                    'num_predict' => 192,
+                ],
+                'stream' => false,
             ]);
+            $response->throw();
 
-            $data = json_decode($response->getBody(), true);
+            $answer = $response->json('message.content');
+            if (!is_string($answer) || trim($answer) === '') {
+                throw new \RuntimeException('Ollama returned an empty response.');
+            }
 
             return response()->json([
-                'answer' => $data['choices'][0]['message']['content'],
+                'answer' => $answer,
                 'is_watch' => false
             ]);
 

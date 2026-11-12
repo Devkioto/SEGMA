@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use App\Services\ImageService;
 
 class Post extends Model
@@ -26,6 +27,11 @@ class Post extends Model
     public function comments()
     {
         return $this->hasMany(PostComment::class);
+    }
+
+    public function likers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'post_likes')->withTimestamps();
     }
 };
 

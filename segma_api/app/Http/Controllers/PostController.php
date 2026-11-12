@@ -3,9 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Post;
+use App\Models\PostComment;
+use App\Models\Admin;
 use App\Services\ImageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Log;
 
 class PostController extends Controller
@@ -17,7 +20,7 @@ class PostController extends Controller
     public function index()
     {
         $limit = 10;
-        $posts = Post::with([
+        $posts = $this->postsWithLikeStatus()->with([
             // Include social/profile fields so User::profile_img_url can be computed
             'user' => fn($q) => $q->select('id', 'first_name', 'last_name', 'email', 'profile_img', 'google_id', 'facebook_id', 'is_pro', 'created_at'),
             'comments' => fn($q) => $q->latest()->limit(5),
@@ -30,7 +33,7 @@ class PostController extends Controller
     public function userPosts()
     {
         $limit = 15;
-        $posts = Post::where('user_id', Auth::id())
+        $posts = $this->postsWithLikeStatus()->where('user_id', Auth::id())
             ->with([
                 'user' => fn($q) => $q->select('id', 'first_name', 'last_name', 'email', 'profile_img', 'google_id', 'facebook_id', 'is_pro', 'created_at'),
                 'comments' => fn($q) => $q->latest()->limit(5),
@@ -43,7 +46,7 @@ class PostController extends Controller
     public function getUserPosts($userId)
     {
         $limit = 15;
-        $posts = Post::where('user_id', $userId)
+        $posts = $this->postsWithLikeStatus()->where('user_id', $userId)
             ->with([
                 'user' => fn($q) => $q->select('id', 'first_name', 'last_name', 'email', 'profile_img', 'google_id', 'facebook_id', 'is_pro', 'created_at'),
                 'comments' => fn($q) => $q->latest()->limit(5),
@@ -114,13 +117,70 @@ class PostController extends Controller
         return response()->json($comment, 201);
     }
 
-    /**
-     * Like a post (increments likes count).
-     */
-    public function like(Post $post)
+    public function updateComment(Request $request, Post $post, PostComment $comment)
     {
-        $post->increment('likes');
-        return response()->json(['likes' => $post->fresh()->likes]);
+        $this->authorizeCommentMutation($request, $post, $comment);
+
+        $validated = $request->validate([
+            'comment' => 'required|string|max:1000',
+        ]);
+
+        $comment->update($validated);
+        $comment->load('user');
+
+        return response()->json($comment);
+    }
+
+    public function deleteComment(Request $request, Post $post, PostComment $comment)
+    {
+        $this->authorizeCommentMutation($request, $post, $comment);
+        $comment->delete();
+
+        return response()->noContent();
+    }
+
+    private function authorizeCommentMutation(Request $request, Post $post, PostComment $comment): void
+    {
+        abort_unless((int) $comment->post_id === (int) $post->getKey(), 404);
+
+        $user = $request->user();
+        $isAdmin = Admin::where('email', $user->email)->exists();
+
+        abort_unless($comment->user_id === $user->getKey() || $isAdmin, 403);
+    }
+
+    private function postsWithLikeStatus()
+    {
+        return Post::query()->withExists([
+            'likers as is_liked_by_user' => fn($query) => $query->whereKey(Auth::id()),
+        ]);
+    }
+
+    public function like(Request $request, Post $post)
+    {
+        $userId = $request->user()->getKey();
+
+        $liked = DB::transaction(function () use ($post, $userId) {
+            $post = Post::query()
+                ->whereKey($post->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($post->likers()->whereKey($userId)->exists()) {
+                $post->likers()->detach($userId);
+                $post->decrement('likes');
+                return false;
+            }
+
+            $post->likers()->attach($userId);
+            $post->increment('likes');
+            return true;
+        });
+
+        return response()->json([
+            'liked' => $liked,
+            'likes' => $post->fresh()->likes,
+        ]);
     }
 }
 

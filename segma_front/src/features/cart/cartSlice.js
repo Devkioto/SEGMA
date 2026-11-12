@@ -5,6 +5,7 @@ import {
   getCartItemsFromCookie,
   syncCartCookie,
 } from "../../utils/cartUtils";
+import { logger } from "../../utils/loggingService";
 
 export const fetchCartItems = createAsyncThunk(
   "cart/fetchCartItems",
@@ -32,7 +33,7 @@ export const verifyCartItems = createAsyncThunk(
         total: calculateTotal(res.data.verified_items),
       };
     } catch (error) {
-      console.error("Cart verification error:", error.response?.data || error);
+      logger.error("Cart verification error", error.response?.data || error.message);
       return thunkAPI.rejectWithValue(
         error.response?.data?.message || "Failed to verify cart items."
       );
