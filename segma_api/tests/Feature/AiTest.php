@@ -11,6 +11,36 @@ class AiTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_ai_status_is_ready_when_the_configured_model_is_installed(): void
+    {
+        Http::fake([
+            'http://127.0.0.1:11434/api/tags' => Http::response([
+                'models' => [
+                    ['name' => 'qwen3:8b'],
+                ],
+            ]),
+        ]);
+
+        $this->getJson('/api/ask/status')
+            ->assertOk()
+            ->assertJson(['ready' => true]);
+    }
+
+    public function test_ai_status_is_not_ready_when_the_configured_model_is_missing(): void
+    {
+        Http::fake([
+            'http://127.0.0.1:11434/api/tags' => Http::response([
+                'models' => [
+                    ['name' => 'another-model:latest'],
+                ],
+            ]),
+        ]);
+
+        $this->getJson('/api/ask/status')
+            ->assertOk()
+            ->assertJson(['ready' => false]);
+    }
+
     public function test_ai_endpoint_rejects_empty_question(): void
     {
         $response = $this->postJson('/api/ask', [

@@ -3,12 +3,33 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use App\Models\Watch;
 
 class AIController extends Controller
 {
+    public function status()
+    {
+        $modelName = config('services.ollama.model');
+        $ollamaUrl = rtrim(config('services.ollama.base_url'), '/');
+
+        try {
+            $response = Http::timeout(3)->get($ollamaUrl . '/api/tags');
+            $models = $response->successful() ? $response->json('models', []) : [];
+            $ready = is_array($models) && collect($models)->contains(
+                static fn ($model) => is_array($model)
+                    && (($model['name'] ?? null) === $modelName
+                        || ($model['model'] ?? null) === $modelName)
+            );
+        } catch (ConnectionException $e) {
+            $ready = false;
+        }
+
+        return response()->json(['ready' => $ready]);
+    }
+
     public function ask(Request $request)
     {
         try {

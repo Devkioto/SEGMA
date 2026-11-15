@@ -29,8 +29,8 @@ html.lenis {
 }
 
 /* Optional: Improve scroll performance */
-html,
-body {
+html.lenis,
+html.lenis body {
   overscroll-behavior: none;
 }
 

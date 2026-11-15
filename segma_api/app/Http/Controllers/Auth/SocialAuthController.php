@@ -10,7 +10,6 @@ use App\Mail\WelcomeMail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Password;
 
 class SocialAuthController extends Controller
 {
@@ -34,14 +33,6 @@ class SocialAuthController extends Controller
             ]
         );
 
-        if ($user->password === null) {
-            try {
-                Password::sendResetLink(['email' => $user->email]);
-                cookie()->queue(cookie('reset_email_sent', true, 5));
-            } catch (\Throwable $e) {
-                Log::warning('Google login: failed to send reset link - ' . $e->getMessage());
-            }
-        }
         if ($user->wasRecentlyCreated) {
             try {
                 Mail::to($user->email)->send(new WelcomeMail($user));
@@ -75,14 +66,6 @@ class SocialAuthController extends Controller
             ]
         );
 
-        if ($user->password === null) {
-            try {
-                Password::sendResetLink(['email' => $user->email]);
-                cookie()->queue(cookie('reset_email_sent', true, 5));
-            } catch (\Throwable $e) {
-                Log::warning('Facebook login: failed to send reset link - ' . $e->getMessage());
-            }
-        }
         if ($user->wasRecentlyCreated) {
             try {
                 Mail::to($user->email)->send(new WelcomeMail($user));

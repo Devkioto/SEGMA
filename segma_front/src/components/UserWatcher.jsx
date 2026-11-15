@@ -1,7 +1,5 @@
 import { useEffect } from "react";
 import { useDispatch } from "react-redux";
-import { getCookie, deleteCookie } from "../utils/cookieUtils";
-import useFeedback from "../hooks/useFeedback";
 import fetchCsrf from "../utils/fetchCsrf";
 import { fetchUser } from "../features/user/userSlice";
 import { logger } from "../utils/loggingService";
@@ -10,7 +8,6 @@ import { logger } from "../utils/loggingService";
 let authBootstrapped = false;
 
 const UserWatcher = () => {
-  const { triggerFeedback } = useFeedback();
   const dispatch = useDispatch();
 
   useEffect(() => {
@@ -21,17 +18,6 @@ const UserWatcher = () => {
       try {
         await fetchCsrf();
         dispatch(fetchUser());
-
-        const resetEmailSent = decodeURIComponent(
-          getCookie("reset_email_sent") || ""
-        );
-
-        if (resetEmailSent) {
-          triggerFeedback({
-            message: "We have sent you an email to set a password.",
-          });
-          deleteCookie("reset_email_sent");
-        }
       } catch (error) {
         logger.error("Bootstrap error", error.message);
       }

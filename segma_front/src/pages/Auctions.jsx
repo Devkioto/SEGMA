@@ -3,12 +3,17 @@ import { motion } from "framer-motion";
 import Layout from "../components/Layout";
 import Active_showBtn from "../components/Active_showBtn";
 import Auction_Card from "../components/Auction_Card";
-import { getImage } from "../utils/imgUtils";
 import { useAuction } from "../hooks/useAuction";
 import Loading from "../components/Loading";
 import { formatCurrency } from "../utils/cartUtils";
 import { Outlet, useParams } from "react-router-dom";
 import { useAuctionTimer } from "../hooks/useAuctionTimer";
+
+const auctionShowcaseImages = [
+  "/auction_img/auction.png",
+  "/auction_img/auction2.jpg",
+  "/auction_img/auction_SimgO.webp",
+];
 
 const Auction_Show = ({
   id,
@@ -101,6 +106,7 @@ const Auctions = () => {
     handleConditionChange,
     handleResetFilters: resetAuctionFilters,
   } = useAuction();
+  const slideCount = topAuctions.length || auctionShowcaseImages.length;
 
   const handleResetFilters = () => {
     resetAuctionFilters();
@@ -113,22 +119,23 @@ const Auctions = () => {
     setIsDragging(false);
     if (info.offset.x > 50) {
       // Swiped right
-      setActiveIndex((prev) => (prev - 1 + 3) % 3);
+      setActiveIndex((prev) => (prev - 1 + slideCount) % slideCount);
     } else if (info.offset.x < -50) {
       // Swiped left
-      setActiveIndex((prev) => (prev + 1) % 3);
+      setActiveIndex((prev) => (prev + 1) % slideCount);
     }
   };
 
   useEffect(() => {
+    setActiveIndex((current) => current % slideCount);
     const interval = setInterval(() => {
       if (!isDragging) {
-        setActiveIndex((prev) => (prev + 1) % 3);
+        setActiveIndex((prev) => (prev + 1) % slideCount);
       }
     }, 5000);
 
     return () => clearInterval(interval);
-  }, [isDragging]);
+  }, [isDragging, slideCount]);
 
   useEffect(() => {
     handleBrandChange(selectedBrands);
@@ -147,7 +154,7 @@ const Auctions = () => {
           className="w-full h-[500px] rounded-lg relative overflow-hidden"
           ref={sliderRef}>
           <div className="h-2.5 w-[52px] flex justify-between items-center absolute bottom-8 left-1/2 -translate-x-1/2 z-40">
-            {[0, 1, 2].map((i) => (
+            {Array.from({ length: slideCount }, (_, i) => (
               <Active_showBtn
                 key={i}
                 active={activeIndex === i}
@@ -155,21 +162,41 @@ const Auctions = () => {
               />
             ))}
           </div>
-          {topAuctions.map((auction, index) => (
-            <Auction_Show
-              key={auction.id}
-              id={auction.id}
-              title={auction.watch.title}
-              cBid={auction.current_bid}
-              tRemainig={auction.ends_at}
-              auctionImg={auction.background_image_url || "/auction_img/default.png"}
-              index={index}
-              activeIndex={activeIndex}
-              dragConstraints={sliderRef}
-              onDragEnd={handleDragEnd}
-              onDragStart={() => setIsDragging(true)}
-            />
-          ))}
+          {topAuctions.length > 0 ? (
+            topAuctions.map((auction, index) => (
+              <Auction_Show
+                key={auction.id}
+                id={auction.id}
+                title={auction.watch.title}
+                cBid={auction.current_bid}
+                tRemainig={auction.ends_at}
+                auctionImg={auction.background_image_url || auctionShowcaseImages[index % auctionShowcaseImages.length]}
+                index={index}
+                activeIndex={activeIndex}
+                dragConstraints={sliderRef}
+                onDragEnd={handleDragEnd}
+                onDragStart={() => setIsDragging(true)}
+              />
+            ))
+          ) : (
+            <motion.div
+              key={activeIndex}
+              className="absolute inset-0"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.5 }}
+            >
+              <img
+                className="h-full w-full object-cover object-center brightness-50"
+                src={auctionShowcaseImages[activeIndex]}
+                alt="Featured watch"
+              />
+              <div className="absolute inset-0 flex flex-col justify-center p-8 text-white">
+                <h2 className="text-4xl font-bold">Watch Auctions</h2>
+                <p className="mt-3 text-lg">New auctions will appear here when available.</p>
+              </div>
+            </motion.div>
+          )}
         </div>
 
         {/* Filters + Auction Cards */}

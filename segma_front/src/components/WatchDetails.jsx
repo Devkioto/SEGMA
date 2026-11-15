@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useLayoutEffect, useState, useRef } from "react";
 import { useParams, useLocation, Link, useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -82,14 +82,17 @@ function WatchDetails() {
   const { watch, loading, error, watchFetched } = useWatch();
   const { watches } = useWatch();
   const { addItem } = useCart();
-  const [showAnimatedImage, setShowAnimatedImage] = useState(true);
+  const [showAnimatedImage, setShowAnimatedImage] = useState(
+    Boolean(state?.rect && state?.src)
+  );
+  const [transitionTarget, setTransitionTarget] = useState(null);
   const [mainImageLoaded, setMainImageLoaded] = useState(false);
   const [additionalImagesLoaded, setAdditionalImagesLoaded] = useState(0);
   const [zoomedImage, setZoomedImage] = useState(null);
   const [isZoomed, setIsZoomed] = useState(false);
   const zoomContainerRef = useRef(null);
   const zoomImageRef = useRef(null);
-  const animationCompleteRef = useRef(false);
+  const mainImageContainerRef = useRef(null);
   const [hovered, setHovered] = useState(false);
   const { isFavorite, toggleItem } = useDashboard();
 
@@ -105,6 +108,22 @@ function WatchDetails() {
       watchFetched(id);
     }
   }, [id, watchFetched]);
+
+  useLayoutEffect(() => {
+    if (!state?.rect || !state?.src || !mainImageContainerRef.current) {
+      setTransitionTarget(null);
+      setShowAnimatedImage(false);
+      return;
+    }
+
+    const rect = mainImageContainerRef.current.getBoundingClientRect();
+    setTransitionTarget({
+      top: rect.top,
+      left: rect.left,
+      width: rect.width,
+      height: rect.height,
+    });
+  }, [id, state?.rect, state?.src]);
 
   // Preload images when watch data is available
   useEffect(() => {
@@ -126,7 +145,6 @@ function WatchDetails() {
   }, [watch]);
 
   const handleAnimationComplete = () => {
-    animationCompleteRef.current = true;
     setShowAnimatedImage(false);
   };
 
@@ -208,43 +226,38 @@ function WatchDetails() {
     <Layout>
       {/* Animated flying image that disappears after animation */}
       <AnimatePresence>
-        {showAnimatedImage && state?.rect && (
+        {showAnimatedImage && state?.rect && transitionTarget && (
           <motion.img
             key="animated-image"
             src={src}
             initial={{
-              top: rect?.top || 0,
-              left: rect?.left || 0,
-              width: rect?.width || 100,
-              height: "auto",
-              position: "fixed",
-              zIndex: 1000,
+              top: rect.top,
+              left: rect.left,
+              width: rect.width,
+              height: rect.height,
             }}
             animate={{
-              top: window.innerWidth <= 768 ? "50%" : "20%",
-              left: window.innerWidth <= 768 ? "50%" : "17%",
-              x: window.innerWidth <= 768 ? "-50%" : 0,
-              y: window.innerWidth <= 768 ? "-50%" : 0,
-              width:
-                window.innerWidth <= 768
-                  ? Math.min(400, window.innerWidth * 0.8)
-                  : 400,
-              height: "auto",
+              top: transitionTarget.top,
+              left: transitionTarget.left,
+              width: transitionTarget.width,
+              height: transitionTarget.height,
               borderRadius: 16,
             }}
             exit={{
               opacity: 0,
-              transition: { duration: 0.5 }
+              transition: { duration: 0.2 }
             }}
             transition={{
               type: "spring",
-              stiffness: 100,
-              damping: 10,
-              mass: 0.5,
+              stiffness: 160,
+              damping: 24,
+              mass: 0.8,
             }}
             style={{ 
-              objectFit: 'cover',
-              willChange: 'transform',
+              position: "fixed",
+              zIndex: 1000,
+              objectFit: "contain",
+              willChange: "top, left, width, height",
             }}
             onAnimationComplete={handleAnimationComplete}
           />
@@ -295,6 +308,7 @@ function WatchDetails() {
               {/* Main Image Container */}
               <div
                 className="h-[400px] w-[400px] flex items-center justify-center relative"
+                ref={mainImageContainerRef}
                 style={{
                   visibility: showAnimatedImage ? "hidden" : "visible",
                   opacity: showAnimatedImage ? 0 : 1,
@@ -515,7 +529,12 @@ function WatchDetails() {
                         const rect = img.getBoundingClientRect();
                         navigate(`/details/${similarWatch.id}`, {
                           state: {
-                            rect,
+                            rect: {
+                              top: rect.top,
+                              left: rect.left,
+                              width: rect.width,
+                              height: rect.height,
+                            },
                             src: similarWatch.main_img,
                             name: similarWatch.title,
                             price: similarWatch.price

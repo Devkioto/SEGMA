@@ -11,6 +11,7 @@ import SmoothCursor from "./components/SmoothCursor";
 import StripeProvider from "./components/PaymentComponents/StripeProvider";
 import ErrorBoundary from "./components/ErrorBoundary";
 import Loading from "./components/Loading";
+import Catalogue from "./pages/Catalogue";
 
 const Home = React.lazy(() => import("./pages/Home"));
 const Community = React.lazy(() => import("./pages/Community"));
@@ -24,7 +25,6 @@ const WatchDetails = React.lazy(() => import("./components/WatchDetails"));
 const AdminDashboard = React.lazy(() => import("./pages/Admin/AdminDashboard"));
 const Login = React.lazy(() => import("./components/Login"));
 const SignUpForm = React.lazy(() => import("./components/SignUpForm"));
-const Catalogue = React.lazy(() => import("./pages/Catalogue"));
 const ResetPassword = React.lazy(() => import("./pages/ResetPassword"));
 const ForgetPassword = React.lazy(() => import("./pages/ForgetPassword"));
 const Profile = React.lazy(() => import("./pages/Profile"));
@@ -51,16 +51,22 @@ function App() {
         <Feedback />
         <AnimatePresence>
           <SmoothCursor key={0} />
-          <Suspense fallback={<Loading />}>
+          <Suspense
+            fallback={
+              <div className="fixed inset-0 z-50 flex items-center justify-center">
+                <Loading />
+              </div>
+            }
+          >
             <Routes key={1}>
               <Route path="/" element={<Home />} />
+              <Route path="/catalogue" element={<Catalogue />} />
               <Route path="details/:id" element={<WatchDetails />} />
               <Route path="/community" element={<Community />} />
               <Route path="/auctions" element={<Auctions />}>
                 <Route path=":id" element={<Stream />} />
               </Route>
               <Route path="/model" element={<Model />} />
-              <Route path="/catalogue" element={<Catalogue />} />
               <Route path="/about_us" element={<AboutUs />} />
               <Route path="/mycart" element={<Cart />} />
               <Route

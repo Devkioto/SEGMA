@@ -12,7 +12,6 @@ function Catalogue() {
   const [filteredWatches, setFilteredWatches] = useState([]);
   const [orderBy, setOrderBy] = useState("");
   const { watches, allWatchesFetched } = useWatch();
-  const [showFilters, setShowFilters] = useState(false);
   const [isLoadingFilters, setIsLoadingFilters] = useState(true);
 
   const [filters, setFilters] = useState({
@@ -100,13 +99,6 @@ function Catalogue() {
     };
 
     fetchFilterData();
-
-    // Show filters after 2 seconds
-    const filterTimer = setTimeout(() => {
-      setShowFilters(true);
-    }, 2800);
-
-    return () => clearTimeout(filterTimer);
   }, []);
   console.log(categories);
   useEffect(() => {
@@ -176,7 +168,7 @@ function Catalogue() {
         <motion.div
           className="w-full pr-10 pl-10 mt-3 z-10 h-auto lg:w-1/4 shadow-lg shadow-right bg-[#f5f5f5]"
           initial="hidden"
-          animate={showFilters ? "visible" : "hidden"}
+          animate="visible"
           variants={containerVariants}>
           <div className="flex items-center justify-between mb-4">
             <motion.h2 className="text-xl font-bold" variants={itemVariants}>
@@ -409,7 +401,7 @@ function Catalogue() {
                 </motion.p>
               </motion.div>
             ) : (
-              <Watch WatchList={filteredWatches} />
+              <Watch WatchList={filteredWatches} revealImagesSequentially />
             )}
           </AnimatePresence>
 

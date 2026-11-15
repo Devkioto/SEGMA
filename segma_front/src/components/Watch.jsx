@@ -24,23 +24,47 @@ function useIsMobile(threshold = 800) {
   return isMobile;
 }
 
-function Watch({ WatchList, title, subtitle }) {
+function Watch({ WatchList, title, subtitle, revealImagesSequentially = false }) {
   const navigate = useNavigate();
   const isMobile = useIsMobile();
   const displayedWatches = useMemo(() => WatchList, [WatchList]);
+  const [readyImageKeys, setReadyImageKeys] = useState(() => new Set());
+  const [revealedImageKeys, setRevealedImageKeys] = useState(() => new Set());
+  const [nextImageIndex, setNextImageIndex] = useState(0);
+  const imageSequenceKeys = displayedWatches.map(
+    (item, index) => `${item.id ?? index}:${item.main_img}`
+  );
+  const imageSequenceSignature = JSON.stringify(imageSequenceKeys);
+  const nextImageKey = imageSequenceKeys[nextImageIndex];
+  const nextImageReady = nextImageKey
+    ? readyImageKeys.has(nextImageKey)
+    : false;
 
-  const fadeInUp = useMemo(() => ({
-    hidden: { opacity: 0, y: 40 },
-    visible: (custom) => ({
-      opacity: 1,
-      y: 0,
-      transition: {
-        delay: custom * 0.1,
-        duration: 0.6,
-        ease: 'easeOut',
-      },
-    }),
-  }), []);
+  useEffect(() => {
+    if (revealImagesSequentially) {
+      setRevealedImageKeys(new Set());
+      setNextImageIndex(0);
+    }
+  }, [imageSequenceSignature, revealImagesSequentially]);
+
+  useEffect(() => {
+    if (!revealImagesSequentially || !nextImageReady) {
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      setRevealedImageKeys((keys) => new Set(keys).add(nextImageKey));
+      setNextImageIndex((index) => index + 1);
+    }, nextImageIndex === 0 ? 0 : 250);
+
+    return () => clearTimeout(timer);
+  }, [
+    imageSequenceSignature,
+    nextImageIndex,
+    nextImageKey,
+    nextImageReady,
+    revealImagesSequentially,
+  ]);
 
   const handleWatchClick = (e, item) => {
     const img = e.currentTarget.querySelector('img');
@@ -48,7 +72,12 @@ function Watch({ WatchList, title, subtitle }) {
     
     navigate(`/details/${item.id}`, {
       state: {
-        rect,
+        rect: {
+          top: rect.top,
+          left: rect.left,
+          width: rect.width,
+          height: rect.height,
+        },
         src: item.main_img,
         name: item.title,
         price: item.price
@@ -83,35 +112,56 @@ function Watch({ WatchList, title, subtitle }) {
         </motion.div>
       )}
 
-      {displayedWatches.map((item, index) => (
-        <motion.div
-          key={item.id || index}
-          className="cursor-pointer h-auto w-[190px] justify-self-center group"
-          id="exclusive__watch__card"
-          custom={index}
-          variants={fadeInUp}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.3 }}
-          onClick={(e) => handleWatchClick(e, item)}
-        >
-          <img
-            src={item.main_img}
-            loading="lazy"
-            style={{width: '200px', height: '200px'}}
-            className="w-auto h-auto transition duration-300 ease-in-out group-hover:scale-110 watch__img"
-            alt={item.title}
-          />
-          <br />
+      {displayedWatches.map((item, index) => {
+        const imageKey = imageSequenceKeys[index];
+        const imageRevealed =
+          !revealImagesSequentially || revealedImageKeys.has(imageKey);
 
-          <p className={`w-full  text-center transition-transform duration-300 ease-in-out group-hover:scale-110 ${item.title.length > 20 ? 'text-sm' : 'text-lg'} font-semibold text-gray-600`}>
-            {item.title}
-          </p>
-          <p className="text-gray-600 text-lg text-center transition-transform duration-300 ease-in-out group-hover:scale-110">
-            {formatCurrency(item.price)} 
-          </p>
-        </motion.div>
-      ))}
+        const markImageReady = () => {
+          if (revealImagesSequentially) {
+            setReadyImageKeys((keys) => new Set(keys).add(imageKey));
+          }
+        };
+
+        return (
+          <div
+            key={item.id || index}
+            className="cursor-pointer h-auto w-[190px] justify-self-center group"
+            id="exclusive__watch__card"
+            onClick={(e) => handleWatchClick(e, item)}
+          >
+            <motion.img
+              src={item.main_img}
+              style={{
+                width: '200px',
+                height: '200px',
+                visibility: imageRevealed ? 'visible' : 'hidden',
+              }}
+              initial={revealImagesSequentially ? { opacity: 0 } : false}
+              animate={
+                revealImagesSequentially
+                  ? { opacity: imageRevealed ? 1 : 0 }
+                  : undefined
+              }
+              transition={revealImagesSequentially ? { duration: 0.25 } : undefined}
+              onLoad={markImageReady}
+              onError={markImageReady}
+              className="w-auto h-auto transition duration-300 ease-in-out group-hover:scale-110 watch__img"
+              alt={item.title}
+            />
+            <br />
+
+            <div style={{ visibility: imageRevealed ? 'visible' : 'hidden' }}>
+              <p className="w-full text-center text-sm font-semibold text-gray-500">
+                {item.title}
+              </p>
+              <p className="text-gray-500 text-sm text-center">
+                {formatCurrency(item.price)}
+              </p>
+            </div>
+          </div>
+        );
+      })}
     </motion.div>
   );
 }

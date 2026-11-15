@@ -9,6 +9,7 @@ const ChatBox = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [isOpen, setIsOpen] = useState(false);
+  const [assistantReady, setAssistantReady] = useState(false);
   
   // Drag scroll state
   const [isDragging, setIsDragging] = useState(false);
@@ -76,6 +77,30 @@ const ChatBox = () => {
     scrollToBottom();
   }, [answer]);
 
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    let active = true;
+    const checkAssistantStatus = async () => {
+      try {
+        const response = await api.get('/api/ask/status', { timeout: 5000 });
+        if (active) {
+          setAssistantReady(response.data.ready === true);
+        }
+      } catch {
+        if (active) setAssistantReady(false);
+      }
+    };
+
+    checkAssistantStatus();
+    const intervalId = window.setInterval(checkAssistantStatus, 30000);
+
+    return () => {
+      active = false;
+      window.clearInterval(intervalId);
+    };
+  }, [isOpen]);
+
   // Handle mouse down for drag scroll
   const handleMouseDown = (e) => {
     setIsDragging(true);
@@ -142,6 +167,9 @@ const ChatBox = () => {
       setIsWatchAnswer(Boolean(response.data.is_watch));
       setAnswer(response.data.answer);
     } catch (err) {
+      if (!err.response || err.response.status >= 500) {
+        setAssistantReady(false);
+      }
       const validationMessages = err.response?.data?.messages;
       const validationError = validationMessages
         ? Object.values(validationMessages).flat().find(Boolean)
@@ -159,6 +187,13 @@ const ChatBox = () => {
 
   const toggleChat = () => {
     setIsOpen(!isOpen);
+  };
+
+  const handleQuestionKeyDown = (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      e.currentTarget.form?.requestSubmit();
+    }
   };
 
   return (
@@ -224,7 +259,17 @@ const ChatBox = () => {
               animate={{ opacity: 1 }}
               transition={{ delay: 0.1 }}
             >
-              <h3 className="font-medium">Watch Assistant</h3>
+              <div className="flex items-center gap-2">
+                <h3 className="font-medium">Watch Assistant</h3>
+                <span
+                  className={`h-2.5 w-2.5 rounded-full ${
+                    assistantReady ? 'bg-green-400' : 'bg-gray-400'
+                  }`}
+                  role="status"
+                  aria-label={assistantReady ? 'Assistant ready' : 'Assistant unavailable'}
+                  title={assistantReady ? 'Assistant ready' : 'Assistant unavailable'}
+                />
+              </div>
               <motion.button 
                 onClick={toggleChat}
                 className="text-white hover:text-gray-200 focus:outline-none"
@@ -344,6 +389,7 @@ const ChatBox = () => {
                   <motion.textarea
                     value={question}
                     onChange={(e) => setQuestion(e.target.value)}
+                    onKeyDown={handleQuestionKeyDown}
                     placeholder="Ask about any watch..."
                     className="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#c40d2e] focus:border-transparent transition-all"
                     rows={3}
