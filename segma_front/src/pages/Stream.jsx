@@ -33,7 +33,7 @@ const Stream = () => {
   if (loading || !auction) {
     
     return (
-      <Layout>
+      <Layout hideFooter>
         <div className="flex items-center justify-center h-screen">
           <Loading />
         </div>
@@ -57,7 +57,7 @@ const Stream = () => {
   };
 
   return (
-    <Layout>
+    <Layout hideFooter>
       <AuctionBroadcast auctionId={auction.id} />
       <div className="flex flex-col items-center gap-8 p-8 relative top-10">
         <div className="w-full  flex flex-wrap rounded-lg overflow-hidden shadow-lg">

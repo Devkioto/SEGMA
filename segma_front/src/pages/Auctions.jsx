@@ -147,7 +147,7 @@ const Auctions = () => {
     return <Outlet />;
   }
   return (
-    <Layout>
+    <Layout hideFooter>
       <div className="flex flex-col items-center gap-8 p-8 relative top-10">
         {/* Carousel / Showcases */}
         <div

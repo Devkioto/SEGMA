@@ -7,9 +7,42 @@ use Illuminate\Http\Request;
 use App\Models\Order;
 use App\Models\Watch;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class OrderController extends Controller
 {
+    public function adminIndex()
+    {
+        $orders = Order::with([
+            'watches' => fn($query) => $query->withPivot('price', 'quantity'),
+            'user',
+            'payment',
+        ])->latest()->paginate(25);
+
+        return response()->json(OrderResource::collection($orders));
+    }
+
+    public function updateFulfillment(Request $request, $orderId)
+    {
+        $validated = $request->validate([
+            'fulfillment_status' => [
+                'required',
+                Rule::in(['unfulfilled', 'processing', 'shipped', 'delivered', 'cancelled']),
+            ],
+        ]);
+
+        $order = Order::findOrFail($orderId);
+        $order->update($validated);
+
+        return response()->json([
+            'order' => $order->fresh()->load([
+                'watches' => fn($query) => $query->withPivot('price', 'quantity'),
+                'user',
+                'payment',
+            ]),
+        ]);
+    }
+
     // Create order with status 'pending' and order items
     public function createOrder(Request $request)
     {

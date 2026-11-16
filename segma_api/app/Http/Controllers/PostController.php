@@ -30,6 +30,17 @@ class PostController extends Controller
         return response()->json($posts);
     }
 
+    public function adminIndex()
+    {
+        $posts = Post::with([
+            'user:id,first_name,last_name,profile_img,google_id,facebook_id',
+            'comments' => fn($query) => $query->latest(),
+            'comments.user:id,first_name,last_name,profile_img,google_id,facebook_id',
+        ])->latest()->paginate(20);
+
+        return response()->json($posts);
+    }
+
     public function userPosts()
     {
         $limit = 15;

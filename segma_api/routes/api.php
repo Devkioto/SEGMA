@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AIController;
 use App\Http\Controllers\AuctionController;
+use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\MessageController;
@@ -44,8 +45,6 @@ Route::get('/health', HealthController::class);
 Route::post('/stripe/webhook', [PaymentController::class, 'handleWebhook']);
 
 Route::group(['middleware' => ['auth:sanctum']], function () {
-    Route::post('categories', [CategorieController::class, 'store']);
-    Route::post('case_materials', [CaseMaterialController::class, 'store']);
     Route::get('/users', [UserController::class, 'index']);
     Route::post('/watches', [WatchController::class, 'store']);
     Route::put('watches/{id}', [WatchController::class, 'update']);
@@ -56,6 +55,16 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::get('/auctions/{auction}/messages', [MessageController::class, 'index']);
     Route::post('/messages', [MessageController::class, 'store']);
     Route::middleware('admin')->group(function () {
+        Route::get('admin/dashboard', [AdminDashboardController::class, 'stats']);
+        Route::get('admin/orders', [OrderController::class, 'adminIndex']);
+        Route::patch('admin/orders/{order}/fulfillment', [OrderController::class, 'updateFulfillment']);
+        Route::post('admin/categories', [CategorieController::class, 'store']);
+        Route::delete('admin/categories/{category}', [CategorieController::class, 'destroy']);
+        Route::post('admin/case-materials', [CaseMaterialController::class, 'store']);
+        Route::delete('admin/case-materials/{caseMaterial}', [CaseMaterialController::class, 'destroy']);
+        Route::get('admin/posts', [PostController::class, 'adminIndex']);
+        Route::delete('admin/posts/{post}', [PostController::class, 'destroy']);
+        Route::delete('admin/posts/{post}/comments/{comment}', [PostController::class, 'deleteComment']);
         Route::post('auctions', [AuctionController::class, 'store'])->middleware('watch.not.in.auction');
         Route::post('auctions/{id}/verify', [AuctionController::class, 'verify']);
         Route::post('auctions/{id}/start', [AuctionController::class, 'setAuctionStreamLive']);

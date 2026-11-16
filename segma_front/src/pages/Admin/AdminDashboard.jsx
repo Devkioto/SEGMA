@@ -1,13 +1,24 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faPlus, faUsers, faTachometerAlt, faGavel } from "@fortawesome/free-solid-svg-icons";
+import {
+  faPlus,
+  faUsers,
+  faTachometerAlt,
+  faGavel,
+  faShoppingCart,
+  faTags,
+  faComments,
+} from "@fortawesome/free-solid-svg-icons";
 import Layout from "../../components/Layout";
 import AdminSidebar from "../../components/AdminComponents/AdminSidebar";
 import DashboardOverview from "../../components/AdminComponents/DashboardOverview";
 import WatchManagement from "../../components/AdminComponents/WatchManagement";
 import UserManagement from "../../components/AdminComponents/UserManagement";
 import AuctionManagement from "../../components/AdminComponents/AuctionManagement";
+import OrderManagement from "../../components/AdminComponents/OrderManagement";
+import CatalogueOptionsManagement from "../../components/AdminComponents/CatalogueOptionsManagement";
+import CommunityModeration from "../../components/AdminComponents/CommunityModeration";
 import "./AdminDashboard.css";
 
 function AdminDashboard() {
@@ -29,6 +40,21 @@ function AdminDashboard() {
       icon: faGavel,
       component: <AuctionManagement />,
     },
+    orders: {
+      label: "Orders",
+      icon: faShoppingCart,
+      component: <OrderManagement />,
+    },
+    catalogueOptions: {
+      label: "Catalogue Options",
+      icon: faTags,
+      component: <CatalogueOptionsManagement />,
+    },
+    community: {
+      label: "Community",
+      icon: faComments,
+      component: <CommunityModeration />,
+    },
     users: {
       label: "Users",
       icon: faUsers,
@@ -37,7 +63,7 @@ function AdminDashboard() {
   };
 
   return (
-    <Layout>
+    <Layout hideFooter>
       <div className="flex min-h-screen bg-gray-50 mt-14">
         {/* Sidebar */}
         <AdminSidebar activeSection={activeSection} setActiveSection={setActiveSection} />

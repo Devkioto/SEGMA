@@ -6,7 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 
 class Order extends Model
 {
-    protected $fillable = ['user_id', 'status', 'shipping_address'];
+    protected $fillable = [
+        'user_id',
+        'status',
+        'fulfillment_status',
+        'shipping_address',
+    ];
 
     public function watches()
     {

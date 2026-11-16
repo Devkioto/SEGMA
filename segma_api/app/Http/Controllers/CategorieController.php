@@ -20,5 +20,20 @@ class CategorieController extends Controller
 
         return response()->json($category, 201);
     }
+
+    public function destroy($id)
+    {
+        $category = Category::findOrFail($id);
+
+        if ($category->watches()->exists()) {
+            return response()->json([
+                'message' => 'This category is assigned to watches and cannot be deleted.',
+            ], 409);
+        }
+
+        $category->delete();
+
+        return response()->noContent();
+    }
 }
 // fonction indix provide us  id and name
