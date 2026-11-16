@@ -26,10 +26,14 @@ const AuctionBroadcast = ({ auctionId }) => {
      setAuction(e.auction);
     });
 
+    channel.listen("AuctionEnded", (e) => {
+      if (e.auction) setAuction(e.auction);
+    });
+
     return () => {
       echo.leave(channelName); // Correct method is `leave`, not `leaveChannel`
     };
-  }, [auctionId]);
+  }, [auctionId, appendMessage, setAuction, updateAuctionBid]);
 
   return null; // or render UI if needed
 };

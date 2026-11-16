@@ -46,8 +46,10 @@ class WatchResource extends JsonResource
             'watch_videos' => $this->watch_videos->pluck('video_url'),
             'technical_data' => optional($this->technical_data)
                 ->makeHidden(['id', 'watch_id', 'features', 'dial_color', 'created_at', 'updated_at']),
-            'features' => explode(',', $this->technical_data->features),
-            'dial_color' => $this->technical_data->dial_color,
+            'features' => $this->technical_data?->features
+                ? explode(',', $this->technical_data->features)
+                : [],
+            'dial_color' => $this->technical_data?->dial_color,
             'gender' => $this->gender,
             'size' => $this->size,
             'quantity' => $this->quantity ?? 1,

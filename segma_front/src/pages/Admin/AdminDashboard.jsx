@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faPlus, faTrash, faUsers, faTachometerAlt } from "@fortawesome/free-solid-svg-icons";
+import { faPlus, faUsers, faTachometerAlt, faGavel } from "@fortawesome/free-solid-svg-icons";
 import Layout from "../../components/Layout";
 import AdminSidebar from "../../components/AdminComponents/AdminSidebar";
 import DashboardOverview from "../../components/AdminComponents/DashboardOverview";
 import WatchManagement from "../../components/AdminComponents/WatchManagement";
 import UserManagement from "../../components/AdminComponents/UserManagement";
+import AuctionManagement from "../../components/AdminComponents/AuctionManagement";
 import "./AdminDashboard.css";
 
 function AdminDashboard() {
@@ -22,6 +23,11 @@ function AdminDashboard() {
       label: "Watches",
       icon: faPlus,
       component: <WatchManagement />,
+    },
+    auctions: {
+      label: "Auctions",
+      icon: faGavel,
+      component: <AuctionManagement />,
     },
     users: {
       label: "Users",

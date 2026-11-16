@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Events\BidPlaced;
+use App\Events\AuctionEnded;
 use App\Events\LiveAuctionStarted;
 use App\Http\Resources\AuctionResource;
 use App\Models\Auction;
@@ -10,6 +11,8 @@ use App\Models\Watch;
 use App\Services\ImageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class AuctionController extends Controller
 {
@@ -49,6 +52,8 @@ class AuctionController extends Controller
             'watch_id' => 'required|exists:watches,id',
             'start_at' => 'required|date',
             'ends_at' => 'required|date|after:start_at',
+            'starting_bid' => 'nullable|numeric|decimal:0,2|min:0.01',
+            'min_bid_increment' => 'nullable|numeric|decimal:0,2|min:0.01',
             'stream_status' => 'nullable|string',
             'background_image' => 'nullable|image|max:4096|dimensions:min_ratio=16/9',
         ]);
@@ -69,18 +74,26 @@ class AuctionController extends Controller
 
 
 
-        $validatedData['current_bid'] = $watch->price * 0.8; // Set the current bid to 80% of the watch price
+        $validatedData['starting_bid'] = $validatedData['starting_bid']
+            ?? round((float) $watch->price * 0.8, 2);
+        $validatedData['min_bid_increment'] = $validatedData['min_bid_increment'] ?? 1;
+        $validatedData['current_bid'] = $validatedData['starting_bid'];
 
         $auction = Auction::create($validatedData);
 
-        $streamKey = 'auction_' . $auction->id . '_' . now()->timestamp;
+        $streamKey = 'auction_' . $auction->id . '_' . Str::random(40);
 
         $auction->update([
             'stream_key' => $streamKey,
-            'stream_url' => "http://localhost:8080/hls/{$streamKey}.m3u8"
+            'stream_url' => rtrim(config('streaming.hls_base_url'), '/') . "/{$streamKey}/index.m3u8",
+            'stream_status' => 'scheduled',
         ]);
 
-        return response()->json(new AuctionResource($auction), 201);
+        $auctionData = (new AuctionResource($auction->load('watch')))->resolve($request);
+        $auctionData['stream_key'] = $streamKey;
+        $auctionData['rtmp_url'] = config('streaming.rtmp_ingest_url');
+
+        return response()->json($auctionData, 201);
     }
 
     public function update(Request $request, $id)
@@ -95,11 +108,13 @@ class AuctionController extends Controller
             'stream_key' => 'nullable|string',
             'watch_id' => 'required|exists:watches,id',
             'stream_status' => 'nullable|string',
+            'starting_bid' => 'sometimes|required|numeric|decimal:0,2|min:0.01',
+            'min_bid_increment' => 'sometimes|required|numeric|decimal:0,2|min:0.01',
         ]);
 
-        $watch = Watch::findOrFail($validatedData['watch_id']);
-
-        $validatedData['current_bid'] = $watch->price * 0.8; // Set the current bid to 80% of the watch price
+        if (array_key_exists('starting_bid', $validatedData)) {
+            $validatedData['current_bid'] = $validatedData['starting_bid'];
+        }
         if ($request->hasFile('background_image')) {
             $validatedData['background_image'] = $this->imageService->uploadAndConvertToWebp(
                 $request->file('background_image'),
@@ -110,7 +125,11 @@ class AuctionController extends Controller
             );
         }
 
-        $validatedData['stream_url'] = "http://localhost:8080/hls/{$validatedData['stream_key']}.m3u8";
+        if (isset($validatedData['stream_key'])) {
+            $validatedData['stream_url'] =
+                rtrim(config('streaming.hls_base_url'), '/') .
+                "/{$validatedData['stream_key']}/index.m3u8";
+        }
 
         $auction->update($validatedData);
 
@@ -143,33 +162,45 @@ class AuctionController extends Controller
 
     public function bid($id, Request $request)
     {
-        $auction = Auction::findOrFail($id);
+        $result = DB::transaction(function () use ($id, $request) {
+            $auction = Auction::lockForUpdate()->findOrFail($id);
 
-        if ($auction->stream_status !== 'live') {
-            Log::channel('auction')->warning('Bid rejected - auction not live', [
-                'auction_id' => $id,
-                'status' => $auction->stream_status,
+            if ($auction->stream_status !== 'live') {
+                Log::channel('auction')->warning('Bid rejected - auction not live', [
+                    'auction_id' => $id,
+                    'status' => $auction->stream_status,
+                ]);
+                return response()->json([
+                    'message' => 'Bidding is only allowed during a live auction.',
+                ], 403);
+            }
+
+            $minBid = round(
+                (float) $auction->current_bid + (float) $auction->min_bid_increment,
+                2
+            );
+            $validated = $request->validate([
+                'bid' => ['required', 'numeric', 'decimal:0,2', 'min:' . $minBid],
             ]);
-            return response()->json([
-                'message' => 'Bidding is only allowed during a live auction.',
-            ], 403);
+
+            $auction->update([
+                'current_bid' => $validated['bid'],
+                'number_of_bids' => $auction->number_of_bids + 1,
+                'winner_id' => $request->user()->id,
+            ]);
+
+            return $auction->load('winner');
+        });
+
+        if ($result instanceof \Illuminate\Http\JsonResponse) {
+            return $result;
         }
 
-        $minBid = $auction->current_bid + 1;
-
-        $validated = $request->validate([
-            'bid' => ['required', 'numeric', 'min:' . $minBid],
-        ]);
-
-        $auction->update([
-            'current_bid' => $validated['bid'],
-            'number_of_bids' => $auction->number_of_bids + 1,
-            'winner_id' => $request->user()->id,
-        ]);
+        $auction = $result;
 
         Log::channel('auction')->info('Bid placed', [
             'auction_id' => $id,
-            'bid' => $validated['bid'],
+            'bid' => $auction->current_bid,
             'user_id' => $request->user()->id,
             'total_bids' => $auction->number_of_bids,
         ]);
@@ -177,6 +208,23 @@ class AuctionController extends Controller
         broadcast(new BidPlaced($auction))->toOthers();
 
         return response()->json(new AuctionResource($auction));
+    }
+
+    public function end($id)
+    {
+        $auction = Auction::findOrFail($id);
+
+        if ($auction->stream_status !== 'ended') {
+            $auction->update([
+                'stream_status' => 'ended',
+                'ends_at' => now(),
+            ]);
+
+            $auction->load(['watch', 'winner']);
+            broadcast(new AuctionEnded($auction));
+        }
+
+        return response()->json(new AuctionResource($auction->load(['watch', 'winner'])));
     }
 
     public function setAuctionStreamLive($id, Request $request)

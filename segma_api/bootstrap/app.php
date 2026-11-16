@@ -34,6 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'guest.custom' => \App\Http\Middleware\CustomGuest::class,
             'auth.custom' => \App\Http\Middleware\CustomAuthenticate::class,
             'watch.not.in.auction' => \App\Http\Middleware\EnsureWatchHasNotAuction::class,
+            'admin' => \App\Http\Middleware\EnsureUserIsAdmin::class,
         ]);
 
         //

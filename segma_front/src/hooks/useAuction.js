@@ -36,21 +36,23 @@ export const useAuction = () => {
 
   const updateAuctionBid = useCallback(
     (updatedAuction) => {
-      const Auction = auctions.find((a) => a.id === updatedAuction.auction_id);
-      if (!Auction) {
+      const currentAuction =
+        auctions.find((item) => item.id === updatedAuction.auction_id) ??
+        (auction?.id === updatedAuction.auction_id ? auction : null);
+      if (!currentAuction) {
         logger.error("Auction not found for update", updatedAuction.auction_id);
         return;
       }
-      const upAuction = {
-        ...Auction,
-        current_bid: updatedAuction.current_bid,
-        number_of_bids: updatedAuction.number_of_bids,
-        winner: updatedAuction.winner,
-      };
 
-      dispatch(updateAuction(upAuction));
+      dispatch(
+        updateAuction({
+          ...currentAuction,
+          ...updatedAuction,
+          id: updatedAuction.auction_id,
+        })
+      );
     },
-    [dispatch]
+    [auction, auctions, dispatch]
   );
 
   const setAuction = useCallback(
@@ -59,7 +61,7 @@ export const useAuction = () => {
 
       dispatch(updateAuction(updatedAuction));
     },
-    [dispatch, auctions]
+    [dispatch]
   );
 
   // Filter by brands
@@ -91,14 +93,35 @@ export const useAuction = () => {
     dispatch(resetFilters());
   }, [dispatch]);
 
-  const placeBid = useCallback(async (bidAmount, auctionId) => {
-    try {
-      await placeAmountBid(auctionId, bidAmount);
-    } catch (error) {
-      logger.error("Failed to place bid", error.message);
-      triggerFeedback(error.response?.data, "error", 2000);
-    }
-  }, []);
+  const placeBid = useCallback(
+    async (bidAmount, auctionId) => {
+      try {
+        const response = await placeAmountBid(auctionId, bidAmount);
+        const updatedAuction = response.data?.data ?? response.data;
+        if (!updatedAuction?.id) {
+          throw new Error("The bid was accepted, but the updated auction was not returned.");
+        }
+
+        const currentAuction =
+          auction?.id === updatedAuction.id
+            ? auction
+            : auctions.find((item) => item.id === updatedAuction.id);
+
+        dispatch(updateAuction({ ...currentAuction, ...updatedAuction }));
+        return true;
+      } catch (error) {
+        const message =
+          error.response?.data?.message ||
+          error.response?.data?.error ||
+          error.message ||
+          "Failed to place bid.";
+        logger.error("Failed to place bid", message);
+        triggerFeedback({ message, type: "error", duration: 2000 });
+        return false;
+      }
+    },
+    [auction, auctions, dispatch, triggerFeedback]
+  );
   return {
     auctions,
     auction,

@@ -51,14 +51,17 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::put('watches/{id}', [WatchController::class, 'update']);
     Route::delete('/watches/{id}', [WatchController::class, 'destroy']);
     Route::delete('/users/{user}', [UserController::class, 'destroy']);
-    Route::post('auctions', [AuctionController::class, 'store'])->middleware('watch.not.in.auction');
     Route::post('auctions/{id}/bid', [AuctionController::class, 'bid']);
-    Route::post('auctions/{id}/verify', [AuctionController::class, 'verify']);
     Route::get('auctions/{id}', [AuctionController::class, 'show']);
-    Route::post('auctions/{id}/start', [AuctionController::class, 'setAuctionStreamLive']);
     Route::get('/auctions/{auction}/messages', [MessageController::class, 'index']);
     Route::post('/messages', [MessageController::class, 'store']);
-    Route::put('auctions/{id}', [AuctionController::class, 'update']);
+    Route::middleware('admin')->group(function () {
+        Route::post('auctions', [AuctionController::class, 'store'])->middleware('watch.not.in.auction');
+        Route::post('auctions/{id}/verify', [AuctionController::class, 'verify']);
+        Route::post('auctions/{id}/start', [AuctionController::class, 'setAuctionStreamLive']);
+        Route::post('auctions/{id}/end', [AuctionController::class, 'end']);
+        Route::put('auctions/{id}', [AuctionController::class, 'update']);
+    });
     Route::post('/posts', [PostController::class, 'store']);
     Route::post('/posts/{post}/like', [PostController::class, 'like']);
     Route::get('/user/posts', [PostController::class, 'userPosts']);

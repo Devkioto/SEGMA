@@ -1,7 +1,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faTachometerAlt, faPlus, faUsers, faSignOutAlt } from "@fortawesome/free-solid-svg-icons";
+import { faTachometerAlt, faPlus, faUsers, faSignOutAlt, faGavel } from "@fortawesome/free-solid-svg-icons";
 import { useNavigate } from "react-router-dom";
 import { useUser } from "../../hooks/useUser";
 import "./AdminSidebar.css";
@@ -13,6 +13,7 @@ function AdminSidebar({ activeSection, setActiveSection }) {
   const menuItems = [
     { id: "overview", label: "Dashboard", icon: faTachometerAlt },
     { id: "watches", label: "Watches", icon: faPlus },
+    { id: "auctions", label: "Auctions", icon: faGavel },
     { id: "users", label: "Users", icon: faUsers },
   ];
 

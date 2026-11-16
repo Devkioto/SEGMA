@@ -9,6 +9,8 @@ class Auction extends Model
     protected $fillable = [
         'watch_id', 
         'current_bid', 
+        'starting_bid',
+        'min_bid_increment',
         'background_image', 
         'number_of_bids', 
         'start_at', 

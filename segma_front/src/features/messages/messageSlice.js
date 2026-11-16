@@ -7,8 +7,12 @@ export const fetchMessages = createAsyncThunk(
     async (auctionId, thunkAPI) => {
         try {
             const response = await getMessages(auctionId);
+            const messages = response.data?.data ?? response.data;
+            if (!Array.isArray(messages)) {
+                throw new Error("The messages response was invalid.");
+            }
             return {
-                messages: response.data,
+                messages,
             };
         } catch (error) {
       return thunkAPI.rejectWithValue(
@@ -27,7 +31,9 @@ const messageSlice= createSlice({
     },
     reducers:{
         pushMessage: (state, action) => {
-            state.messages.push(action.payload);
+            if (!state.messages.some((message) => message.id === action.payload.id)) {
+                state.messages.push(action.payload);
+            }
         },
     },
     extraReducers: (builder) => {

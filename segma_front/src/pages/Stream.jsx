@@ -15,13 +15,18 @@ const Stream = () => {
   const id = useParams().id;
   const [message, setMessage] = useState("");
   const [bid, setBid] = useState("");
-  const { auction, loading,error, fetchAuctionById, placeBid } = useAuction();
+  const { auction, loading, fetchAuctionById, placeBid } = useAuction();
   const { messages, fetchedMessages, messageSent } = useMessage();
   const time = useAuctionTimer({ endsAt: auction?.ends_at });
+  const isAuctionLive = auction?.stream_status === "live";
+  const isAuctionScheduled = auction?.stream_status === "scheduled";
+  const minimumNextBid = Number(
+    (Number(auction?.current_bid) + Number(auction?.min_bid_increment ?? 1)).toFixed(2)
+  );
   useEffect(() => {
     fetchAuctionById(id);
     fetchedMessages(id);
-  }, [id, fetchAuctionById]);
+  }, [id, fetchAuctionById, fetchedMessages]);
 
   
 
@@ -37,16 +42,18 @@ const Stream = () => {
   }
 
 
-  const handleBid = () => {
+  const handleBid = async () => {
     const bidAmount = parseFloat(bid);
-    placeBid(bidAmount, auction.id);
-    setBid(""); // Clear the input field after placing the bid
+    const placed = await placeBid(bidAmount, auction.id);
+    if (placed) setBid("");
   };
-  const handleSendMessage = (e) => {
+  const handleSendMessage = async (e) => {
     e.preventDefault();
     const messageContent = message.trim();
-    messageSent(messageContent, auction.id);
-    setMessage(""); // Clear the input field after sending the message
+    if (!messageContent) return;
+
+    const sentMessage = await messageSent(messageContent, auction.id);
+    if (sentMessage) setMessage("");
   };
 
   return (
@@ -55,15 +62,20 @@ const Stream = () => {
       <div className="flex flex-col items-center gap-8 p-8 relative top-10">
         <div className="w-full  flex flex-wrap rounded-lg overflow-hidden shadow-lg">
           <div className="w-full lg:w-2/3 ">
-            {auction.stream_url ? (
+            {isAuctionLive && auction.stream_url ? (
               <AuctionStream streamUrl={auction.stream_url} />
             ) : (
-              <img
-                src={auction.watch.main_img}
-                alt="Watch"
-                className="w-full h-full object-contain aspect-video"
-                loading="lazy"
-              />
+              <div className="relative aspect-video w-full bg-black">
+                <img
+                  src={auction.watch.main_img}
+                  alt={auction.watch.title || "Watch"}
+                  className="h-full w-full object-contain opacity-70"
+                  loading="lazy"
+                />
+                <div className="absolute inset-0 flex items-center justify-center text-lg font-semibold text-white">
+                  {isAuctionScheduled ? "Auction has not started yet" : "Auction has ended"}
+                </div>
+              </div>
             )}
           </div>
           <div className="w-full lg:w-1/3 bg-white p-6 flex flex-col  gap-2">
@@ -73,16 +85,20 @@ const Stream = () => {
               </h2>
               <span
                 className={`h-[28px] px-3 py-1 rounded-full ${
-                  auction.stream_status === "live"
+                  isAuctionLive
                     ? " bg-red-300 text-[#C40D2E] "
                     : " bg-[#cac9c944] text-[#4e4b4c] "
                 } font-semibold flex items-center justify-center`}>
-                {auction.stream_status === "live" ? "Live" : "ended"}
+                {isAuctionLive ? "Live" : isAuctionScheduled ? "Scheduled" : "Ended"}
               </span>
             </div>
             <Stream_Info
               infoKey={"Current Bid"}
               infoValue={formatCurrency(auction.current_bid)}
+            />
+            <Stream_Info
+              infoKey={"Minimum Bid Increase"}
+              infoValue={formatCurrency(auction.min_bid_increment ?? 1)}
             />
             <Stream_Info
               infoKey={"Total Bids"}
@@ -93,26 +109,28 @@ const Stream = () => {
               infoValue={`${time.hours}:${time.minutes}`}
             />
             <div className="w-full  flex flex-col md:flex-row  items-center gap-1.5">
-              {auction.stream_status === "live" ? (
+              {isAuctionLive ? (
                 <>
                   <input
                     className="w-full grow h-[42px] ps-4 bg-white  text-md text-[#6B7280] rounded-sm border-[2px] border-[#D1D5DB] focus:outline-none focus:border-[#C40D2E]"
-                    type="text"
-                    pattern="^\d+(\.\d{1,2})?$"
+                    type="number"
+                    min={minimumNextBid}
+                    step="0.01"
                     value={bid}
                     onChange={(e) => setBid(e.target.value)}
-                    placeholder="Enter bid amount"
+                    placeholder={`Minimum bid ${formatCurrency(minimumNextBid)}`}
                   />
                   <button
                     className="w-full md:w-[120px] h-[42px] flex-none rounded-sm px-6 py-2 bg-[#C40D2E] text-[16px] text-white font-semibold cursor-pointer focus:outline-2 focus:outline-offset-2 focus:outline-[#C40D2E]"
                     type="button"
+                    disabled={!bid || Number(bid) < minimumNextBid}
                     onClick={handleBid}>
                     Place Bid
                   </button>
                 </>
               ) : (
                 <span className="w-full text-center h-[42px] flex-none rounded-sm px-6 py-2 bg-[#C40D2E] text-[16px] text-white font-semibold  focus:outline-2 focus:outline-offset-2 focus:outline-[#C40D2E]">
-                  auction ended
+                  {isAuctionScheduled ? "auction not started yet" : "auction ended"}
                 </span>
               )}
             </div>

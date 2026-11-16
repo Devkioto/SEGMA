@@ -17,7 +17,7 @@ class MessageController extends Controller
             ->orderBy('created_at')
             ->get();
 
-        return response()->json(MessageResource::collection($messages));
+        return response()->json(MessageResource::collection($messages)->resolve());
     }
 
     public function store(Request $request)
@@ -35,6 +35,8 @@ class MessageController extends Controller
 
         broadcast(new MessageSent($message->load('user')))->toOthers();
 
-        return response()->json($message);
+        return response()->json(
+            (new MessageResource($message->load('user')))->resolve()
+        );
     }
 }

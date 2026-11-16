@@ -1,0 +1,33 @@
+logLevel: info
+logDestinations: [stdout]
+
+rtsp: false
+rtmp: true
+rtmpAddress: 127.0.0.1:1935
+
+hls: true
+hlsAddress: 127.0.0.1:8080
+hlsAllowOrigins: ["*"]
+hlsVariant: mpegts
+
+webrtc: false
+srt: false
+moq: false
+api: false
+metrics: false
+pprof: false
+playback: false
+
+authMethod: internal
+authInternalUsers:
+  - user: any
+    pass:
+    ips: ["127.0.0.1", "::1"]
+    permissions:
+      - action: publish
+        path:
+      - action: read
+        path:
+
+paths:
+  all_others:
