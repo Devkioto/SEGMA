@@ -155,7 +155,7 @@ class AIController extends Controller
                     (isset($watch['price']) ? number_format($watch['price'], 2) : '0.00') . '</span>';
         $response .= '<div class="flex space-x-4 text-sm text-gray-600">';
         $response .= '<span><span class="font-semibold">Made in:</span> ' . htmlspecialchars($watch['made_in'] ?? 'N/A') . '</span>';
-        $response .= '<span><span class="font-semibold">Warranty:</span> ' . htmlspecialchars($watch['warranty'] ?? 'N/A') . ' years</span>';
+        $response .= '<span><span class="font-semibold">Warranty:</span> ' . htmlspecialchars($watch['warranty'] ?? 'N/A') . ' years </span>';
         $response .= '<span><span class="font-semibold">Stock:</span> ' . htmlspecialchars($watch['stock'] ?? '0') . '</span>';
         $response .= '</div>';
         $response .= '</div>';
@@ -193,10 +193,10 @@ class AIController extends Controller
         }
         
         // Description
-        $response .= '<div class="px-6 py-4 border-t">';
-        $response .= '<h3 class="text-lg font-semibold text-gray-800 mb-3">Description</h3>';
-        $response .= '<p class="text-gray-700 whitespace-pre-line">' . nl2br(htmlspecialchars($watch['description'] ?? '')) . '</p>';
-        $response .= '</div>';
+        // $response .= '<div class="px-6 py-4 border-t">';
+        // $response .= '<h3 class="text-lg font-semibold text-gray-800 mb-3">Description</h3>';
+        // $response .= '<p class="text-gray-700 whitespace-pre-line">' . nl2br(htmlspecialchars($watch['description'] ?? '')) . '</p>';
+        // $response .= '</div>';
         
         // Gallery
         if (!empty($watch['watch_images'])) {

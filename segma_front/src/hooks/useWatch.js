@@ -18,10 +18,11 @@ export const useWatch = () => {
 
   const watchFetched = useCallback(
     async (id) => {
-      const localWatch = findWatchInStore(store.getState(), id);
+      const watchId = Number(id);
+      const localWatch = findWatchInStore(store.getState(), watchId);
       logger.debug("Local watch found:", localWatch);
       if (localWatch) {
-        dispatch(selectWatch(id));
+        dispatch(selectWatch(watchId));
       } else {
         dispatch(fetchWatch(id));
       }

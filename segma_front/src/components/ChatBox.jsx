@@ -18,6 +18,8 @@ const ChatBox = () => {
   
   const messagesEndRef = useRef(null);
   const messagesContainerRef = useRef(null);
+  const chatPopupRef = useRef(null);
+  const chatToggleRef = useRef(null);
 
   // Animation variants
   const chatVariants = {
@@ -101,6 +103,26 @@ const ChatBox = () => {
     };
   }, [isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    const handleOutsidePointerDown = (event) => {
+      if (
+        chatPopupRef.current?.contains(event.target) ||
+        chatToggleRef.current?.contains(event.target)
+      ) {
+        return;
+      }
+
+      setIsOpen(false);
+    };
+
+    document.addEventListener('pointerdown', handleOutsidePointerDown);
+    return () => {
+      document.removeEventListener('pointerdown', handleOutsidePointerDown);
+    };
+  }, [isOpen]);
+
   // Handle mouse down for drag scroll
   const handleMouseDown = (e) => {
     setIsDragging(true);
@@ -152,18 +174,20 @@ const ChatBox = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!question.trim()) {
+    const submittedQuestion = question.trim();
+    if (!submittedQuestion) {
       setError('Please enter a question');
       return;
     }
 
+    setQuestion('');
     setLoading(true);
     setError('');
     setAnswer('');
     setIsWatchAnswer(false);
 
     try {
-      const response = await api.post('/api/ask', { question: question.trim() }, { timeout: 120000 });
+      const response = await api.post('/api/ask', { question: submittedQuestion }, { timeout: 120000 });
       setIsWatchAnswer(Boolean(response.data.is_watch));
       setAnswer(response.data.answer);
     } catch (err) {
@@ -207,6 +231,11 @@ const ChatBox = () => {
         }
         .watch-chat-messages {
           cursor: grab;
+          scrollbar-width: none;
+          -ms-overflow-style: none;
+        }
+        .watch-chat-messages::-webkit-scrollbar {
+          display: none;
         }
         .watch-chat-messages.grabbing {
           cursor: grabbing;
@@ -227,6 +256,7 @@ const ChatBox = () => {
 
       {/* Chat toggle button */}
       <motion.button
+        ref={chatToggleRef}
         onClick={toggleChat}
         className="fixed bottom-6 right-6 bg-[#fbfafa] w-16 h-16 text-white p-4 rounded-full shadow-lg z-50"
         variants={buttonVariants}
@@ -245,6 +275,7 @@ const ChatBox = () => {
       <AnimatePresence>
         {isOpen && (
           <motion.div 
+            ref={chatPopupRef}
             className="fixed bottom-20 right-6 w-90 max-w-full bg-white rounded-lg shadow-xl z-50 border border-gray-200 flex flex-col"
             style={{ height: '70vh', maxHeight: '600px' }}
             variants={chatVariants}

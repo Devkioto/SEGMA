@@ -26,6 +26,20 @@ class WatchController extends Controller
         // Pagination limit
         $limit = min((int)$request->input('limit', 12), 100); // Max 100 per page
         $page = max(1, (int)$request->input('page', 1));
+        $technicalDataFields = [
+            'id',
+            'watch_id',
+            'reference',
+            'case_diameter',
+            'case_thickness',
+            'water_resistance',
+            'movement',
+            'battery_life',
+            'crystal',
+            'weight',
+            'features',
+            'dial_color',
+        ];
 
         if ($request->has('type')) {
             $number = $request->input('number');
@@ -34,7 +48,7 @@ class WatchController extends Controller
                 'categories' => fn($q) => $q->select('categories.id', 'categories.name'),
                 'case_materials' => fn($q) => $q->select('case_materials.id', 'case_materials.material'),
                 'watch_images' => fn($q) => $q->select('id', 'watch_id', 'image_path')->limit(3),
-                'technical_data' => fn($q) => $q->select('id', 'watch_id', 'features', 'dial_color')
+                'technical_data' => fn($q) => $q->select($technicalDataFields)
             ];
 
             $query = match ($request->input('type')) {
@@ -61,7 +75,7 @@ class WatchController extends Controller
             'categories' => fn($q) => $q->select('categories.id', 'categories.name'),
             'case_materials' => fn($q) => $q->select('case_materials.id', 'case_materials.material'),
             'watch_images' => fn($q) => $q->select('id', 'watch_id', 'image_path')->limit(3),
-            'technical_data' => fn($q) => $q->select('id', 'watch_id', 'features', 'dial_color')
+            'technical_data' => fn($q) => $q->select($technicalDataFields)
         ])->paginate($limit);
 
         return WatchResource::collection($watches);

@@ -55,7 +55,7 @@ function Watch({ WatchList, title, subtitle, revealImagesSequentially = false })
     const timer = setTimeout(() => {
       setRevealedImageKeys((keys) => new Set(keys).add(nextImageKey));
       setNextImageIndex((index) => index + 1);
-    }, nextImageIndex === 0 ? 0 : 250);
+    }, nextImageIndex === 0 ? 0 : 120);
 
     return () => clearTimeout(timer);
   }, [
@@ -124,29 +124,33 @@ function Watch({ WatchList, title, subtitle, revealImagesSequentially = false })
         };
 
         return (
-          <div
+          <motion.div
             key={item.id || index}
             className="cursor-pointer h-auto w-[190px] justify-self-center group"
             id="exclusive__watch__card"
+            initial={revealImagesSequentially ? { opacity: 0 } : false}
+            animate={
+              revealImagesSequentially
+                ? { opacity: imageRevealed ? 1 : 0 }
+                : undefined
+            }
+            transition={
+              revealImagesSequentially
+                ? { duration: 1.1  }
+                : undefined
+            }
             onClick={(e) => handleWatchClick(e, item)}
           >
-            <motion.img
+            <img
               src={item.main_img}
               style={{
                 width: '200px',
                 height: '200px',
                 visibility: imageRevealed ? 'visible' : 'hidden',
               }}
-              initial={revealImagesSequentially ? { opacity: 0 } : false}
-              animate={
-                revealImagesSequentially
-                  ? { opacity: imageRevealed ? 1 : 0 }
-                  : undefined
-              }
-              transition={revealImagesSequentially ? { duration: 0.25 } : undefined}
               onLoad={markImageReady}
               onError={markImageReady}
-              className="w-auto h-auto transition duration-300 ease-in-out group-hover:scale-110 watch__img"
+              className="w-auto h-auto transition duration-200 ease-in-out group-hover:scale-110 watch__img"
               alt={item.title}
             />
             <br />
@@ -159,7 +163,7 @@ function Watch({ WatchList, title, subtitle, revealImagesSequentially = false })
                 {formatCurrency(item.price)}
               </p>
             </div>
-          </div>
+          </motion.div>
         );
       })}
     </motion.div>

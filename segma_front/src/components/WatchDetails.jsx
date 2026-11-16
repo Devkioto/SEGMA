@@ -22,6 +22,7 @@ import { useCart } from "../hooks/useCart";
 import { faHeart as faRegularHeart } from "@fortawesome/free-regular-svg-icons";
 import { useDashboard } from "../hooks/useDashboard";
 import BackButton from "./BackButton";
+import Loading from "./Loading";
 
 // Image cache implementation
 const imageCache = new Map();
@@ -79,8 +80,9 @@ function WatchDetails() {
   const navigate = useNavigate();
   const { id } = useParams();
   const { state } = useLocation();
-  const { watch, loading, error, watchFetched } = useWatch();
+  const { watch: storedWatch, error, watchFetched } = useWatch();
   const { watches } = useWatch();
+  const watch = String(storedWatch?.id) === String(id) ? storedWatch : null;
   const { addItem } = useCart();
   const [showAnimatedImage, setShowAnimatedImage] = useState(
     Boolean(state?.rect && state?.src)
@@ -110,11 +112,13 @@ function WatchDetails() {
   }, [id, watchFetched]);
 
   useLayoutEffect(() => {
-    if (!state?.rect || !state?.src || !mainImageContainerRef.current) {
+    if (!state?.rect || !state?.src) {
       setTransitionTarget(null);
       setShowAnimatedImage(false);
       return;
     }
+
+    if (!watch || !mainImageContainerRef.current) return;
 
     const rect = mainImageContainerRef.current.getBoundingClientRect();
     setTransitionTarget({
@@ -123,7 +127,7 @@ function WatchDetails() {
       width: rect.width,
       height: rect.height,
     });
-  }, [id, state?.rect, state?.src]);
+  }, [id, state?.rect, state?.src, watch]);
 
   // Preload images when watch data is available
   useEffect(() => {
@@ -206,11 +210,20 @@ function WatchDetails() {
     };
   };
 
-  if (error)
+  if (error && !watch)
     return (
       <Layout>
         <div className="flex justify-center items-center h-screen">
           <div className="text-red-500 text-2xl">{error}</div>
+        </div>
+      </Layout>
+    );
+
+  if (!watch)
+    return (
+      <Layout>
+        <div className="flex justify-center items-center h-screen">
+          <Loading />
         </div>
       </Layout>
     );
