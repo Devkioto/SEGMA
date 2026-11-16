@@ -4,41 +4,69 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPlus, faTrash, faEdit, faSearch } from "@fortawesome/free-solid-svg-icons";
 import { getWatches, deleteWatch } from "../../services/WatchApi";
 import { formatCurrency } from "../../utils/cartUtils";
+import { downloadAdminCsv } from "../../utils/adminCsv";
 import AddWatch from "./AddWatch";
+import AdminPagination from "./AdminPagination";
 import "./WatchManagement.css";
 
 function WatchManagement() {
   const [watches, setWatches] = useState([]);
-  const [filteredWatches, setFilteredWatches] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [searchInput, setSearchInput] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
+  const [stockStatus, setStockStatus] = useState("");
+  const [page, setPage] = useState(1);
+  const [lastPage, setLastPage] = useState(1);
+  const [total, setTotal] = useState(0);
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingWatch, setEditingWatch] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
 
   useEffect(() => {
-    fetchWatches();
-  }, []);
+    let active = true;
+    setLoading(true);
+    setErrorMessage("");
+    getWatches({
+      page,
+      limit: 25,
+      search: searchTerm,
+      stock_status: stockStatus,
+    })
+      .then((response) => {
+        const payload = response.data;
+        if (!Array.isArray(payload?.data)) {
+          throw new Error("The watches response was invalid.");
+        }
+        if (active) {
+          setWatches(payload.data);
+          setPage(payload.meta?.current_page ?? page);
+          setLastPage(payload.meta?.last_page ?? 1);
+          setTotal(payload.meta?.total ?? payload.data.length);
+        }
+      })
+      .catch((error) => {
+        if (active) {
+          setErrorMessage(
+            error.response?.data?.message ||
+              error.message ||
+              "Unable to load watches."
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
 
-  useEffect(() => {
-    const filtered = watches.filter(
-      (watch) =>
-        watch.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        watch.brand?.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-    setFilteredWatches(filtered);
-  }, [searchTerm, watches]);
+    return () => {
+      active = false;
+    };
+  }, [page, searchTerm, stockStatus]);
 
-  const fetchWatches = async () => {
-    try {
-      setLoading(true);
-      const response = await getWatches();
-      setWatches(response.data?.data || []);
-    } catch (error) {
-      console.error("Error fetching watches:", error);
-    } finally {
-      setLoading(false);
-    }
+  const handleSearch = (event) => {
+    event.preventDefault();
+    setPage(1);
+    setSearchTerm(searchInput.trim());
   };
 
   const handleDeleteWatch = async (id) => {
@@ -46,7 +74,9 @@ function WatchManagement() {
       try {
         setDeletingId(id);
         await deleteWatch(id);
-        setWatches(watches.filter((w) => w.id !== id));
+        setWatches((current) => current.filter((watch) => watch.id !== id));
+        setTotal((current) => Math.max(0, current - 1));
+        if (watches.length === 1 && page > 1) setPage((current) => current - 1);
       } catch (error) {
         alert("Error deleting watch: " + error.message);
       } finally {
@@ -56,8 +86,16 @@ function WatchManagement() {
   };
 
   const handleWatchAdded = (newWatch) => {
-    setWatches([newWatch, ...watches]);
+    setWatches((current) => [newWatch, ...current]);
+    setTotal((current) => current + 1);
     setShowAddModal(false);
+  };
+
+  const handleWatchUpdated = (updatedWatch) => {
+    setWatches((current) =>
+      current.map((watch) => (watch.id === updatedWatch.id ? updatedWatch : watch))
+    );
+    setEditingWatch(null);
   };
 
   if (loading) {
@@ -75,7 +113,7 @@ function WatchManagement() {
         className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4"
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}>
-        <div className="flex-1 w-full">
+        <form onSubmit={handleSearch} className="flex-1 w-full">
           <div className="relative">
             <FontAwesomeIcon
               icon={faSearch}
@@ -84,12 +122,48 @@ function WatchManagement() {
             <input
               type="text"
               placeholder="Search by title or brand..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
               className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C40D2E]"
             />
           </div>
-        </div>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <select
+              value={stockStatus}
+              onChange={(event) => {
+                setStockStatus(event.target.value);
+                setPage(1);
+              }}
+              aria-label="Filter watches by stock"
+              className="rounded border border-gray-300 px-3 py-2 text-sm"
+            >
+              <option value="">All stock</option>
+              <option value="available">Available</option>
+              <option value="low">Low stock (1–3)</option>
+              <option value="out">Out of stock</option>
+            </select>
+            <button type="submit" className="rounded border px-3 py-2 text-sm">
+              Search
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                downloadAdminCsv("watches-page.csv", [
+                  { label: "ID", value: (watch) => watch.id },
+                  { label: "Title", value: (watch) => watch.title },
+                  { label: "Brand", value: (watch) => watch.brand },
+                  { label: "Price", value: (watch) => watch.price },
+                  { label: "Stock", value: (watch) => watch.stock },
+                  { label: "Category", value: (watch) => watch.categories?.[0]?.name },
+                ], watches)
+              }
+              disabled={!watches.length}
+              className="rounded border px-3 py-2 text-sm disabled:opacity-50"
+            >
+              Export this page
+            </button>
+          </div>
+        </form>
         <motion.button
           onClick={() => setShowAddModal(true)}
           className="flex items-center gap-2 bg-[#C40D2E] text-white px-6 py-2 rounded-lg font-medium hover:bg-[#a30e0e] transition-all whitespace-nowrap"
@@ -98,6 +172,12 @@ function WatchManagement() {
           <FontAwesomeIcon icon={faPlus} /> Add Watch
         </motion.button>
       </motion.div>
+
+      {errorMessage && (
+        <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+          {errorMessage}
+        </p>
+      )}
 
       {/* Table */}
       <motion.div
@@ -117,8 +197,8 @@ function WatchManagement() {
             </thead>
             <tbody>
               <AnimatePresence>
-                {filteredWatches.length > 0 ? (
-                  filteredWatches.map((watch, index) => (
+                {watches.length > 0 ? (
+                  watches.map((watch, index) => (
                     <motion.tr
                       key={watch.id}
                       initial={{ opacity: 0, x: -20 }}
@@ -173,7 +253,7 @@ function WatchManagement() {
                 ) : (
                   <tr>
                     <td colSpan="5" className="px-6 py-12 text-center text-gray-500">
-                      No watches found
+                      {loading ? "Loading watches..." : "No watches found"}
                     </td>
                   </tr>
                 )}
@@ -183,12 +263,27 @@ function WatchManagement() {
         </div>
       </motion.div>
 
-      {/* Add Watch Modal */}
+      <div className="flex items-center justify-between text-sm text-gray-600">
+        <span>{total} watches</span>
+        <AdminPagination
+          page={page}
+          lastPage={lastPage}
+          onPageChange={setPage}
+          loading={loading}
+        />
+      </div>
+
+      {/* Add and edit watch modal */}
       <AnimatePresence>
-        {showAddModal && (
+        {(showAddModal || editingWatch) && (
           <AddWatch
-            onClose={() => setShowAddModal(false)}
+            watchToEdit={editingWatch}
+            onClose={() => {
+              setShowAddModal(false);
+              setEditingWatch(null);
+            }}
             onWatchAdded={handleWatchAdded}
+            onWatchUpdated={handleWatchUpdated}
           />
         )}
       </AnimatePresence>

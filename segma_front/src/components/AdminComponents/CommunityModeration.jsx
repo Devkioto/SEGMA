@@ -4,6 +4,8 @@ import {
   deleteAdminPost,
   getAdminPosts,
 } from "../../services/adminApi";
+import { downloadAdminCsv } from "../../utils/adminCsv";
+import AdminPagination from "./AdminPagination";
 
 const getErrorMessage = (error) =>
   error.response?.data?.message ||
@@ -16,16 +18,25 @@ function CommunityModeration() {
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
   const [deleting, setDeleting] = useState("");
+  const [page, setPage] = useState(1);
+  const [lastPage, setLastPage] = useState(1);
+  const [searchInput, setSearchInput] = useState("");
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     let active = true;
-    getAdminPosts()
+    setLoading(true);
+    setErrorMessage("");
+    getAdminPosts(page, { search })
       .then((response) => {
-        const postList = response.data?.data;
-        if (!Array.isArray(postList)) {
+        const payload = response.data;
+        if (!Array.isArray(payload?.data)) {
           throw new Error("The community posts response was invalid.");
         }
-        if (active) setPosts(postList);
+        if (active) {
+          setPosts(payload.data);
+          setLastPage(payload.last_page ?? 1);
+        }
       })
       .catch((error) => {
         if (active) setErrorMessage(getErrorMessage(error));
@@ -37,7 +48,13 @@ function CommunityModeration() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [page, search]);
+
+  const handleSearch = (event) => {
+    event.preventDefault();
+    setPage(1);
+    setSearch(searchInput.trim());
+  };
 
   const handleDeletePost = async (post) => {
     if (!window.confirm(`Delete the post "${post.title}" and its comments?`)) return;
@@ -46,6 +63,7 @@ function CommunityModeration() {
     try {
       await deleteAdminPost(post.id);
       setPosts((current) => current.filter((entry) => entry.id !== post.id));
+      if (posts.length === 1 && page > 1) setPage((current) => current - 1);
     } catch (error) {
       setErrorMessage(getErrorMessage(error));
     } finally {
@@ -85,6 +103,34 @@ function CommunityModeration() {
           Review recent posts and comments; removals are permanent.
         </p>
       </div>
+      <form onSubmit={handleSearch} className="flex flex-col gap-3 sm:flex-row">
+        <input
+          value={searchInput}
+          onChange={(event) => setSearchInput(event.target.value)}
+          placeholder="Search post title, text, or author..."
+          className="min-w-0 flex-1 rounded border border-gray-300 p-3"
+        />
+        <button type="submit" className="rounded border px-4 py-2">
+          Search
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            downloadAdminCsv("community-posts-page.csv", [
+              { label: "Post ID", value: (post) => post.id },
+              { label: "Title", value: (post) => post.title },
+              { label: "Author", value: (post) => post.user?.first_name },
+              { label: "Created", value: (post) => post.created_at },
+              { label: "Comments", value: (post) => post.comments?.length ?? 0 },
+              { label: "Description", value: (post) => post.description },
+            ], posts)
+          }
+          disabled={!posts.length}
+          className="rounded border px-4 py-2 disabled:opacity-50"
+        >
+          Export this page
+        </button>
+      </form>
       {errorMessage && (
         <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
           {errorMessage}
@@ -149,6 +195,12 @@ function CommunityModeration() {
           ))}
         </div>
       )}
+      <AdminPagination
+        page={page}
+        lastPage={lastPage}
+        onPageChange={setPage}
+        loading={loading}
+      />
     </section>
   );
 }

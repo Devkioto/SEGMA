@@ -8,10 +8,13 @@ import { getCategories } from "../services/CategorieApi";
 import ChatBox from "../components/ChatBox";
 import Header from "../components/Header";
 import Loading from "../components/Loading";
+import { useSearchParams } from "react-router-dom";
 function Catalogue() {
   const [filteredWatches, setFilteredWatches] = useState([]);
   const [orderBy, setOrderBy] = useState("");
   const { watches, allWatchesFetched } = useWatch();
+  const [searchParams] = useSearchParams();
+  const searchTerm = (searchParams.get("search") ?? "").trim().toLowerCase();
   const [isLoadingFilters, setIsLoadingFilters] = useState(true);
 
   const [filters, setFilters] = useState({
@@ -104,6 +107,13 @@ function Catalogue() {
   useEffect(() => {
     let result = watches.all.filter((watch) => {
       const price = parseFloat(watch.price);
+      const searchMatch =
+        !searchTerm ||
+        [watch.title, watch.brand].some(
+          (value) =>
+            typeof value === "string" &&
+            value.toLowerCase().includes(searchTerm)
+        );
       const genderMatch = filters.gender
         ? watch.gender == filters.gender
         : true;
@@ -132,6 +142,7 @@ function Catalogue() {
         price >= filters.priceRange[0] && price <= filters.priceRange[1];
 
       return (
+        searchMatch &&
         genderMatch &&
         colorMatch &&
         caseMatch &&
@@ -150,7 +161,7 @@ function Catalogue() {
     }
 
     setFilteredWatches(result);
-  }, [filters, watches, orderBy]);
+  }, [filters, watches, orderBy, searchTerm]);
 
   const handleFilterChange = (e) => {
     const { name, value } = e.target;

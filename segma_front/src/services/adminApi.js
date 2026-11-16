@@ -1,8 +1,13 @@
 import api from "./api";
 
+const buildQuery = (values) =>
+  new URLSearchParams(
+    Object.entries(values).filter(([, value]) => value !== "" && value != null)
+  ).toString();
+
 export const getAdminDashboardStats = () => api.get("/api/admin/dashboard");
-export const getAdminOrders = (page = 1) =>
-  api.get(`/api/admin/orders?page=${page}`);
+export const getAdminOrders = (page = 1, filters = {}) =>
+  api.get(`/api/admin/orders?${buildQuery({ ...filters, page })}`);
 export const updateOrderFulfillment = (orderId, fulfillmentStatus) =>
   api.patch(`/api/admin/orders/${orderId}/fulfillment`, {
     fulfillment_status: fulfillmentStatus,
@@ -17,8 +22,13 @@ export const createAdminCaseMaterial = (material) =>
   });
 export const deleteAdminCaseMaterial = (materialId) =>
   api.delete(`/api/admin/case-materials/${materialId}`);
-export const getAdminPosts = (page = 1) =>
-  api.get(`/api/admin/posts?page=${page}`);
+export const getAdminPosts = (page = 1, filters = {}) =>
+  api.get(`/api/admin/posts?${buildQuery({ ...filters, page })}`);
+export const getAdminAuctions = (page = 1, filters = {}) =>
+  api.get(`/api/admin/auctions?${buildQuery({ ...filters, page })}`);
+export const getAdminActivity = (page = 1, filters = {}) => {
+  return api.get(`/api/admin/activity?${buildQuery({ ...filters, page })}`);
+};
 export const deleteAdminPost = (postId) =>
   api.delete(`/api/admin/posts/${postId}`);
 export const deleteAdminComment = (postId, commentId) =>

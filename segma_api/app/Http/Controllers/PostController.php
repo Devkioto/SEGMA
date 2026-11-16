@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Post;
 use App\Models\PostComment;
 use App\Models\Admin;
+use App\Services\AdminActivityLogger;
 use App\Services\ImageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -13,7 +14,10 @@ use Log;
 
 class PostController extends Controller
 {
-    public function __construct(private ImageService $imageService)
+    public function __construct(
+        private ImageService $imageService,
+        private AdminActivityLogger $activityLogger
+    )
     {
     }
 
@@ -30,13 +34,32 @@ class PostController extends Controller
         return response()->json($posts);
     }
 
-    public function adminIndex()
+    public function adminIndex(Request $request)
     {
+        $filters = $request->validate([
+            'search' => 'sometimes|nullable|string|max:200',
+            'page' => 'sometimes|integer|min:1',
+        ]);
+
         $posts = Post::with([
             'user:id,first_name,last_name,profile_img,google_id,facebook_id',
             'comments' => fn($query) => $query->latest(),
             'comments.user:id,first_name,last_name,profile_img,google_id,facebook_id',
-        ])->latest()->paginate(20);
+        ])
+            ->when($filters['search'] ?? null, function ($query, $search) {
+                $query->where(function ($searchQuery) use ($search) {
+                    $searchQuery
+                        ->where('title', 'like', "%{$search}%")
+                        ->orWhere('description', 'like', "%{$search}%")
+                        ->orWhereHas('user', fn($userQuery) =>
+                            $userQuery->where('first_name', 'like', "%{$search}%")
+                                ->orWhere('last_name', 'like', "%{$search}%")
+                        );
+                });
+            })
+            ->latest()
+            ->paginate(20)
+            ->withQueryString();
 
         return response()->json($posts);
     }
@@ -67,9 +90,10 @@ class PostController extends Controller
         return response()->json($posts);
     }
 
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
         $post = Post::findOrFail($id);
+        $isAdmin = Admin::where('email', $request->user()->email)->exists();
 
         try {
             // Delete main image
@@ -79,8 +103,20 @@ class PostController extends Controller
 
 
 
-            // Delete the post record
-            $post->delete();
+            DB::transaction(function () use ($post, $request, $isAdmin) {
+                $post->delete();
+
+                if ($isAdmin) {
+                    $this->activityLogger->record(
+                        $request->user(),
+                        'post.deleted',
+                        'post',
+                        (int) $post->id,
+                        $post->title,
+                        "Deleted community post \"{$post->title}\"."
+                    );
+                }
+            });
 
             return response()->json([
                 'message' => 'Post and all associated files deleted successfully'
@@ -144,13 +180,28 @@ class PostController extends Controller
 
     public function deleteComment(Request $request, Post $post, PostComment $comment)
     {
-        $this->authorizeCommentMutation($request, $post, $comment);
-        $comment->delete();
+        $isAdmin = $this->authorizeCommentMutation($request, $post, $comment);
+
+        DB::transaction(function () use ($request, $post, $comment, $isAdmin) {
+            $comment->delete();
+
+            if ($isAdmin) {
+                $this->activityLogger->record(
+                    $request->user(),
+                    'comment.deleted',
+                    'comment',
+                    (int) $comment->id,
+                    $post->title,
+                    "Deleted a comment from community post \"{$post->title}\".",
+                    ['post_id' => (int) $post->id]
+                );
+            }
+        });
 
         return response()->noContent();
     }
 
-    private function authorizeCommentMutation(Request $request, Post $post, PostComment $comment): void
+    private function authorizeCommentMutation(Request $request, Post $post, PostComment $comment): bool
     {
         abort_unless((int) $comment->post_id === (int) $post->getKey(), 404);
 
@@ -158,6 +209,8 @@ class PostController extends Controller
         $isAdmin = Admin::where('email', $user->email)->exists();
 
         abort_unless($comment->user_id === $user->getKey() || $isAdmin, 403);
+
+        return $isAdmin;
     }
 
     private function postsWithLikeStatus()

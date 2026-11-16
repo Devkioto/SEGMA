@@ -4,40 +4,60 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faSearch, faUser, faStar } from "@fortawesome/free-solid-svg-icons";
 import { getUsers } from "../../services/userApi";
 import UserDetail from "./UserDetail";
+import { downloadAdminCsv } from "../../utils/adminCsv";
+import AdminPagination from "./AdminPagination";
 import "./UserManagement.css";
 
 function UserManagement() {
   const [users, setUsers] = useState([]);
-  const [filteredUsers, setFilteredUsers] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [searchInput, setSearchInput] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
+  const [membership, setMembership] = useState("");
+  const [page, setPage] = useState(1);
+  const [lastPage, setLastPage] = useState(1);
+  const [total, setTotal] = useState(0);
   const [selectedUser, setSelectedUser] = useState(null);
 
   useEffect(() => {
-    fetchUsers();
-  }, []);
+    let active = true;
+    setLoading(true);
+    setErrorMessage("");
+    getUsers({ page, limit: 25, search: searchTerm, membership })
+      .then((response) => {
+        const payload = response.data;
+        if (!Array.isArray(payload?.data)) {
+          throw new Error("The users response was invalid.");
+        }
+        if (active) {
+          setUsers(payload.data);
+          setLastPage(payload.last_page ?? 1);
+          setTotal(payload.total ?? payload.data.length);
+        }
+      })
+      .catch((error) => {
+        if (active) {
+          setErrorMessage(
+            error.response?.data?.message ||
+              error.message ||
+              "Unable to load users."
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
 
-  useEffect(() => {
-    const filtered = users.filter(
-      (user) =>
-        user.first_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        user.email?.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-    setFilteredUsers(filtered);
-  }, [searchTerm, users]);
+    return () => {
+      active = false;
+    };
+  }, [membership, page, searchTerm]);
 
-  const fetchUsers = async () => {
-    try {
-      setLoading(true);
-      const response = await getUsers();
-      const usersData = response.data?.data || response.data || [];
-      setUsers(Array.isArray(usersData) ? usersData : []);
-    } catch (error) {
-      console.error("Error fetching users:", error);
-      setUsers([]);
-    } finally {
-      setLoading(false);
-    }
+  const handleSearch = (event) => {
+    event.preventDefault();
+    setPage(1);
+    setSearchTerm(searchInput.trim());
   };
 
   if (loading) {
@@ -55,7 +75,7 @@ function UserManagement() {
         className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4"
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}>
-        <div className="flex-1 w-full">
+        <form onSubmit={handleSearch} className="flex-1 w-full">
           <div className="relative">
             <FontAwesomeIcon
               icon={faSearch}
@@ -64,16 +84,57 @@ function UserManagement() {
             <input
               type="text"
               placeholder="Search by name or email..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
               className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#C40D2E]"
             />
           </div>
-        </div>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <select
+              value={membership}
+              onChange={(event) => {
+                setMembership(event.target.value);
+                setPage(1);
+              }}
+              aria-label="Filter users by membership"
+              className="rounded border border-gray-300 px-3 py-2 text-sm"
+            >
+              <option value="">All memberships</option>
+              <option value="pro">PRO</option>
+              <option value="standard">Standard</option>
+            </select>
+            <button type="submit" className="rounded border px-3 py-2 text-sm">
+              Search
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                downloadAdminCsv("users-page.csv", [
+                  { label: "ID", value: (user) => user.id },
+                  { label: "First name", value: (user) => user.first_name },
+                  { label: "Last name", value: (user) => user.last_name },
+                  { label: "Email", value: (user) => user.email },
+                  { label: "PRO", value: (user) => user.is_pro ? "Yes" : "No" },
+                  { label: "Joined", value: (user) => user.created_at },
+                ], users)
+              }
+              disabled={!users.length}
+              className="rounded border px-3 py-2 text-sm disabled:opacity-50"
+            >
+              Export this page
+            </button>
+          </div>
+        </form>
         <div className="text-gray-600">
-          Total Users: <span className="font-bold text-[#C40D2E]">{users.length}</span>
+          Total Users: <span className="font-bold text-[#C40D2E]">{total}</span>
         </div>
       </motion.div>
+
+      {errorMessage && (
+        <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+          {errorMessage}
+        </p>
+      )}
 
       {/* Users Grid */}
       <motion.div
@@ -81,8 +142,8 @@ function UserManagement() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}>
         <AnimatePresence>
-          {filteredUsers.length > 0 ? (
-            filteredUsers.map((user, index) => (
+          {users.length > 0 ? (
+            users.map((user, index) => (
               <motion.div
                 key={user.id}
                 className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-shadow border-l-4 border-[#C40D2E]"
@@ -139,7 +200,9 @@ function UserManagement() {
             ))
           ) : (
             <div className="col-span-full text-center py-12">
-              <p className="text-gray-500 text-xl">No users found</p>
+              <p className="text-gray-500 text-xl">
+                {loading ? "Loading users..." : "No users found"}
+              </p>
             </div>
           )}
         </AnimatePresence>
@@ -152,20 +215,29 @@ function UserManagement() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2 }}>
         <div className="bg-white rounded-xl p-4 shadow-lg">
-          <p className="text-gray-600 text-sm">Total Users</p>
+          <p className="text-gray-600 text-sm">Users on this page</p>
           <p className="text-2xl font-bold text-[#C40D2E] mt-2">{users.length}</p>
         </div>
         <div className="bg-white rounded-xl p-4 shadow-lg">
-          <p className="text-gray-600 text-sm">PRO Members</p>
+          <p className="text-gray-600 text-sm">PRO members on this page</p>
           <p className="text-2xl font-bold text-yellow-500 mt-2">
             {users.filter((u) => u.is_pro).length}
           </p>
         </div>
         <div className="bg-white rounded-xl p-4 shadow-lg">
-          <p className="text-gray-600 text-sm">Active Users</p>
-          <p className="text-2xl font-bold text-green-500 mt-2">{users.length}</p>
+          <p className="text-gray-600 text-sm">Standard members on this page</p>
+          <p className="text-2xl font-bold text-green-500 mt-2">
+            {users.filter((user) => !user.is_pro).length}
+          </p>
         </div>
       </motion.div>
+
+      <AdminPagination
+        page={page}
+        lastPage={lastPage}
+        onPageChange={setPage}
+        loading={loading}
+      />
 
       {/* User Detail Modal */}
       <AnimatePresence>

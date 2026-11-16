@@ -9,6 +9,7 @@ import {
   faShoppingCart,
   faTags,
   faComments,
+  faClipboardList,
 } from "@fortawesome/free-solid-svg-icons";
 import Layout from "../../components/Layout";
 import AdminSidebar from "../../components/AdminComponents/AdminSidebar";
@@ -19,6 +20,7 @@ import AuctionManagement from "../../components/AdminComponents/AuctionManagemen
 import OrderManagement from "../../components/AdminComponents/OrderManagement";
 import CatalogueOptionsManagement from "../../components/AdminComponents/CatalogueOptionsManagement";
 import CommunityModeration from "../../components/AdminComponents/CommunityModeration";
+import AdminActivityLog from "../../components/AdminComponents/AdminActivityLog";
 import "./AdminDashboard.css";
 
 function AdminDashboard() {
@@ -54,6 +56,11 @@ function AdminDashboard() {
       label: "Community",
       icon: faComments,
       component: <CommunityModeration />,
+    },
+    activity: {
+      label: "Activity Log",
+      icon: faClipboardList,
+      component: <AdminActivityLog />,
     },
     users: {
       label: "Users",

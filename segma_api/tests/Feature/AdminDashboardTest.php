@@ -63,11 +63,78 @@ class AdminDashboardTest extends TestCase
             'status' => 'paid',
             'fulfillment_status' => 'shipped',
         ]);
+
+        $this->actingAs($user)
+            ->getJson('/api/admin/activity')
+            ->assertOk()
+            ->assertJsonFragment([
+                'action' => 'order.fulfillment_updated',
+                'subject_type' => 'order',
+                'subject_id' => $order->id,
+            ]);
+    }
+
+    public function test_admin_lists_support_search_and_membership_filters(): void
+    {
+        $admin = $this->createAdminUser();
+        $matchingUser = User::factory()->create([
+            'first_name' => 'Searchable',
+            'is_pro' => true,
+        ]);
+        User::factory()->create([
+            'first_name' => 'Different',
+            'is_pro' => false,
+        ]);
+
+        $this->actingAs($admin)
+            ->getJson('/api/users?search=Searchable&membership=pro&limit=1')
+            ->assertOk()
+            ->assertJsonPath('total', 1)
+            ->assertJsonPath('data.0.id', $matchingUser->id);
+
+        $watch = Watch::factory()->create();
+        $order = Order::create([
+            'user_id' => $matchingUser->id,
+            'status' => 'paid',
+            'fulfillment_status' => 'shipped',
+            'shipping_address' => 'Test address',
+        ]);
+        $order->watches()->attach($watch->id, [
+            'quantity' => 1,
+            'price' => $watch->price,
+        ]);
+
+        $this->actingAs($admin)
+            ->getJson("/api/admin/orders?search={$order->id}&fulfillment_status=shipped&payment_status=paid")
+            ->assertOk()
+            ->assertJsonPath('data.0.id', $order->id)
+            ->assertJsonPath('meta.total', 1);
+
+        $post = Post::create([
+            'user_id' => $matchingUser->id,
+            'watch_img' => '',
+            'title' => 'Searchable community post',
+            'description' => 'An admin search test',
+        ]);
+
+        $this->actingAs($admin)
+            ->getJson('/api/admin/posts?search=Searchable%20community')
+            ->assertOk()
+            ->assertJsonPath('data.0.id', $post->id);
     }
 
     public function test_non_admin_cannot_manage_catalogue_options_or_moderate_posts(): void
     {
         $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+
+        $this->actingAs($user)
+            ->getJson('/api/users')
+            ->assertForbidden();
+
+        $this->actingAs($user)
+            ->deleteJson("/api/users/{$otherUser->id}")
+            ->assertForbidden();
 
         $this->actingAs($user)
             ->postJson('/api/admin/categories', ['name' => 'Luxury'])
@@ -75,6 +142,10 @@ class AdminDashboardTest extends TestCase
 
         $this->actingAs($user)
             ->getJson('/api/admin/posts')
+            ->assertForbidden();
+
+        $this->actingAs($user)
+            ->getJson('/api/admin/activity')
             ->assertForbidden();
     }
 
@@ -106,6 +177,12 @@ class AdminDashboardTest extends TestCase
         $this->actingAs($admin)
             ->deleteJson("/api/admin/posts/{$post->id}")
             ->assertOk();
+
+        $this->actingAs($admin)
+            ->getJson('/api/admin/activity')
+            ->assertOk()
+            ->assertJsonFragment(['action' => 'comment.deleted'])
+            ->assertJsonFragment(['action' => 'post.deleted']);
     }
 
     private function createAdminUser(): User

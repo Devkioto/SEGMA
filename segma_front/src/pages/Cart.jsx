@@ -15,7 +15,7 @@ const Cart = () => {
   const { items, loading, error, total, clearAll } = useCart();
   if (loading) {
     return (
-      <Layout>
+      <Layout hideFooter>
         <div className="w-full h-dvh flex justify-center items-center">
           <div className="text-lg text-gray-500 animate-pulse">
             <Loading />
@@ -26,7 +26,7 @@ const Cart = () => {
   }
 
   return (
-    <Layout>
+    <Layout hideFooter>
       <div className="h-full relative p-8 top-14">
         <div className="w-full flex flex-col items-start gap-2 mb-8 ">
           <Link

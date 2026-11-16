@@ -29,6 +29,35 @@ class AuctionController extends Controller
         return response()->json(AuctionResource::collection($auctions));
     }
 
+    public function adminIndex(Request $request)
+    {
+        $filters = $request->validate([
+            'search' => 'sometimes|nullable|string|max:200',
+            'stream_status' => 'sometimes|nullable|in:scheduled,live,ended',
+            'verified' => 'sometimes|nullable|boolean',
+            'page' => 'sometimes|integer|min:1',
+        ]);
+
+        $auctions = Auction::with('watch')
+            ->when($filters['search'] ?? null, fn($query, $search) =>
+                $query->whereHas('watch', fn($watchQuery) =>
+                    $watchQuery->where('title', 'like', "%{$search}%")
+                        ->orWhere('brand', 'like', "%{$search}%")
+                )
+            )
+            ->when($filters['stream_status'] ?? null, fn($query, $status) =>
+                $query->where('stream_status', $status)
+            )
+            ->when(array_key_exists('verified', $filters), fn($query) =>
+                $query->where('verified', $filters['verified'])
+            )
+            ->latest()
+            ->paginate(25)
+            ->withQueryString();
+
+        return response()->json(AuctionResource::collection($auctions));
+    }
+
     public function show($id)
     {
         // Fetch a specific auction by ID

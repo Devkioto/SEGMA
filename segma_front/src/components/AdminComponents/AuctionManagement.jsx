@@ -2,12 +2,14 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   createAuction,
   endAuction,
-  getAuctions,
   startAuction,
   verifyAuction,
 } from "../../services/auctionApi";
+import { getAdminAuctions } from "../../services/adminApi";
 import { getWatches } from "../../services/WatchApi";
 import { formatCurrency } from "../../utils/cartUtils";
+import { downloadAdminCsv } from "../../utils/adminCsv";
+import AdminPagination from "./AdminPagination";
 
 const toLocalDateTimeInput = (date) => {
   const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
@@ -29,20 +31,31 @@ const getErrorMessage = (error) => {
   );
 };
 
-const loadAuctionList = async () => {
-  const response = await getAuctions();
-  const auctionsData = response.data?.data ?? response.data;
+const loadAuctionList = async (page, filters) => {
+  const response = await getAdminAuctions(page, filters);
+  const payload = response.data;
+  const auctionsData = payload?.data ?? payload;
 
   if (!Array.isArray(auctionsData)) {
     throw new Error("The auctions response was invalid.");
   }
 
-  return auctionsData;
+  return {
+    auctions: auctionsData,
+    page: payload?.meta?.current_page ?? page,
+    lastPage: payload?.meta?.last_page ?? 1,
+  };
 };
 
 function AuctionManagement() {
   const [watches, setWatches] = useState([]);
   const [auctions, setAuctions] = useState([]);
+  const [auctionPage, setAuctionPage] = useState(1);
+  const [auctionLastPage, setAuctionLastPage] = useState(1);
+  const [auctionSearchInput, setAuctionSearchInput] = useState("");
+  const [auctionSearch, setAuctionSearch] = useState("");
+  const [streamStatusFilter, setStreamStatusFilter] = useState("");
+  const [verificationFilter, setVerificationFilter] = useState("");
   const [watchId, setWatchId] = useState("");
   const [startingBid, setStartingBid] = useState("");
   const [minBidIncrement, setMinBidIncrement] = useState("1.00");
@@ -99,10 +112,19 @@ function AuctionManagement() {
 
   useEffect(() => {
     let active = true;
+    setLoadingAuctions(true);
 
-    loadAuctionList()
-      .then((auctionList) => {
-        if (active) setAuctions(auctionList);
+    loadAuctionList(auctionPage, {
+      search: auctionSearch,
+      stream_status: streamStatusFilter,
+      verified: verificationFilter,
+    })
+      .then((result) => {
+        if (active) {
+          setAuctions(result.auctions);
+          setAuctionPage(result.page);
+          setAuctionLastPage(result.lastPage);
+        }
       })
       .catch((error) => {
         if (active) setErrorMessage(`Unable to load auctions: ${getErrorMessage(error)}`);
@@ -114,7 +136,24 @@ function AuctionManagement() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [auctionPage, auctionSearch, streamStatusFilter, verificationFilter]);
+
+  const refreshAuctions = async () => {
+    const result = await loadAuctionList(auctionPage, {
+      search: auctionSearch,
+      stream_status: streamStatusFilter,
+      verified: verificationFilter,
+    });
+    setAuctions(result.auctions);
+    setAuctionPage(result.page);
+    setAuctionLastPage(result.lastPage);
+  };
+
+  const handleAuctionSearch = (event) => {
+    event.preventDefault();
+    setAuctionPage(1);
+    setAuctionSearch(auctionSearchInput.trim());
+  };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -179,7 +218,7 @@ function AuctionManagement() {
       }
 
       try {
-        setAuctions(await loadAuctionList());
+        await refreshAuctions();
       } catch (refreshError) {
         setErrorMessage(
           `Auction created and published, but the list could not be refreshed: ${getErrorMessage(refreshError)}`
@@ -206,7 +245,7 @@ function AuctionManagement() {
       setStreamSetup((current) => ({ ...current, isLive: true }));
       setSuccessMessage("Auction is live. Viewers can now join the stream.");
       try {
-        setAuctions(await loadAuctionList());
+        await refreshAuctions();
       } catch (refreshError) {
         setErrorMessage(
           `Auction is live, but the list could not be refreshed: ${getErrorMessage(refreshError)}`
@@ -463,6 +502,63 @@ function AuctionManagement() {
           <p className="mb-4 text-sm text-gray-500">
             Ending an auction closes bidding and hides its player on the website. Stop OBS separately to stop publishing.
           </p>
+          <form onSubmit={handleAuctionSearch} className="mb-4 flex flex-col gap-3 sm:flex-row">
+            <input
+              value={auctionSearchInput}
+              onChange={(event) => setAuctionSearchInput(event.target.value)}
+              placeholder="Search auction watch..."
+              className="min-w-0 flex-1 rounded border border-gray-300 p-3"
+            />
+            <select
+              value={streamStatusFilter}
+              onChange={(event) => {
+                setStreamStatusFilter(event.target.value);
+                setAuctionPage(1);
+              }}
+              aria-label="Filter auctions by stream status"
+              className="rounded border border-gray-300 p-3"
+            >
+              <option value="">All stream statuses</option>
+              <option value="scheduled">Scheduled</option>
+              <option value="live">Live</option>
+              <option value="ended">Ended</option>
+            </select>
+            <select
+              value={verificationFilter}
+              onChange={(event) => {
+                setVerificationFilter(event.target.value);
+                setAuctionPage(1);
+              }}
+              aria-label="Filter auctions by verification"
+              className="rounded border border-gray-300 p-3"
+            >
+              <option value="">All verification states</option>
+              <option value="1">Verified</option>
+              <option value="0">Unverified</option>
+            </select>
+            <button type="submit" className="rounded border px-4 py-2">
+              Search
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                downloadAdminCsv("auctions-page.csv", [
+                  { label: "Auction ID", value: (auction) => auction.id },
+                  { label: "Watch", value: (auction) => auction.watch?.title },
+                  { label: "Status", value: (auction) => auction.stream_status },
+                  { label: "Verified", value: (auction) => auction.verified ? "Yes" : "No" },
+                  { label: "Starting bid", value: (auction) => auction.starting_bid },
+                  { label: "Current bid", value: (auction) => auction.current_bid },
+                  { label: "Starts at", value: (auction) => auction.start_at },
+                  { label: "Ends at", value: (auction) => auction.ends_at },
+                ], auctions)
+              }
+              disabled={!auctions.length}
+              className="rounded border px-4 py-2 disabled:opacity-50"
+            >
+              Export this page
+            </button>
+          </form>
           {loadingAuctions ? (
             <p className="text-sm text-gray-500">Loading auctions...</p>
           ) : auctions.length === 0 ? (
@@ -502,6 +598,14 @@ function AuctionManagement() {
                 </div>
               ))}
             </div>
+          )}
+          {!loadingAuctions && (
+            <AdminPagination
+              page={auctionPage}
+              lastPage={auctionLastPage}
+              onPageChange={setAuctionPage}
+              loading={loadingAuctions}
+            />
           )}
         </div>
         </>

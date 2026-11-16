@@ -1,14 +1,50 @@
 import React, { useEffect, useState } from "react";
-import { AddWatchInfo } from "../../services/watchApi";
+import { AddWatchInfo, updateWatch } from "../../services/watchApi";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faX } from "@fortawesome/free-solid-svg-icons";
 import { getCaseMaterials } from "../../services/CaseMaterialsApi";
 import { getCategories } from "../../services/CategorieApi";
 import { motion } from "framer-motion";
 
-function AddWatch({ onClose, onWatchAdded }) {
+const createInitialFormData = (watch = null) => ({
+  title: watch?.title ?? "",
+  subTitle: watch?.subtitle ?? watch?.subTitle ?? "",
+  price: watch?.price ?? "",
+  review: watch?.review ?? "",
+  color: watch?.color ?? "#000000",
+  dial_color: watch?.dial_color ?? watch?.technical_data?.dial_color ?? "",
+  made_in: watch?.made_in ?? "",
+  warranty: watch?.warranty ?? "",
+  stock: watch?.stock ?? "",
+  release_date: watch?.release_date?.slice(0, 10) ?? "",
+  size: watch?.size ?? "",
+  case_materials: watch?.case_materials?.map((material) => Number(material.id)) ?? [],
+  description: watch?.description ?? "",
+  main_img: null,
+  moreImgs: [],
+  video: null,
+  serial_number: watch?.serial_number ?? "",
+  gender: String(watch?.gender ?? ""),
+  catalogue: String(watch?.categories?.[0]?.id ?? ""),
+  technicalData: {
+    reference: watch?.technical_data?.reference ?? "",
+    case_diameter: watch?.technical_data?.case_diameter ?? "",
+    case_thickness: watch?.technical_data?.case_thickness ?? "",
+    water_resistance: watch?.technical_data?.water_resistance ?? "",
+    movement: watch?.technical_data?.movement ?? "",
+    battery_life: watch?.technical_data?.battery_life ?? "",
+    crystal: watch?.technical_data?.crystal ?? "",
+    weight: watch?.technical_data?.weight ?? "",
+  },
+  features: Array.isArray(watch?.features) ? watch.features : [],
+});
+
+function AddWatch({ onClose, onWatchAdded, onWatchUpdated, watchToEdit = null }) {
+  const isEditing = Boolean(watchToEdit);
   const [categories, setCategories] = useState([]);
   const [caseMaterials, setCaseMaterials] = useState([]);
+  const [isSaving, setIsSaving] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
   useEffect(() => {
     const fetchData = async () => {
       try {
@@ -25,40 +61,9 @@ function AddWatch({ onClose, onWatchAdded }) {
     fetchData();
   }, []);
 
-  const [formData, setFormData] = useState({
-    title: "",
-    subTitle: "",
-    price: "",
-    review: "",
-    color: "#000000",
-    dial_color: "",
-    made_in: "",
-    warranty: "",
-    stock: "",
-    release_date: "",
-    size: "",
-    case_materials: [],
-    description: "",
-    main_img: null,
-    moreImgs: [],
-    video: null,
-    serial_number: "",
-    gender: "",
-    catalogue: "",
-    technicalData: {
-      reference: "",
-      case_diameter: "",
-      case_thickness: "",
-      water_resistance: "",
-      movement: "",
-      battery_life: "",
-      crystal: "",
-      weight: "",
-    },
-    features: [],
-  });
+  const [formData, setFormData] = useState(() => createInitialFormData(watchToEdit));
 
-  const [previewImage, setPreviewImage] = useState(null);
+  const [previewImage, setPreviewImage] = useState(watchToEdit?.main_img ?? null);
   const [previewMoreImages, setPreviewMoreImages] = useState([]);
 
   const handleChange = (e) => {
@@ -147,7 +152,8 @@ function AddWatch({ onClose, onWatchAdded }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log(formData);
+    setErrorMessage("");
+    setIsSaving(true);
     const formDataToSend = new FormData();
 
     // Append all non-file fields
@@ -189,55 +195,35 @@ function AddWatch({ onClose, onWatchAdded }) {
       formDataToSend.append("video", formData.video);
     }
 
+    if (isEditing) {
+      formDataToSend.append("_method", "PUT");
+      formDataToSend.append("case_materials_present", "1");
+      formDataToSend.append("features_present", "1");
+    }
+
     try {
-      const response = await AddWatchInfo(formDataToSend);
-      const newWatch = response.data;
-      
-      // Reset form after successful submission
-      setFormData({
-        title: "",
-        subTitle: "",
-        price: "",
-        review: "",
-        color: "#000000",
-        dial_color: "",
-        made_in: "",
-        warranty: "",
-        stock: "",
-        release_date: "",
-        size: "",
-        case_materials: [],
-        description: "",
-        main_img: null,
-        moreImgs: [],
-        video: null,
-        serial_number: "",
-        gender: "",
-        catalogue: "",
-        technicalData: {
-          reference: "",
-          case_diameter: "",
-          case_thickness: "",
-          water_resistance: "",
-          movement: "",
-          battery_life: "",
-          crystal: "",
-          weight: "",
-        },
-        features: [],
-      });
-      setPreviewImage(null);
-      setPreviewMoreImages([]);
-      
-      // Call parent callbacks
-      if (onWatchAdded) {
-        onWatchAdded(newWatch);
+      const response = isEditing
+        ? await updateWatch(watchToEdit.id, formDataToSend)
+        : await AddWatchInfo(formDataToSend);
+
+      if (isEditing) {
+        onWatchUpdated?.(response.data);
+      } else {
+        setFormData(createInitialFormData());
+        setPreviewImage(null);
+        setPreviewMoreImages([]);
+        onWatchAdded?.(response.data);
       }
     } catch (error) {
-      alert(
-        "Error adding watch: " +
-          (error.response?.data?.message || error.message)
+      const validationErrors = Object.values(error.response?.data?.errors ?? {}).flat();
+      setErrorMessage(
+        validationErrors[0] ||
+          error.response?.data?.message ||
+          error.message ||
+          `Unable to ${isEditing ? "update" : "add"} watch.`
       );
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -278,12 +264,17 @@ function AddWatch({ onClose, onWatchAdded }) {
         )}
 
         <h2 className="text-3xl font-bold mb-8 text-center text-gray-800">
-          Add New Watch
+          {isEditing ? "Edit Watch" : "Add New Watch"}
         </h2>
         <form
           onSubmit={handleSubmit}
           className="grid grid-cols-1 md:grid-cols-2 gap-6"
           encType="multipart/form-data">
+        {errorMessage && (
+          <p role="alert" className="md:col-span-2 rounded bg-red-50 p-3 text-red-700">
+            {errorMessage}
+          </p>
+        )}
         <input
           className="input border p-2 rounded"
           name="title"
@@ -500,7 +491,7 @@ function AddWatch({ onClose, onWatchAdded }) {
             accept="image/*"
             onChange={handleSingleFileChange}
             className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
-            required
+            required={!isEditing}
           />
           {previewImage && (
             <img
@@ -516,6 +507,21 @@ function AddWatch({ onClose, onWatchAdded }) {
           <label className="block text-sm font-semibold text-gray-700 mb-2">
             More Images
           </label>
+          {watchToEdit?.watch_images?.length > 0 && (
+            <div className="mb-4 flex flex-wrap gap-3">
+              <p className="w-full text-sm text-gray-500">
+                Current additional images (uploading new images replaces them).
+              </p>
+              {watchToEdit.watch_images.map((image, index) => (
+                <img
+                  key={`${image}-${index}`}
+                  src={image}
+                  alt={`Current additional watch image ${index + 1}`}
+                  className="h-20 w-20 rounded-lg object-cover"
+                />
+              ))}
+            </div>
+          )}
           <input
             type="file"
             accept="image/*"
@@ -632,8 +638,15 @@ function AddWatch({ onClose, onWatchAdded }) {
         {/* Submit */}
         <button
           type="submit"
-          className="col-span-1 md:col-span-2 mt-6 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg transition duration-200">
-          Add Watch
+          disabled={isSaving}
+          className="col-span-1 md:col-span-2 mt-6 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg transition duration-200 disabled:cursor-not-allowed disabled:opacity-60">
+          {isSaving
+            ? isEditing
+              ? "Saving changes..."
+              : "Adding watch..."
+            : isEditing
+              ? "Save Changes"
+              : "Add Watch"}
         </button>
       </form>
       </motion.div>

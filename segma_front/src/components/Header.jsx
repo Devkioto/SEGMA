@@ -9,6 +9,7 @@ import {
   faShoppingCart,
 } from "@fortawesome/free-solid-svg-icons";
 import { motion, AnimatePresence } from "framer-motion";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import "../components/Header.css";
 import segma_logo from "/segma.svg";
 import Header_Link from "./Header_Link";
@@ -17,15 +18,121 @@ import Header_IconLink from "./Header_IconLink";
 import Badge from "./Badge";
 import { useCart } from "../hooks/useCart";
 import { useUser } from "../hooks/useUser";
+import { useWatch } from "../hooks/useWatch";
 
 function Header() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [showNavbar, setShowNavbar] = useState(true);
+  const [searchParams] = useSearchParams();
+  const currentSearch = searchParams.get("search") ?? "";
+  const [searchQuery, setSearchQuery] = useState(currentSearch);
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const [isLoadingSuggestions, setIsLoadingSuggestions] = useState(false);
+  const [suggestionError, setSuggestionError] = useState("");
   const lastScrollY = useRef(0);
   const sidebarRef = useRef(null);
   const scrollTimeout = useRef(null);
+  const searchBlurTimeout = useRef(null);
+  const searchWatchesRequested = useRef(false);
   const { items } = useCart();
   const { user, isLoggedIn } = useUser();
+  const { watches, allWatchesFetched } = useWatch();
+  const navigate = useNavigate();
+  const normalizedSearchQuery = searchQuery.trim().toLowerCase();
+  const showSuggestions =
+    isSearchFocused && normalizedSearchQuery.length >= 2;
+  const searchSuggestions = showSuggestions
+    ? watches.all
+        .filter((watch) =>
+          [watch.title, watch.brand].some(
+            (value) =>
+              typeof value === "string" &&
+              value.toLowerCase().includes(normalizedSearchQuery)
+          )
+        )
+        .slice(0, 6)
+    : [];
+
+  useEffect(() => {
+    setSearchQuery(currentSearch);
+  }, [currentSearch]);
+
+  useEffect(() => {
+    if (normalizedSearchQuery.length < 2) {
+      setSuggestionError("");
+      return;
+    }
+
+    if (watches.all.length || searchWatchesRequested.current) return;
+
+    searchWatchesRequested.current = true;
+    setIsLoadingSuggestions(true);
+    setSuggestionError("");
+
+    allWatchesFetched()
+      .unwrap()
+      .catch(() => {
+        searchWatchesRequested.current = false;
+        setSuggestionError("Watch suggestions could not be loaded.");
+      })
+      .finally(() => setIsLoadingSuggestions(false));
+  }, [allWatchesFetched, normalizedSearchQuery, watches.all.length]);
+
+  useEffect(
+    () => () => {
+      if (searchBlurTimeout.current) {
+        clearTimeout(searchBlurTimeout.current);
+      }
+    },
+    []
+  );
+
+  const handleSearchSubmit = (event) => {
+    event.preventDefault();
+    const query = searchQuery.trim();
+    setIsSearchFocused(false);
+    navigate(query ? `/catalogue?search=${encodeURIComponent(query)}` : "/catalogue");
+  };
+
+  const handleSuggestionClick = (event, watch) => {
+    if (searchBlurTimeout.current) {
+      clearTimeout(searchBlurTimeout.current);
+    }
+
+    const image = event.currentTarget.querySelector("img");
+    const rect = image?.getBoundingClientRect();
+    setIsSearchFocused(false);
+    navigate(`/details/${watch.id}`, {
+      state:
+        rect && watch.main_img
+          ? {
+              rect: {
+                top: rect.top,
+                left: rect.left,
+                width: rect.width,
+                height: rect.height,
+              },
+              src: watch.main_img,
+              name: watch.title,
+              price: watch.price,
+            }
+          : null,
+    });
+  };
+
+  const handleSearchFocus = () => {
+    if (searchBlurTimeout.current) {
+      clearTimeout(searchBlurTimeout.current);
+    }
+    setIsSearchFocused(true);
+  };
+
+  const handleSearchBlur = () => {
+    searchBlurTimeout.current = setTimeout(
+      () => setIsSearchFocused(false),
+      150
+    );
+  };
 
   const toggleSidebar = () => {
     setIsSidebarOpen(!isSidebarOpen);
@@ -130,16 +237,79 @@ function Header() {
 
         {/* Right Side */}
         <div className="grow lg:grow-0 flex items-center gap-4 pr-4">
-          <div className="ms-2.5 grow relative w-full md:w-40">
+          <form
+            className="ms-2.5 grow relative w-full md:w-40"
+            onSubmit={handleSearchSubmit}
+            role="search"
+          >
             <input
               type="text"
               placeholder="Search..."
+              aria-label="Search watches"
               className="border rounded-full w-full px-4 py-2 text-sm border-[#C40D2E] focus:outline-none focus:ring-2 focus:ring-[#C40D2E] pr-10"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              onFocus={handleSearchFocus}
+              onBlur={handleSearchBlur}
+              aria-expanded={showSuggestions}
+              aria-controls="navbar-watch-suggestions"
             />
-            <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-[#C40D2E] cursor-pointer">
+            <button
+              type="submit"
+              aria-label="Submit search"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#C40D2E] cursor-pointer"
+            >
               <FontAwesomeIcon icon={faSearch} />
-            </span>
-          </div>
+            </button>
+            {showSuggestions && (
+              <div
+                id="navbar-watch-suggestions"
+                role="listbox"
+                className="absolute right-0 top-full z-[60] mt-2 max-h-80 w-80 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-gray-200 bg-white text-gray-800 shadow-xl"
+              >
+                {isLoadingSuggestions ? (
+                  <p className="p-4 text-sm text-gray-500">Loading watches...</p>
+                ) : suggestionError ? (
+                  <p role="alert" className="p-4 text-sm text-red-600">
+                    {suggestionError}
+                  </p>
+                ) : searchSuggestions.length ? (
+                  searchSuggestions.map((watch) => (
+                    <button
+                      key={watch.id}
+                      type="button"
+                      role="option"
+                      aria-selected="false"
+                      className="flex w-full items-center gap-3 p-3 text-left hover:bg-gray-50"
+                      onClick={(event) => handleSuggestionClick(event, watch)}
+                    >
+                      {watch.main_img ? (
+                        <img
+                          src={watch.main_img}
+                          alt=""
+                          className="h-12 w-12 shrink-0 rounded object-cover"
+                        />
+                      ) : (
+                        <span className="h-12 w-12 shrink-0 rounded bg-gray-100" />
+                      )}
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-medium">
+                          {watch.title}
+                        </span>
+                        {watch.brand && (
+                          <span className="block truncate text-xs text-gray-500">
+                            {watch.brand}
+                          </span>
+                        )}
+                      </span>
+                    </button>
+                  ))
+                ) : (
+                  <p className="p-4 text-sm text-gray-500">No matching watches.</p>
+                )}
+              </div>
+            )}
+          </form>
           <Header_IconLink linkTo="/mycart">
             <FontAwesomeIcon icon={faShoppingCart} />
             {items.length > 0 && <Badge num={items.length} />}

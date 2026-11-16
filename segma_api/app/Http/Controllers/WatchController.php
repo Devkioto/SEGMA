@@ -8,7 +8,9 @@ use App\Models\Category;
 use App\Models\Technical_data;
 use App\Models\Watch;
 use App\Services\ImageService;
+use App\Services\AdminActivityLogger;
 use ArrayObject;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -17,12 +19,21 @@ use Illuminate\Validation\ValidationException;
 
 class WatchController extends Controller
 {
-    public function __construct(private ImageService $imageService)
+    public function __construct(
+        private ImageService $imageService,
+        private AdminActivityLogger $activityLogger
+    )
     {
         //
     }
     public function index(Request $request)
     {
+        $filters = $request->validate([
+            'search' => 'sometimes|nullable|string|max:200',
+            'category_id' => 'sometimes|nullable|integer|exists:categories,id',
+            'stock_status' => 'sometimes|nullable|in:available,low,out',
+        ]);
+
         // Pagination limit
         $limit = min((int)$request->input('limit', 12), 100); // Max 100 per page
         $page = max(1, (int)$request->input('page', 1));
@@ -62,6 +73,8 @@ class WatchController extends Controller
                 return response()->json(['message' => 'Invalid type provided'], 400);
             }
 
+            $this->applyListFilters($query, $filters);
+
             if ($number !== null && strtolower($number) !== 'all') {
                 $query->limit((int)$number);
                 return WatchResource::collection($query->get());
@@ -71,14 +84,41 @@ class WatchController extends Controller
         }
 
         // Default: paginated list
-        $watches = Watch::with([
+        $query = Watch::with([
             'categories' => fn($q) => $q->select('categories.id', 'categories.name'),
             'case_materials' => fn($q) => $q->select('case_materials.id', 'case_materials.material'),
             'watch_images' => fn($q) => $q->select('id', 'watch_id', 'image_path')->limit(3),
             'technical_data' => fn($q) => $q->select($technicalDataFields)
-        ])->paginate($limit);
+        ]);
+        $this->applyListFilters($query, $filters);
 
-        return WatchResource::collection($watches);
+        return WatchResource::collection($query->paginate($limit));
+    }
+
+    private function applyListFilters(Builder $query, array $filters): void
+    {
+        if (!empty($filters['search'])) {
+            $search = $filters['search'];
+            $query->where(function (Builder $searchQuery) use ($search) {
+                $searchQuery
+                    ->where('title', 'like', "%{$search}%")
+                    ->orWhere('brand', 'like', "%{$search}%");
+            });
+        }
+
+        if (!empty($filters['category_id'])) {
+            $query->whereHas('categories', fn(Builder $categoryQuery) =>
+                $categoryQuery->whereKey($filters['category_id'])
+            );
+        }
+
+        if (($filters['stock_status'] ?? null) === 'available') {
+            $query->where('stock', '>', 0);
+        } elseif (($filters['stock_status'] ?? null) === 'low') {
+            $query->whereBetween('stock', [1, 3]);
+        } elseif (($filters['stock_status'] ?? null) === 'out') {
+            $query->where('stock', '<=', 0);
+        }
     }
 
 
@@ -100,7 +140,7 @@ class WatchController extends Controller
             'made_in' => 'sometimes|string|max:100',
             'warranty' => 'sometimes|string|max:100',
             'stock' => 'sometimes|integer',
-            'Size' => 'sometimes|string|max:45',
+            'size' => 'sometimes|string|max:45',
             'release_date' => 'sometimes|date',
             'description' => 'sometimes|string',
             'serial_number' => 'sometimes|string|max:255',
@@ -109,7 +149,7 @@ class WatchController extends Controller
             'dial_color' => 'sometimes|string',
             'catalogue' => 'sometimes|string',
             'moreImgs.*' => 'nullable|file|image',
-            'video' => 'nullable|file|video',
+            'video' => 'nullable|file|mimetypes:video/mp4,video/avi,video/mpeg',
             'technicalData' => 'sometimes|array',
             'case_materials' => 'sometimes|array',
             'features' => 'sometimes|array',
@@ -117,6 +157,7 @@ class WatchController extends Controller
 
         $watch = Watch::with(['technical_data', 'categories', 'case_materials', 'watch_images', 'watch_videos'])
             ->find($id);
+        $previousTitle = $watch->title;
 
         // Handle main image update
         if ($request->hasFile('main_img')) {
@@ -135,7 +176,9 @@ class WatchController extends Controller
         // Handle technical data update
         if ($request->has('technicalData')) {
             $technicalData = $request->input('technicalData');
-            $features = $request->has('features') ? implode(',', $request->input('features')) : $watch->technical_data->features;
+            $features = $request->boolean('features_present')
+                ? implode(',', $request->input('features', []))
+                : ($request->has('features') ? implode(',', $request->input('features')) : $watch->technical_data->features);
 
             $watch->technical_data()->updateOrCreate(
                 ['watch_id' => $watch->id],
@@ -171,8 +214,8 @@ class WatchController extends Controller
         }
 
         // Handle case materials update
-        if ($request->has('case_materials')) {
-            $watch->case_materials()->sync($request->input('case_materials'));
+        if ($request->has('case_materials') || $request->boolean('case_materials_present')) {
+            $watch->case_materials()->sync($request->input('case_materials', []));
         }
 
         // Handle video update
@@ -187,6 +230,16 @@ class WatchController extends Controller
             $watch->watch_videos()->create(['video_path' => $path]);
         }
 
+        $this->activityLogger->record(
+            $request->user(),
+            'watch.updated',
+            'watch',
+            (int) $watch->id,
+            $watch->title,
+            "Updated watch \"{$watch->title}\".",
+            ['changed_fields' => array_keys($validated), 'previous_title' => $previousTitle]
+        );
+
         return response()->json(new WatchResource($watch->load([
             'categories',
             'case_materials',
@@ -196,7 +249,7 @@ class WatchController extends Controller
         ])));
     }
     //! delete
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
         $watch = Watch::with(['watch_images', 'watch_videos'])->findOrFail($id);
 
@@ -218,6 +271,15 @@ class WatchController extends Controller
 
             // Delete the watch record
             $watch->delete();
+
+            $this->activityLogger->record(
+                $request->user(),
+                'watch.deleted',
+                'watch',
+                (int) $watch->id,
+                $watch->title,
+                "Deleted watch \"{$watch->title}\"."
+            );
 
             return response()->json([
                 'message' => 'Watch and all associated files deleted successfully'
@@ -323,6 +385,16 @@ class WatchController extends Controller
                 $path = $request->file('video')->store('watch/videos', 'public');
                 $watch->watch_videos()->create(['video_path' => $path]);
             }
+
+            $this->activityLogger->record(
+                $request->user(),
+                'watch.created',
+                'watch',
+                (int) $watch->id,
+                $watch->title,
+                "Created watch \"{$watch->title}\".",
+                ['price' => $watch->price, 'stock' => $watch->stock]
+            );
 
             DB::commit();
 

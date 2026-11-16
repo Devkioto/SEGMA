@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { getAdminOrders, updateOrderFulfillment } from "../../services/adminApi";
 import { formatCurrency } from "../../utils/cartUtils";
+import { downloadAdminCsv } from "../../utils/adminCsv";
+import AdminPagination from "./AdminPagination";
 
 const fulfillmentStatuses = [
   "unfulfilled",
@@ -20,6 +22,10 @@ function OrderManagement() {
   const [orders, setOrders] = useState([]);
   const [page, setPage] = useState(1);
   const [lastPage, setLastPage] = useState(1);
+  const [searchInput, setSearchInput] = useState("");
+  const [search, setSearch] = useState("");
+  const [paymentFilter, setPaymentFilter] = useState("");
+  const [fulfillmentFilter, setFulfillmentFilter] = useState("");
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState(null);
   const [errorMessage, setErrorMessage] = useState("");
@@ -28,21 +34,25 @@ function OrderManagement() {
     setLoading(true);
     setErrorMessage("");
     try {
-      const response = await getAdminOrders(pageNumber);
+      const response = await getAdminOrders(pageNumber, {
+        search,
+        payment_status: paymentFilter,
+        fulfillment_status: fulfillmentFilter,
+      });
       const payload = response.data;
       const orderList = payload?.data ?? payload;
       if (!Array.isArray(orderList)) {
         throw new Error("The orders response was invalid.");
       }
       setOrders(orderList);
-      setPage(payload?.current_page ?? pageNumber);
-      setLastPage(payload?.last_page ?? 1);
+      setPage(payload?.meta?.current_page ?? payload?.current_page ?? pageNumber);
+      setLastPage(payload?.meta?.last_page ?? payload?.last_page ?? 1);
     } catch (error) {
       setErrorMessage(getErrorMessage(error));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [fulfillmentFilter, paymentFilter, search]);
 
   useEffect(() => {
     loadOrders(page);
@@ -69,6 +79,12 @@ function OrderManagement() {
     }
   };
 
+  const handleSearch = (event) => {
+    event.preventDefault();
+    setPage(1);
+    setSearch(searchInput.trim());
+  };
+
   if (loading && orders.length === 0) {
     return <p className="rounded-xl bg-white p-6 text-gray-600">Loading orders...</p>;
   }
@@ -81,6 +97,64 @@ function OrderManagement() {
           Review payment details and update fulfillment without changing payment status.
         </p>
       </div>
+      <form onSubmit={handleSearch} className="flex flex-col gap-3 md:flex-row">
+        <input
+          value={searchInput}
+          onChange={(event) => setSearchInput(event.target.value)}
+          placeholder="Search order ID, customer, or email..."
+          className="min-w-0 flex-1 rounded border border-gray-300 p-3"
+        />
+        <select
+          value={paymentFilter}
+          onChange={(event) => {
+            setPaymentFilter(event.target.value);
+            setPage(1);
+          }}
+          aria-label="Filter by payment status"
+          className="rounded border border-gray-300 p-3"
+        >
+          <option value="">All payment statuses</option>
+          <option value="succeeded">Succeeded</option>
+          <option value="paid">Paid</option>
+          <option value="pending_payment">Pending payment</option>
+          <option value="failed">Failed</option>
+        </select>
+        <select
+          value={fulfillmentFilter}
+          onChange={(event) => {
+            setFulfillmentFilter(event.target.value);
+            setPage(1);
+          }}
+          aria-label="Filter by fulfillment status"
+          className="rounded border border-gray-300 p-3"
+        >
+          <option value="">All fulfillment statuses</option>
+          {fulfillmentStatuses.map((status) => (
+            <option key={status} value={status}>{status}</option>
+          ))}
+        </select>
+        <button type="submit" className="rounded border px-4 py-2">
+          Search
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            downloadAdminCsv("orders-page.csv", [
+              { label: "Order ID", value: (order) => order.id },
+              { label: "Customer", value: (order) => order.user?.first_name },
+              { label: "Email", value: (order) => order.user?.email },
+              { label: "Payment status", value: (order) => order.payment?.status ?? order.status },
+              { label: "Fulfillment status", value: (order) => order.fulfillment_status },
+              { label: "Total", value: (order) => order.total_price },
+              { label: "Created", value: (order) => order.created_at },
+            ], orders)
+          }
+          disabled={!orders.length}
+          className="rounded border px-4 py-2 disabled:opacity-50"
+        >
+          Export this page
+        </button>
+      </form>
       {errorMessage && (
         <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
           {errorMessage}
@@ -157,25 +231,12 @@ function OrderManagement() {
           ))}
         </div>
       )}
-      <div className="flex items-center justify-between">
-        <button
-          type="button"
-          onClick={() => setPage((current) => Math.max(1, current - 1))}
-          disabled={page <= 1 || loading}
-          className="rounded border px-4 py-2 disabled:opacity-50"
-        >
-          Previous
-        </button>
-        <span className="text-sm text-gray-600">Page {page} of {lastPage}</span>
-        <button
-          type="button"
-          onClick={() => setPage((current) => Math.min(lastPage, current + 1))}
-          disabled={page >= lastPage || loading}
-          className="rounded border px-4 py-2 disabled:opacity-50"
-        >
-          Next
-        </button>
-      </div>
+      <AdminPagination
+        page={page}
+        lastPage={lastPage}
+        onPageChange={setPage}
+        loading={loading}
+      />
     </section>
   );
 }

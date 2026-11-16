@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AIController;
 use App\Http\Controllers\AuctionController;
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AdminActivityController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\MessageController;
@@ -45,17 +46,19 @@ Route::get('/health', HealthController::class);
 Route::post('/stripe/webhook', [PaymentController::class, 'handleWebhook']);
 
 Route::group(['middleware' => ['auth:sanctum']], function () {
-    Route::get('/users', [UserController::class, 'index']);
-    Route::post('/watches', [WatchController::class, 'store']);
-    Route::put('watches/{id}', [WatchController::class, 'update']);
-    Route::delete('/watches/{id}', [WatchController::class, 'destroy']);
-    Route::delete('/users/{user}', [UserController::class, 'destroy']);
     Route::post('auctions/{id}/bid', [AuctionController::class, 'bid']);
     Route::get('auctions/{id}', [AuctionController::class, 'show']);
     Route::get('/auctions/{auction}/messages', [MessageController::class, 'index']);
     Route::post('/messages', [MessageController::class, 'store']);
     Route::middleware('admin')->group(function () {
+        Route::post('/watches', [WatchController::class, 'store']);
+        Route::put('watches/{id}', [WatchController::class, 'update']);
+        Route::delete('/watches/{id}', [WatchController::class, 'destroy']);
+        Route::get('/users', [UserController::class, 'index']);
+        Route::delete('/users/{user}', [UserController::class, 'destroy']);
         Route::get('admin/dashboard', [AdminDashboardController::class, 'stats']);
+        Route::get('admin/activity', [AdminActivityController::class, 'index']);
+        Route::get('admin/auctions', [AuctionController::class, 'adminIndex']);
         Route::get('admin/orders', [OrderController::class, 'adminIndex']);
         Route::patch('admin/orders/{order}/fulfillment', [OrderController::class, 'updateFulfillment']);
         Route::post('admin/categories', [CategorieController::class, 'store']);

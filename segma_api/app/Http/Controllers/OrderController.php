@@ -6,20 +6,59 @@ use App\Http\Resources\OrderResource;
 use Illuminate\Http\Request;
 use App\Models\Order;
 use App\Models\Watch;
+use App\Services\AdminActivityLogger;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
 class OrderController extends Controller
 {
-    public function adminIndex()
+    public function __construct(private AdminActivityLogger $activityLogger)
     {
-        $orders = Order::with([
+    }
+
+    public function adminIndex(Request $request)
+    {
+        $filters = $request->validate([
+            'search' => 'sometimes|nullable|string|max:200',
+            'fulfillment_status' => 'sometimes|nullable|in:unfulfilled,processing,shipped,delivered,cancelled',
+            'payment_status' => 'sometimes|nullable|string|max:40',
+            'page' => 'sometimes|integer|min:1',
+        ]);
+
+        $orders = Order::query()->with([
             'watches' => fn($query) => $query->withPivot('price', 'quantity'),
             'user',
             'payment',
-        ])->latest()->paginate(25);
+        ])
+            ->when($filters['search'] ?? null, function ($query, $search) {
+                $query->where(function ($searchQuery) use ($search) {
+                    $searchQuery
+                        ->where('id', $search)
+                        ->orWhereHas('user', fn($userQuery) =>
+                            $userQuery->where('first_name', 'like', "%{$search}%")
+                                ->orWhere('last_name', 'like', "%{$search}%")
+                                ->orWhere('email', 'like', "%{$search}%")
+                        );
+                });
+            })
+            ->when($filters['fulfillment_status'] ?? null, fn($query, $status) =>
+                $query->where('fulfillment_status', $status)
+            )
+            ->when($filters['payment_status'] ?? null, function ($query, $status) {
+                $query->where(function ($paymentQuery) use ($status) {
+                    $paymentQuery
+                        ->whereHas('payment', fn($query) => $query->where('status', $status))
+                        ->orWhere(function ($unlinkedQuery) use ($status) {
+                            $unlinkedQuery->whereDoesntHave('payment')->where('status', $status);
+                        });
+                });
+            })
+            ->latest()
+            ->paginate(25)
+            ->withQueryString();
 
-        return response()->json(OrderResource::collection($orders));
+        return OrderResource::collection($orders);
     }
 
     public function updateFulfillment(Request $request, $orderId)
@@ -32,7 +71,23 @@ class OrderController extends Controller
         ]);
 
         $order = Order::findOrFail($orderId);
-        $order->update($validated);
+        $previousStatus = $order->fulfillment_status ?? 'unfulfilled';
+
+        DB::transaction(function () use ($order, $validated, $previousStatus, $request) {
+            $order->update($validated);
+
+            if ($previousStatus !== $validated['fulfillment_status']) {
+                $this->activityLogger->record(
+                    $request->user(),
+                    'order.fulfillment_updated',
+                    'order',
+                    (int) $order->id,
+                    "Order #{$order->id}",
+                    "Changed order #{$order->id} fulfillment from {$previousStatus} to {$validated['fulfillment_status']}.",
+                    ['from' => $previousStatus, 'to' => $validated['fulfillment_status']]
+                );
+            }
+        });
 
         return response()->json([
             'order' => $order->fresh()->load([
