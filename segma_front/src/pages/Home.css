@@ -1,14 +1,32 @@
 body::-webkit-scrollbar {
     display: none; /* Hide the default scrollbar */
 }
+/*
+ * Horizontal scroll: a tall wrapper whose extra height is the scroll distance
+ * (one viewport width per panel transition). The sticky viewport stays on
+ * screen while the track is translated horizontally by GSAP.
+ */
 #horizontal {
-    display: flex;
-    overflow-x: hidden; /* Hide horizontal overflow */
-    overflow-y: hidden; /* Prevent vertical scroll */
-    min-width: 100vw;
+    position: relative;
+    width: 100%;
+    height: calc(100vh + (var(--panels, 3) - 1) * 100vw);
+}
+
+#horizontal .horizontal__viewport {
+    position: sticky;
+    top: 0;
     width: 100%;
     height: 100vh;
-    contain: strict; /* Strict containment for best performance */
+    overflow: hidden;
+    contain: layout paint;
+}
+
+#horizontal .horizontal__track {
+    display: flex;
+    width: calc(var(--panels, 3) * 100vw);
+    height: 100%;
+    will-change: transform;
+    backface-visibility: hidden;
 }
 .content {
     width: 100vw; /* Take full viewport width */

@@ -8,7 +8,7 @@ function Layout({ children, hideFooter = false }) {
     <div className="grid grid-cols-1 grid-rows-[auto_1fr_auto] font-family-['--site-font'] bg-[#F9FAFB]">
       <RouteScrollHandler toggle={true} />
       <Header />
-      <main className=" overflow-hidden">{children}</main>
+      <main className="overflow-clip">{children}</main>
 
       {!hideFooter && <Footer />}
     </div>

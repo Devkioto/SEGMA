@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import Feedback from "./components/FeedBack";
 import UserWatcher from "./components/UserWatcher";
+import UserBroadcast from "./components/UserBroadcast";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminRoute from "./components/AdminRoute";
 import SmoothScrolling from "./components/SmouthScrolling";
@@ -48,6 +49,7 @@ function App() {
       <ErrorBoundary>
       <SmoothScrolling>
         <UserWatcher />
+        <UserBroadcast />
         <Feedback />
         <AnimatePresence>
           <SmoothCursor key={0} />

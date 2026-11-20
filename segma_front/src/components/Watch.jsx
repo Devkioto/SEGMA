@@ -1,5 +1,5 @@
-import React, { useEffect, useState, useMemo } from 'react';
-import { motion } from 'framer-motion';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
+import { motion, useInView } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { formatCurrency } from '../utils/cartUtils';
 
@@ -27,6 +27,10 @@ function useIsMobile(threshold = 800) {
 function Watch({ WatchList, title, subtitle, revealImagesSequentially = false }) {
   const navigate = useNavigate();
   const isMobile = useIsMobile();
+  // Only start the sequential reveal once the grid is on screen, so sections
+  // that start off-screen (e.g. the Home page horizontal scroll) still animate.
+  const gridRef = useRef(null);
+  const gridInView = useInView(gridRef, { once: true });
   const displayedWatches = useMemo(() => WatchList, [WatchList]);
   const [readyImageKeys, setReadyImageKeys] = useState(() => new Set());
   const [revealedImageKeys, setRevealedImageKeys] = useState(() => new Set());
@@ -48,7 +52,7 @@ function Watch({ WatchList, title, subtitle, revealImagesSequentially = false })
   }, [imageSequenceSignature, revealImagesSequentially]);
 
   useEffect(() => {
-    if (!revealImagesSequentially || !nextImageReady) {
+    if (!revealImagesSequentially || !gridInView || !nextImageReady) {
       return;
     }
 
@@ -59,6 +63,7 @@ function Watch({ WatchList, title, subtitle, revealImagesSequentially = false })
 
     return () => clearTimeout(timer);
   }, [
+    gridInView,
     imageSequenceSignature,
     nextImageIndex,
     nextImageKey,
@@ -87,6 +92,7 @@ function Watch({ WatchList, title, subtitle, revealImagesSequentially = false })
 
   return (
     <motion.div
+      ref={gridRef}
       id="Watch__exclusive"
       className="py-5 grid  grid-cols-1 items-center sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-10 w-full"
     >

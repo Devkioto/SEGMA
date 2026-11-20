@@ -16,6 +16,8 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\HealthController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ProMembershipController;
 use App\Http\Resources\UserResource;
 use Illuminate\Support\Facades\Broadcast;
 
@@ -91,5 +93,14 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
 
     Route::post('/payment/intent', [PaymentController::class, 'createIntent']);
     Route::post('/payment/confirm', [PaymentController::class, 'confirmPayment']);
+
+    // Notifications
+    Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::patch('/notifications/{id}/read', [NotificationController::class, 'markRead']);
+    Route::patch('/notifications/read-all', [NotificationController::class, 'markAllRead']);
+
+    // Pro membership
+    Route::post('/pro/intent', [ProMembershipController::class, 'createIntent']);
+    Route::post('/pro/confirm', [ProMembershipController::class, 'confirm']);
 });
 

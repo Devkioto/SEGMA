@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\NotificationSent;
 use App\Http\Resources\OrderResource;
+use App\Models\SegmaNotification;
 use Illuminate\Http\Request;
 use App\Models\Order;
 use App\Models\Watch;
@@ -86,6 +88,26 @@ class OrderController extends Controller
                     "Changed order #{$order->id} fulfillment from {$previousStatus} to {$validated['fulfillment_status']}.",
                     ['from' => $previousStatus, 'to' => $validated['fulfillment_status']]
                 );
+
+                // Map status to a user-friendly label and icon
+                $statusLabels = [
+                    'processing' => ['title' => '📦 Order Processing', 'msg' => "Your order #{$order->id} is now being processed."],
+                    'shipped'    => ['title' => '🚚 Order Shipped!',    'msg' => "Great news! Your order #{$order->id} has been shipped and is on its way."],
+                    'delivered'  => ['title' => '✅ Order Delivered',   'msg' => "Your order #{$order->id} has been delivered. Enjoy your new timepiece!"],
+                    'cancelled'  => ['title' => '❌ Order Cancelled',   'msg' => "Your order #{$order->id} has been cancelled. Contact support if you have questions."],
+                ];
+
+                if (isset($statusLabels[$validated['fulfillment_status']])) {
+                    $label = $statusLabels[$validated['fulfillment_status']];
+                    $notification = SegmaNotification::create([
+                        'user_id' => $order->user_id,
+                        'type'    => 'order_updated',
+                        'title'   => $label['title'],
+                        'message' => $label['msg'],
+                        'data'    => ['order_id' => $order->id, 'status' => $validated['fulfillment_status']],
+                    ]);
+                    broadcast(new NotificationSent($notification));
+                }
             }
         });
 

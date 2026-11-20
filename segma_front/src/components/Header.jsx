@@ -16,9 +16,11 @@ import Header_Link from "./Header_Link";
 import SideMenu_Link from "./SideMenu_Link";
 import Header_IconLink from "./Header_IconLink";
 import Badge from "./Badge";
+import NotificationBell from "./NotificationBell";
 import { useCart } from "../hooks/useCart";
 import { useUser } from "../hooks/useUser";
 import { useWatch } from "../hooks/useWatch";
+import { useAuction } from "../hooks/useAuction";
 
 function Header() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -37,11 +39,13 @@ function Header() {
   const { items } = useCart();
   const { user, isLoggedIn } = useUser();
   const { watches, allWatchesFetched } = useWatch();
+  const { auctions } = useAuction();
   const navigate = useNavigate();
   const normalizedSearchQuery = searchQuery.trim().toLowerCase();
   const showSuggestions =
     isSearchFocused && normalizedSearchQuery.length >= 2;
-  const searchSuggestions = showSuggestions
+
+  const watchSuggestions = showSuggestions
     ? watches.all
         .filter((watch) =>
           [watch.title, watch.brand].some(
@@ -50,8 +54,18 @@ function Header() {
               value.toLowerCase().includes(normalizedSearchQuery)
           )
         )
-        .slice(0, 6)
+        .slice(0, 4)
     : [];
+
+  const auctionSuggestions = showSuggestions
+    ? (auctions ?? [])
+        .filter((a) =>
+          a.watch?.title?.toLowerCase().includes(normalizedSearchQuery)
+        )
+        .slice(0, 2)
+    : [];
+
+  const searchSuggestions = watchSuggestions; // kept for backward compat
 
   useEffect(() => {
     setSearchQuery(currentSearch);
@@ -273,43 +287,91 @@ function Header() {
                   <p role="alert" className="p-4 text-sm text-red-600">
                     {suggestionError}
                   </p>
-                ) : searchSuggestions.length ? (
-                  searchSuggestions.map((watch) => (
-                    <button
-                      key={watch.id}
-                      type="button"
-                      role="option"
-                      aria-selected="false"
-                      className="flex w-full items-center gap-3 p-3 text-left hover:bg-gray-50"
-                      onClick={(event) => handleSuggestionClick(event, watch)}
-                    >
-                      {watch.main_img ? (
-                        <img
-                          src={watch.main_img}
-                          alt=""
-                          className="h-12 w-12 shrink-0 rounded object-cover"
-                        />
-                      ) : (
-                        <span className="h-12 w-12 shrink-0 rounded bg-gray-100" />
-                      )}
-                      <span className="min-w-0">
-                        <span className="block truncate text-sm font-medium">
-                          {watch.title}
-                        </span>
-                        {watch.brand && (
-                          <span className="block truncate text-xs text-gray-500">
-                            {watch.brand}
-                          </span>
-                        )}
-                      </span>
-                    </button>
-                  ))
+                ) : watchSuggestions.length || auctionSuggestions.length ? (
+                  <>
+                    {watchSuggestions.length > 0 && (
+                      <>
+                        <p className="px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-widest text-gray-400">
+                          Watches
+                        </p>
+                        {watchSuggestions.map((watch) => (
+                          <button
+                            key={watch.id}
+                            type="button"
+                            role="option"
+                            aria-selected="false"
+                            className="flex w-full items-center gap-3 p-3 text-left hover:bg-gray-50"
+                            onClick={(event) => handleSuggestionClick(event, watch)}
+                          >
+                            {watch.main_img ? (
+                              <img
+                                src={watch.main_img}
+                                alt=""
+                                className="h-12 w-12 shrink-0 rounded object-cover"
+                              />
+                            ) : (
+                              <span className="h-12 w-12 shrink-0 rounded bg-gray-100" />
+                            )}
+                            <span className="min-w-0">
+                              <span className="block truncate text-sm font-medium">
+                                {watch.title}
+                              </span>
+                              {watch.brand && (
+                                <span className="block truncate text-xs text-gray-500">
+                                  {watch.brand}
+                                </span>
+                              )}
+                            </span>
+                          </button>
+                        ))}
+                      </>
+                    )}
+                    {auctionSuggestions.length > 0 && (
+                      <>
+                        <p className="px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-widest text-gray-400 border-t border-gray-100">
+                          Live Auctions
+                        </p>
+                        {auctionSuggestions.map((auction) => (
+                          <button
+                            key={auction.id}
+                            type="button"
+                            role="option"
+                            aria-selected="false"
+                            className="flex w-full items-center gap-3 p-3 text-left hover:bg-gray-50"
+                            onClick={() => {
+                              setIsSearchFocused(false);
+                              navigate(`/auctions/${auction.id}`);
+                            }}
+                          >
+                            {auction.watch?.main_img ? (
+                              <img
+                                src={auction.watch.main_img}
+                                alt=""
+                                className="h-12 w-12 shrink-0 rounded object-cover"
+                              />
+                            ) : (
+                              <span className="h-12 w-12 shrink-0 rounded bg-gray-100" />
+                            )}
+                            <span className="min-w-0">
+                              <span className="block truncate text-sm font-medium">
+                                {auction.watch?.title}
+                              </span>
+                              <span className="block truncate text-xs text-[#C40D2E] font-medium">
+                                🔴 Live · Current bid ${Number(auction.current_bid).toLocaleString()}
+                              </span>
+                            </span>
+                          </button>
+                        ))}
+                      </>
+                    )}
+                  </>
                 ) : (
-                  <p className="p-4 text-sm text-gray-500">No matching watches.</p>
+                  <p className="p-4 text-sm text-gray-500">No results found.</p>
                 )}
               </div>
             )}
           </form>
+          {isLoggedIn && <NotificationBell />}
           <Header_IconLink linkTo="/mycart">
             <FontAwesomeIcon icon={faShoppingCart} />
             {items.length > 0 && <Badge num={items.length} />}

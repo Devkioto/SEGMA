@@ -8,3 +8,8 @@ Broadcast::channel('auction.{auctionId}', function ($user, $auctionId) {
     return true;
 });
 
+// Private per-user channel for real-time notifications
+Broadcast::channel('user.{userId}', function ($user, $userId) {
+    return (int) $user->id === (int) $userId;
+});
+

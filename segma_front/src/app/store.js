@@ -8,6 +8,7 @@ import userReducer from "../features/user/userSlice";
 import authReducer from "../features/auth/authSlice";
 import dashboardReducer from "../features/user/dashboardSlice";
 import messageReducer  from "../features/messages/messageSlice";
+import notificationReducer from "../features/notifications/notificationSlice";
 import { injectStore } from "../utils/storeInjector";
 
 export const store = configureStore({
@@ -21,6 +22,7 @@ export const store = configureStore({
     auth: authReducer,
     dashboard: dashboardReducer,
     message: messageReducer,
+    notifications: notificationReducer,
   },
 });
 

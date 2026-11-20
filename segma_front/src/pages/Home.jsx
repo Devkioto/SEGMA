@@ -1,6 +1,4 @@
-import React, { useEffect, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import React, { useEffect } from "react";
 import Layout from "../components/Layout";
 import "./Home.css";
 import HeroSlider from "../components/HeroSlider";
@@ -17,28 +15,6 @@ function Home() {
     exclusiveWatchesFetched();
     newWatchesFetched();
 
-    // Initialize GSAP ScrollTrigger
-    gsap.registerPlugin(ScrollTrigger);
-
-    const contents = gsap.utils.toArray("#horizontal .content");
-    const horizontal = document.getElementById("horizontal");
-    if (horizontal && contents.length > 0) {
-      horizontal.style.width = `${100 * contents.length}vw`;
-
-      gsap.to(contents, {
-        xPercent: -100 * (contents.length - 1),
-        ease: "none",
-        scrollTrigger: {
-          trigger: "#horizontal",
-          pin: true,
-          scrub: 0.3,
-          snap: 1 / (contents.length - 1),
-          start: "top top",
-          end: () => `+=${window.innerWidth * contents.length}`,
-        },
-      });
-    }
-
     const disableMiddleClickScroll = (event) => {
       if (event.button === 1) {
         event.preventDefault();
@@ -49,7 +25,6 @@ function Home() {
 
     return () => {
       window.removeEventListener("mousedown", disableMiddleClickScroll);
-      ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
     };
   }, []);
 
