@@ -11,12 +11,23 @@ class Post extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['title', 'description', 'watch_img', 'user_id' , 'likes'];
-    protected $appends = ['watch_img_url'];
-    protected $hidden = ['watch_img'];
+    protected $fillable = ['title', 'description', 'watch_img', 'watch_img_2', 'watch_img_3', 'user_id', 'likes'];
+    protected $appends = ['watch_img_url', 'watch_img_2_url', 'watch_img_3_url'];
+    protected $hidden = ['watch_img', 'watch_img_2', 'watch_img_3'];
+
     public function getWatchImgUrlAttribute()
     {
         return app(ImageService::class)->getImagePath($this->watch_img);
+    }
+
+    public function getWatchImg2UrlAttribute()
+    {
+        return $this->watch_img_2 ? app(ImageService::class)->getImagePath($this->watch_img_2) : null;
+    }
+
+    public function getWatchImg3UrlAttribute()
+    {
+        return $this->watch_img_3 ? app(ImageService::class)->getImagePath($this->watch_img_3) : null;
     }
     
     public function user()

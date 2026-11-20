@@ -9,6 +9,8 @@ import PageMeta from "../components/PageMeta";
 import { formatCurrency } from "../utils/cartUtils";
 import { Outlet, useParams, useNavigate } from "react-router-dom";
 import { useAuctionTimer } from "../hooks/useAuctionTimer";
+import { showAuthGate } from "../utils/authGate";
+import { useSelector } from "react-redux";
 
 const auctionShowcaseImages = [
   "/auction_img/auction.png",
@@ -29,6 +31,7 @@ const Auction_Show = ({
   onDragStart,
 }) => {
   const navigate = useNavigate();
+  const authUser = useSelector((s) => s.user?.user);
   const isActive = index === activeIndex;
   const direction = index > activeIndex ? 1 : -1;
   const Time = useAuctionTimer({ endsAt: tRemainig });
@@ -83,7 +86,7 @@ const Auction_Show = ({
           className="w-[151px] h-[48px] bg-[#C40D2E] rounded-sm text-base font-semibold"
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
-          onClick={() => navigate(`/auctions/${id}`)}>
+          onClick={() => { if (!authUser) { showAuthGate("bid"); return; } navigate(`/auctions/${id}`); }}>
           Place Bid Now
         </motion.button>
       </motion.div>

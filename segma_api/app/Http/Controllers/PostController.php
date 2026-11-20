@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Post;
 use App\Models\PostComment;
 use App\Models\Admin;
+use App\Models\SegmaNotification;
+use App\Events\NotificationSent;
 use App\Services\AdminActivityLogger;
 use App\Services\ImageService;
 use Illuminate\Http\Request;
@@ -27,7 +29,7 @@ class PostController extends Controller
         $posts = $this->postsWithLikeStatus()->with([
             // Include social/profile fields so User::profile_img_url can be computed
             'user' => fn($q) => $q->select('id', 'first_name', 'last_name', 'email', 'profile_img', 'google_id', 'facebook_id', 'is_pro', 'created_at'),
-            'comments' => fn($q) => $q->latest()->limit(5),
+            'comments' => fn($q) => $q->latest()->limit(50),
             // Same for comment owners (so their avatar shows too)
             'comments.user' => fn($q) => $q->select('id', 'first_name', 'last_name', 'email', 'profile_img', 'google_id', 'facebook_id', 'is_pro', 'created_at')
         ])->latest()->paginate($limit);
@@ -70,7 +72,7 @@ class PostController extends Controller
         $posts = $this->postsWithLikeStatus()->where('user_id', Auth::id())
             ->with([
                 'user' => fn($q) => $q->select('id', 'first_name', 'last_name', 'email', 'profile_img', 'google_id', 'facebook_id', 'is_pro', 'created_at'),
-                'comments' => fn($q) => $q->latest()->limit(5),
+                'comments' => fn($q) => $q->latest()->limit(50),
                 'comments.user' => fn($q) => $q->select('id', 'first_name', 'last_name', 'email', 'profile_img', 'google_id', 'facebook_id', 'is_pro', 'created_at')
             ])->latest()
             ->paginate($limit);
@@ -83,7 +85,7 @@ class PostController extends Controller
         $posts = $this->postsWithLikeStatus()->where('user_id', $userId)
             ->with([
                 'user' => fn($q) => $q->select('id', 'first_name', 'last_name', 'email', 'profile_img', 'google_id', 'facebook_id', 'is_pro', 'created_at'),
-                'comments' => fn($q) => $q->latest()->limit(5),
+                'comments' => fn($q) => $q->latest()->limit(50),
                 'comments.user' => fn($q) => $q->select('id', 'first_name', 'last_name', 'email', 'profile_img', 'google_id', 'facebook_id', 'is_pro', 'created_at')
             ])->latest()
             ->paginate($limit);
@@ -130,16 +132,30 @@ class PostController extends Controller
     }
     public function store(Request $request)
     {
-
-       $validated = $request->validate([
-            'watch_img' => 'required|file|image',
+        $validated = $request->validate([
+            'watch_img'   => 'required|file|image',
+            'watch_img_2' => 'nullable|file|image',
+            'watch_img_3' => 'nullable|file|image',
             'description' => 'required|string',
-            'title' => 'required|string|max:200',
-
+            'title'       => 'required|string|max:200',
         ]);
-        $file = $request->file('watch_img');
 
-        $validated['watch_img'] = $this->imageService->uploadAndConvertToWebp($file, 'posts/images', 700, 700, 100);
+        $validated['watch_img'] = $this->imageService->uploadAndConvertToWebp(
+            $request->file('watch_img'), 'posts/images', 900, 900, 90
+        );
+
+        if ($request->hasFile('watch_img_2')) {
+            $validated['watch_img_2'] = $this->imageService->uploadAndConvertToWebp(
+                $request->file('watch_img_2'), 'posts/images', 900, 900, 90
+            );
+        }
+
+        if ($request->hasFile('watch_img_3')) {
+            $validated['watch_img_3'] = $this->imageService->uploadAndConvertToWebp(
+                $request->file('watch_img_3'), 'posts/images', 900, 900, 90
+            );
+        }
+
         $validated['user_id'] = Auth::id();
         $validated['likes'] = 0;
         $post = Post::create($validated);
@@ -150,16 +166,33 @@ class PostController extends Controller
     public function addComment(Request $request, Post $post)
     {
         $request->validate([
-            'comment' => 'required|string|max:1000',
+            'comment'   => 'required|string|max:1000',
+            'parent_id' => 'nullable|integer|exists:post_comments,id',
         ]);
 
         $comment = $post->comments()->create([
-            'user_id' => Auth::id(),
-            'comment' => $request->comment,
+            'user_id'   => Auth::id(),
+            'comment'   => $request->comment,
+            'parent_id' => $request->parent_id ?? null,
         ]);
 
-        // Load the user relationship for the response
         $comment->load('user');
+
+        // Notify the parent comment author when someone replies to their comment
+        if ($request->parent_id) {
+            $parentComment = PostComment::find($request->parent_id);
+            if ($parentComment && $parentComment->user_id !== Auth::id()) {
+                $replierName = Auth::user()->first_name ?? 'Someone';
+                $notification = SegmaNotification::create([
+                    'user_id' => $parentComment->user_id,
+                    'type'    => 'comment_reply',
+                    'title'   => '💬 New reply to your comment',
+                    'message' => "{$replierName} replied to your comment on \"{$post->title}\".",
+                    'data'    => ['post_id' => $post->id, 'comment_id' => $comment->id],
+                ]);
+                broadcast(new NotificationSent($notification));
+            }
+        }
 
         return response()->json($comment, 201);
     }

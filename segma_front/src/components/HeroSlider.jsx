@@ -320,27 +320,48 @@ const HeroSlider = () => {
                 index === 0 ? "opacity-100" : "opacity-0"
               }`}
             >
-              {/* Background image 
-
-              Lets move mobile image a bit to the top
-              */}
-              <img
-                className={`absolute h-full z-0 ${
-                  isMobile ? "object-contain right-[-55%]" : "object-cover"
-                }`}
-                src={slide.image}
-                alt=""
-                loading={index === 0 ? "eager" : "lazy"}
-              />
-              <div className="absolute inset-0 w-full h-full via-gray-900/20  z-1"></div>
-              <div className="content__text relative left-[0%] top-[10%] w-full z-2 text-white p-8 md:left-[40%] md:p-16 lg:p-24 xl:p-32 max-w-2xl lg:max-w-3xl xl:max-w-4xl">
-                <h2 className="content__title text-[#C40D2E] text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold mb-4 md:mb-6">
-                  {slide.title}
-                </h2>
-                <p className="content__desc text-base md:text-lg lg:text-xl xl:text-2xl leading-relaxed text-[#555555]">
-                  {slide.desc}
-                </p>
-              </div>
+              {isMobile ? (
+                /* ── Mobile: stacked layout ── */
+                <div className="absolute inset-0 flex flex-col">
+                  {/* Text block — solid background, no overlap */}
+                  <div className="bg-[#f5f5f5] flex flex-col justify-end px-7 pt-12 pb-5 h-[32%] flex-shrink-0">
+                    <h2 className="content__title text-[#C40D2E] text-3xl font-bold mb-2 leading-tight">
+                      {slide.title}
+                    </h2>
+                    <p className="content__desc text-sm leading-relaxed text-[#666] line-clamp-4">
+                      {slide.desc}
+                    </p>
+                  </div>
+                  {/* Image block */}
+                  <div className="flex-1 relative bg-[#ececec] overflow-hidden">
+                    <img
+                      className="absolute inset-0 w-full h-full object-contain object-center p-4"
+                      src={slide.image}
+                      alt={slide.title}
+                      loading={index === 0 ? "eager" : "lazy"}
+                    />
+                  </div>
+                </div>
+              ) : (
+                /* ── Desktop: existing side-by-side layout ── */
+                <>
+                  <img
+                    className="absolute h-full z-0 object-cover"
+                    src={slide.image}
+                    alt=""
+                    loading={index === 0 ? "eager" : "lazy"}
+                  />
+                  <div className="absolute inset-0 w-full h-full via-gray-900/20 z-1" />
+                  <div className="content__text relative left-[0%] top-[10%] w-full z-2 text-white p-8 md:left-[40%] md:p-16 lg:p-24 xl:p-32 max-w-2xl lg:max-w-3xl xl:max-w-4xl">
+                    <h2 className="content__title text-[#C40D2E] text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold mb-4 md:mb-6">
+                      {slide.title}
+                    </h2>
+                    <p className="content__desc text-base md:text-lg lg:text-xl xl:text-2xl leading-relaxed text-[#555555]">
+                      {slide.desc}
+                    </p>
+                  </div>
+                </>
+              )}
             </div>
           ))}
         </div>
@@ -427,20 +448,49 @@ const HeroSlider = () => {
           </div>
         )}
 
-        {/* Mobile slide indicators */}
+        {/* Mobile navigation — arrows + dots at the image boundary */}
         {isMobile && (
-          <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 flex gap-2 z-20">
-            {slides.map((_, index) => (
-              <button
-                key={`indicator-${index}`}
-                onClick={() => goToSlide(index, index > currentSlide ? 1 : -1)}
-                disabled={isAnimating}
-                className={`w-3 h-3 rounded-full transition-all duration-300 ${
-                  index === currentSlide ? "bg-white" : "bg-white/50"
-                }`}
-                aria-label={`Go to slide ${index + 1}`}
-              />
-            ))}
+          <div className="absolute bottom-5 left-0 right-0 flex items-center justify-center gap-4 z-20 px-6">
+            {/* Prev arrow */}
+            <button
+              onClick={prevSlide}
+              disabled={isAnimating}
+              className="w-9 h-9 rounded-full bg-white shadow-md flex items-center justify-center text-gray-700 hover:bg-gray-100 transition-all disabled:opacity-40"
+              aria-label="Previous slide"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+
+            {/* Dots */}
+            <div className="flex items-center gap-2">
+              {slides.map((_, index) => (
+                <button
+                  key={`indicator-${index}`}
+                  onClick={() => goToSlide(index, index > currentSlide ? 1 : -1)}
+                  disabled={isAnimating}
+                  className={`rounded-full transition-all duration-300 ${
+                    index === currentSlide
+                      ? "w-5 h-2.5 bg-[#C40D2E]"
+                      : "w-2.5 h-2.5 bg-gray-300"
+                  }`}
+                  aria-label={`Go to slide ${index + 1}`}
+                />
+              ))}
+            </div>
+
+            {/* Next arrow */}
+            <button
+              onClick={nextSlide}
+              disabled={isAnimating}
+              className="w-9 h-9 rounded-full bg-white shadow-md flex items-center justify-center text-gray-700 hover:bg-gray-100 transition-all disabled:opacity-40"
+              aria-label="Next slide"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
           </div>
         )}
       </div>

@@ -215,7 +215,7 @@ function Header() {
       {/* Header */}
       <motion.div
         id="header"
-        className="h-14  shadow-md fixed w-full top-0 z-50 px-5 flex items-center justify-between select-none"
+        className="h-11 md:h-14 shadow-md fixed w-full top-0 z-50 px-3 md:px-5 flex items-center justify-between select-none"
         animate={{ y: showNavbar ? 0 : -100 }}
         transition={{ duration: 0.5 }}>
         {/* Left Side */}
@@ -467,24 +467,6 @@ function Header() {
                       />
                     </motion.div>
                   ))}
-                </div>
-
-                <div className="space-y-2">
-                  <h2 className="text-sm font-semibold tracking-widest uppercase text-gray-600 cursor-default">
-                    Dashboard
-                  </h2>
-                  {isLoggedIn && user?.is_admin && (
-                    <motion.div
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.3, delay: 0.6 }}>
-                      <SideMenu_Link
-                        linkKey="dashboard"
-                        linkName="Admin Dashboard"
-                        linkTo="/dashboard"
-                      />
-                    </motion.div>
-                  )}
                 </div>
               </nav>
             </motion.aside>

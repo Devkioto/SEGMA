@@ -331,7 +331,9 @@ function WatchDetails() {
 
           {/* Left Column - Image Gallery */}
           <div className="w-full md:w-[680px] justify-center items-center bg-[#F2F2F2] p-4">
-            <BackButton />
+            <div className="mt-6">
+              <BackButton />
+            </div>
             <div className="flex w-full justify-end mt-4 text-3xl items-center gap-3">
               <button
                 type="button"

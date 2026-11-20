@@ -6,6 +6,7 @@ import Feedback from "./components/FeedBack";
 import UserWatcher from "./components/UserWatcher";
 import UserBroadcast from "./components/UserBroadcast";
 import ToastStack from "./components/ToastStack";
+import AuthGateModal from "./components/AuthGateModal";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminRoute from "./components/AdminRoute";
 import SmoothScrolling from "./components/SmouthScrolling";
@@ -51,6 +52,7 @@ function App() {
         <UserWatcher />
         <UserBroadcast />
         <ToastStack />
+        <AuthGateModal />
         <Feedback />
         <AnimatePresence>
           <SmoothCursor key={0} />

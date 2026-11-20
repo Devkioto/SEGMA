@@ -14,6 +14,7 @@ export const deletePost = (id) => api.delete(`/api/posts/${id}`);
 export const userPosts = () => api.get("/api/user/posts");
 export const getUserPosts = (userId) => api.get(`/api/users/${userId}/posts`);
 export const likePost = (postId) => api.post(`/api/posts/${postId}/like`);
-export const addComment = (postId, comment) => api.post(`/api/posts/${postId}/comments`, { comment: comment });
+export const addComment = (postId, comment, parentId = null) =>
+  api.post(`/api/posts/${postId}/comments`, { comment, ...(parentId ? { parent_id: parentId } : {}) });
 export const deleteComment = (postId, commentId) => api.delete(`/api/posts/${postId}/comments/${commentId}`);
 export const updateComment = (postId, commentId, comment) => api.put(`/api/posts/${postId}/comments/${commentId}`, { comment: comment });

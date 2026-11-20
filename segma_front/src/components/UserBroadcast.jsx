@@ -19,6 +19,7 @@ const TOAST_TYPES = {
   shipped: { icon: "🚚" },
   delivered: { icon: "✅" },
   pro_activated: { icon: "⭐" },
+  comment_reply: { icon: "💬" },
 };
 
 export default function UserBroadcast() {

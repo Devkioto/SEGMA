@@ -13,6 +13,7 @@ class PostComment extends Model
         'user_id',
         'post_id',
         'comment',
+        'parent_id',
     ];
 
     public function user()
