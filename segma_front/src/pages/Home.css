@@ -54,6 +54,82 @@ body::-webkit-scrollbar {
     background-color: #F5F5F5;
 }
 
+/*
+ * Mobile: replace tall-wrapper sticky scroll with native CSS swipe.
+ * GSAP is skipped on ≤768px (see HorizontalSection.jsx).
+ */
+@media screen and (max-width: 768px) {
+  /* Section grows to fit its tallest panel */
+  #horizontal {
+    position: relative;
+    height: auto !important;
+    min-height: 100vh;
+  }
+
+  /* Viewport becomes the horizontal swipe container; height matches content */
+  #horizontal .horizontal__viewport {
+    position: relative !important;
+    top: auto !important;
+    height: auto !important;
+    overflow-x: scroll;
+    overflow-y: visible;
+    contain: none !important;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  #horizontal .horizontal__viewport::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Track height matches content — panels expand to fit their watches */
+  #horizontal .horizontal__track {
+    height: auto !important;
+    align-items: flex-start;
+  }
+
+  /* Panels: break out of the fixed 100vh, expand naturally */
+  #horizontal .content {
+    height: auto !important;
+    min-height: 85vh;
+    overflow: visible !important;
+    contain: none !important;
+    scroll-snap-align: start;
+    padding-bottom: 72px !important; /* room for swipe indicator */
+  }
+
+  /* 2-column compact grid for watch cards on mobile */
+  #horizontal #Watch__exclusive {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 1rem !important;
+    padding: 0.75rem !important;
+    align-items: start;
+  }
+
+  /* Smaller watch images inside the horizontal section on mobile */
+  #horizontal .watch__img {
+    width: 110px !important;
+    height: 110px !important;
+  }
+
+  /* Title block — reduce font size to fit mobile viewport */
+  #horizontal #text__exclusive__watch {
+    font-size: 26px !important;
+    letter-spacing: 2px !important;
+    line-height: 30px !important;
+    text-align: center;
+  }
+
+  /* Cards fill their column instead of a fixed 190px */
+  #horizontal #exclusive__watch__card {
+    width: 100% !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
 @media screen and (max-width: 900px) {
     #container__horizontal #horizontal .content_1 img {
         width: 150px;
@@ -62,13 +138,6 @@ body::-webkit-scrollbar {
         display: block;
         margin: auto;
     }
-   #container__horizontal #horizontal .content_1 p:nth-child(1){
-       font-size: 14px;
-       margin-top: 10px;
-       text-align: center;
-       color: red;
-       cursor: none;
-   }
    #Watch__exclusive {
     justify-content: center;
    }

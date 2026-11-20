@@ -1,12 +1,13 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef, useMemo } from "react";
 import { motion } from "framer-motion";
 import Layout from "../components/Layout";
 import Active_showBtn from "../components/Active_showBtn";
 import Auction_Card from "../components/Auction_Card";
 import { useAuction } from "../hooks/useAuction";
 import Loading from "../components/Loading";
+import PageMeta from "../components/PageMeta";
 import { formatCurrency } from "../utils/cartUtils";
-import { Outlet, useParams } from "react-router-dom";
+import { Outlet, useParams, useNavigate } from "react-router-dom";
 import { useAuctionTimer } from "../hooks/useAuctionTimer";
 
 const auctionShowcaseImages = [
@@ -27,9 +28,11 @@ const Auction_Show = ({
   onDragEnd,
   onDragStart,
 }) => {
+  const navigate = useNavigate();
   const isActive = index === activeIndex;
   const direction = index > activeIndex ? 1 : -1;
-    const Time = useAuctionTimer({ endsAt: tRemainig });
+  const Time = useAuctionTimer({ endsAt: tRemainig });
+  const ended = new Date(tRemainig) < new Date();
 
   return (
     <motion.div
@@ -71,17 +74,16 @@ const Auction_Show = ({
           </div>
           <div>
             <span className="text-[#D1D5DB]">Time remaining</span>
-            <p className="text-2xl font-bold">
-              {new Date(tRemainig) < new Date()
-                ? "Ended"
-                : `${Time.hours}h ${Time.minutes}m`}
+            <p className={`text-2xl font-bold tabular-nums ${!ended && parseInt(Time.hours) === 0 ? "text-red-400" : ""}`}>
+              {ended ? "Ended" : `${Time.hours}:${Time.minutes}:${Time.seconds}`}
             </p>
           </div>
         </div>
         <motion.button
           className="w-[151px] h-[48px] bg-[#C40D2E] rounded-sm text-base font-semibold"
           whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}>
+          whileTap={{ scale: 0.95 }}
+          onClick={() => navigate(`/auctions/${id}`)}>
           Place Bid Now
         </motion.button>
       </motion.div>
@@ -99,6 +101,7 @@ const Auctions = () => {
 
   const {
     auctions,
+    allAuctions,
     topAuctions,
     loading,
     handleBrandChange,
@@ -106,6 +109,11 @@ const Auctions = () => {
     handleConditionChange,
     handleResetFilters: resetAuctionFilters,
   } = useAuction();
+
+  const availableBrands = useMemo(
+    () => [...new Set((allAuctions ?? []).map((a) => a.watch?.title).filter(Boolean))],
+    [allAuctions]
+  );
   const slideCount = topAuctions.length || auctionShowcaseImages.length;
 
   const handleResetFilters = () => {
@@ -148,6 +156,10 @@ const Auctions = () => {
   }
   return (
     <Layout hideFooter>
+      <PageMeta
+        title="Live Auctions"
+        description="Bid on exclusive, limited-edition luxury watches in real-time. Live auctions updated every second."
+      />
       <div className="flex flex-col items-center gap-8 p-8 relative top-10">
         {/* Carousel / Showcases */}
         <div
@@ -216,8 +228,10 @@ const Auctions = () => {
                 {/* Brands */}
                 <div className="mb-6">
                   <h4 className="text-[16px] font-semibold mb-2">Brands</h4>
-                  {["Rolex", "Patek Phillipe", "Audemars Peguet"].map(
-                    (brand) => (
+                  {availableBrands.length === 0 ? (
+                    <p className="text-sm text-gray-400">No brands available</p>
+                  ) : (
+                    availableBrands.map((brand) => (
                       <label
                         key={brand}
                         className="flex items-center mb-2 cursor-pointer">
@@ -237,7 +251,7 @@ const Auctions = () => {
                         />
                         {brand}
                       </label>
-                    )
+                    ))
                   )}
                 </div>
 

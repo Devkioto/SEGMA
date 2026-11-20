@@ -11,6 +11,15 @@ import { useSelector } from "react-redux";
 import echo from "../utils/echo";
 import { addNotification } from "../features/notifications/notificationSlice";
 import { setUser } from "../features/user/userSlice";
+import { showToast } from "../utils/toast";
+
+const TOAST_TYPES = {
+  outbid: { icon: "⚠️" },
+  auction_won: { icon: "🏆" },
+  shipped: { icon: "🚚" },
+  delivered: { icon: "✅" },
+  pro_activated: { icon: "⭐" },
+};
 
 export default function UserBroadcast() {
   const dispatch = useDispatch();
@@ -25,6 +34,14 @@ export default function UserBroadcast() {
     // Real-time notification
     channel.listen(".NotificationSent", (payload) => {
       dispatch(addNotification(payload));
+      const toastCfg = TOAST_TYPES[payload.type];
+      if (toastCfg) {
+        showToast({
+          icon: toastCfg.icon,
+          title: payload.title,
+          message: payload.message,
+        });
+      }
     });
 
     return () => {

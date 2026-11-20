@@ -1,5 +1,4 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import RolexWatch from "../assets/images/RolexWatch.png";
 function RolexHome(props) {
@@ -21,13 +20,10 @@ function RolexHome(props) {
               and diamond hour markers. A true collector’s dream, it merges
               iconic Daytona performance with dazzling, head-turning luxury.
             </p>
-            <Link to="/model" aria-label="View the 3D model of Rolex Daytona">
-              <div className="inline-block">
-                <h2 className="text-1xl mb-4 text-[#C40D2E] border-[#C40D2E] hover:bg-[#C40D2E] hover:text-white transition duration-400 border-[2px] p-2 rounded-[10px]">
-                  View 3D Model
-                </h2>
-              </div>
-            </Link>
+            <div className="inline-flex items-center gap-2 mb-4 text-sm border-[2px] border-gray-300 text-gray-400 p-2 rounded-[10px] cursor-not-allowed select-none">
+              <span>3D Model</span>
+              <span className="text-[10px] font-bold bg-gray-200 text-gray-500 px-1.5 py-0.5 rounded-full">COMING SOON</span>
+            </div>
           </div>
 
           <motion.div

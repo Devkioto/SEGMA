@@ -18,7 +18,7 @@ function ProfileFavorites(props) {
             <h1 className="text-center uppercase text-[#555555]   text-[24px] tracking-[1.2px] leading-[39.99px] ">
               My favourites
             </h1>
-            <p className="text-center w-[450px] text-[#555555] text-[18px] ">
+            <p className="text-center w-full max-w-[450px] px-4 text-[#555555] text-[18px]">
               here you can find your favourite watches
             </p>
           </div>
@@ -26,7 +26,10 @@ function ProfileFavorites(props) {
         {loading ? (
           <Loading />
         ) : error ? (
-          "stg is wrong"
+          <div className="w-full h-full flex flex-col items-center justify-center text-gray-400 py-16">
+            <p className="font-medium">Could not load your favourites.</p>
+            <p className="text-sm mt-1">Please try again later.</p>
+          </div>
         ) : myFavorite.length > 0 ? (
           <Watch WatchList={myFavorite} />
         ) : (

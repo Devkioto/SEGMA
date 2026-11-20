@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { motion, useAnimation } from "framer-motion";
 import Layout from "../components/Layout";
+import PageMeta from "../components/PageMeta";
 import half_logo from "../assets/images/half_logo.png";
 import { useLocation } from "react-router-dom";
 
@@ -59,6 +60,7 @@ const NotFound = () => {
 
   return (
     <Layout>
+      <PageMeta title="Page Not Found" description="The page you are looking for does not exist." />
       <div className="relative h-dvh flex justify-center items-center">
         <motion.div
           initial={false}         // disable auto initial

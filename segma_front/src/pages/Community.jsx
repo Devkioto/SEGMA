@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useRef } from "react";
 import Layout from "../components/Layout";
+import PageMeta from "../components/PageMeta";
 import Galerie_Card from "../components/Galerie_Card";
 import { motion, AnimatePresence } from "framer-motion";
 import { usePost } from "../hooks/usePost";
 import Loading from "../components/Loading";
 import { getImageCommunity } from "../utils/imgUtils";
-import { getGalleryPosts, likePost } from '../services/postApi';
+import { likePost } from '../services/postApi';
 import AddPostForm from "../components/AddPostForm";
 
 const textAnimation = {
@@ -14,7 +15,6 @@ const textAnimation = {
 };
 
 const Community = () => {
-  const [isJoining, setIsJoining] = useState(false);
   const [showAddPostForm, setShowAddPostForm] = useState(false);
   const { posts, loading, error, refetch, hasMore, isLoadingMore, loadMore } = usePost();
   const observerTarget = useRef(null);
@@ -41,17 +41,8 @@ const Community = () => {
     };
   }, [hasMore, isLoadingMore, loading, loadMore]);
 
-  const handleJoinCommunity = async () => {
-    setIsJoining(true);
-    try {
-      const response = await getGalleryPosts();
-      console.log(response.data);
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setIsJoining(false);
-      alert("Bienvenue dans notre communauté!");
-    }
+  const handleJoinCommunity = () => {
+    document.getElementById("gallery")?.scrollIntoView({ behavior: "smooth" });
   };
 
   const handlePostAdded = () => {
@@ -61,14 +52,27 @@ const Community = () => {
 
   if (error) {
     return (
-      <div className="text-red-500 text-center p-4">
-        Erreur de chargement: {error.message}
-      </div>
+      <Layout>
+        <div className="flex flex-col items-center justify-center min-h-screen gap-4 text-center px-4">
+          <svg className="w-14 h-14 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <p className="text-lg font-semibold text-gray-700">Could not load the community feed</p>
+          <p className="text-sm text-gray-400">Please check your connection and try again.</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="mt-2 px-6 py-2 bg-[#C40D2E] text-white rounded-md text-sm font-medium hover:bg-[#a00b26] transition-colors"
+          >
+            Retry
+          </button>
+        </div>
+      </Layout>
     );
   }
 
   return (
     <Layout>
+      <PageMeta title="Community" description="Join the SEGMA community — share your passion for luxury watches, explore posts, and connect with collectors worldwide." />
       <div className="flex flex-col w-full items-center gap-4">
         {/* Hero Section */}
         <div className="h-[564px] w-full flex justify-center items-center relative">
@@ -97,11 +101,10 @@ const Community = () => {
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               onClick={handleJoinCommunity}
-              disabled={isJoining}
               className="w-[287px] h-[62px] mt-6 bg-[rgb(0,0,0,0.4)] hover:bg-[rgb(0,0,0,0.6)] transition-colors cursor-pointer rounded-md text-center text-[18px] text-white font-medium"
               type="button"
             >
-              {isJoining ? "Chargement..." : "Rejoindre la communauté"}
+              Rejoindre la communauté
             </motion.button>
           </div>
           
@@ -116,7 +119,7 @@ const Community = () => {
         </div>
 
         {/* Gallery Section - Infinite Scroll Feed */}
-        <div className="w-full max-w-2xl mx-auto flex flex-col items-center gap-4 py-8">
+        <div id="gallery" className="w-full max-w-2xl mx-auto flex flex-col items-center gap-4 py-8">
           <h2 className="text-[36px] font-semibold text-[#C40D2E] text-center mb-4">
             Galerie des Membres
           </h2>

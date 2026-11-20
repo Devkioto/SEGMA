@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import Layout from "../components/Layout";
+import PageMeta from "../components/PageMeta";
 import Stream_Info from "../components/Stream_Info";
 import { useParams } from "react-router-dom";
 import { useAuction } from "../hooks/useAuction";
@@ -58,6 +59,11 @@ const Stream = () => {
 
   return (
     <Layout hideFooter>
+      <PageMeta
+        title={auction?.watch?.title ? `Live — ${auction.watch.title}` : "Live Auction"}
+        description="Watch live and place your bid on this exclusive timepiece."
+        image={auction?.watch?.main_img}
+      />
       <AuctionBroadcast auctionId={auction.id} />
       <div className="flex flex-col items-center gap-8 p-8 relative top-10">
         <div className="w-full  flex flex-wrap rounded-lg overflow-hidden shadow-lg">

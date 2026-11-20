@@ -7,12 +7,12 @@ import { getCaseMaterials } from "../services/CaseMaterialsApi";
 import { getCategories } from "../services/CategorieApi";
 import ChatBox from "../components/ChatBox";
 import Header from "../components/Header";
-import Loading from "../components/Loading";
+import PageMeta from "../components/PageMeta";
 import { useSearchParams } from "react-router-dom";
 function Catalogue() {
   const [filteredWatches, setFilteredWatches] = useState([]);
   const [orderBy, setOrderBy] = useState("");
-  const { watches, allWatchesFetched } = useWatch();
+  const { watches, allWatchesFetched, loading, hasFetched } = useWatch();
   const [searchParams] = useSearchParams();
   const searchTerm = (searchParams.get("search") ?? "").trim().toLowerCase();
   const [isLoadingFilters, setIsLoadingFilters] = useState(true);
@@ -103,7 +103,6 @@ function Catalogue() {
 
     fetchFilterData();
   }, []);
-  console.log(categories);
   useEffect(() => {
     let result = watches.all.filter((watch) => {
       const price = parseFloat(watch.price);
@@ -153,7 +152,6 @@ function Catalogue() {
       );
     });
 
-    // atempt changes
     if (orderBy === "lowest") {
       result.sort((a, b) => parseInt(a.price) - parseInt(b.price));
     } else if (orderBy === "highest") {
@@ -170,9 +168,12 @@ function Catalogue() {
       [name]: prev[name] === value ? "" : value,
     }));
   };
-  console.log(filteredWatches);
   return (
     <>
+    <PageMeta
+      title="Watch Catalogue"
+      description="Browse our full catalogue of luxury watches. Filter by brand, price, material, and more."
+    />
     <Header />
       <div className="flex flex-col bg-[#f5f5f5] pt-12 lg:flex-row">
         {/* Animated Sidebar Filters */}
@@ -383,33 +384,22 @@ function Catalogue() {
           </div>
 
           <AnimatePresence className="w-full">
-            {filteredWatches.length === 0 ? (
+            {!hasFetched ? (
+              /* Still loading — show skeleton cards */
+              <Watch WatchList={[]} />
+            ) : filteredWatches.length === 0 ? (
+              /* Data loaded but filters returned nothing */
               <motion.div
-                className=" flex flex-col items-center justify-center py-16 px-4"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
+                className="flex flex-col items-center justify-center py-24 px-4"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.4 }}>
-                <motion.div
-                  animate={{ scale: [1, 1.05, 1] }}
-                  transition={{ duration: 2, repeat: Infinity }}
-                  className="mb-6">
-                  <Loading />
-                </motion.div>
-                <motion.p
-                  className="text-center text-gray-600 font-medium"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.2 }}>
-                  No watches available
-                </motion.p>
-                <motion.p
-                  className="text-center text-gray-400 text-sm"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.3 }}>
-                  Try adjusting your filters
-                </motion.p>
+                transition={{ duration: 0.3 }}>
+                <svg className="w-16 h-16 text-gray-300 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.2} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <p className="text-gray-600 font-semibold text-lg mb-1">No watches match your filters</p>
+                <p className="text-gray-400 text-sm">Try adjusting your selection or clearing the filters.</p>
               </motion.div>
             ) : (
               <Watch WatchList={filteredWatches} revealImagesSequentially />

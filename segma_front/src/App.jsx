@@ -5,6 +5,7 @@ import { AnimatePresence } from "framer-motion";
 import Feedback from "./components/FeedBack";
 import UserWatcher from "./components/UserWatcher";
 import UserBroadcast from "./components/UserBroadcast";
+import ToastStack from "./components/ToastStack";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminRoute from "./components/AdminRoute";
 import SmoothScrolling from "./components/SmouthScrolling";
@@ -12,14 +13,13 @@ import SmoothCursor from "./components/SmoothCursor";
 import StripeProvider from "./components/PaymentComponents/StripeProvider";
 import ErrorBoundary from "./components/ErrorBoundary";
 import Loading from "./components/Loading";
-import Catalogue from "./pages/Catalogue";
+const Catalogue = React.lazy(() => import("./pages/Catalogue"));
 
 const Home = React.lazy(() => import("./pages/Home"));
 const Community = React.lazy(() => import("./pages/Community"));
 const Auctions = React.lazy(() => import("./pages/Auctions"));
 const NotFound = React.lazy(() => import("./pages/NotFound"));
 const AboutUs = React.lazy(() => import("./pages/AboutUs"));
-const Model = React.lazy(() => import("./pages/Model"));
 const Stream = React.lazy(() => import("./pages/Stream"));
 const Cart = React.lazy(() => import("./pages/Cart"));
 const WatchDetails = React.lazy(() => import("./components/WatchDetails"));
@@ -50,6 +50,7 @@ function App() {
       <SmoothScrolling>
         <UserWatcher />
         <UserBroadcast />
+        <ToastStack />
         <Feedback />
         <AnimatePresence>
           <SmoothCursor key={0} />
@@ -68,7 +69,6 @@ function App() {
               <Route path="/auctions" element={<Auctions />}>
                 <Route path=":id" element={<Stream />} />
               </Route>
-              <Route path="/model" element={<Model />} />
               <Route path="/about_us" element={<AboutUs />} />
               <Route path="/mycart" element={<Cart />} />
               <Route

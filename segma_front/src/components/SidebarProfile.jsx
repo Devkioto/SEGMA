@@ -1,11 +1,10 @@
 import React from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { logout } from "../services/authApi";
 import { useUser } from "../hooks/useUser";
 
-function SidebarProfile() {
-  const {  removeUser, user } = useUser();
+function SidebarProfile({ isOpen = false, onClose = () => {} }) {
+  const { removeUser, user } = useUser();
   const navigate = useNavigate();
 
   const handleLogout = async () => {
@@ -18,54 +17,45 @@ function SidebarProfile() {
     }
   };
 
-  return (
-    <motion.div
+  const handleNavClick = () => {
+    onClose();
+  };
 
-      className="w-full md:w-[320px] mt-[50px]  bg-white border-r border-gray-200 scrollbar md:top-0 md:h-[100%]  ">
-      <div className="p-6 h-full flex flex-col">        
+  return (
+    <div
+      className={`
+        fixed top-0 left-0 h-full z-40 bg-white border-r border-gray-200
+        w-[280px] transform transition-transform duration-300 ease-in-out
+        md:relative md:translate-x-0 md:w-[320px] md:mt-[50px] md:z-auto
+        ${isOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'}
+      `}
+    >
+      <div className="p-6 h-full flex flex-col overflow-y-auto">
+        {/* Mobile close button */}
+        <div className="flex items-center justify-between mb-4 md:hidden">
+          <span className="text-sm font-bold text-gray-700 uppercase tracking-wider">Menu</span>
+          <button
+            onClick={onClose}
+            className="p-2 rounded-lg text-gray-500 hover:bg-gray-100 transition-colors"
+            aria-label="Close menu"
+          >
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
         {/* Navigation Items */}
         <nav className="space-y-2 flex-1">
-          <NavItem 
-            icon="Dashboard" 
-            label="My Segma Dashboard" 
-            to="/myprofile"
-          />
-          <NavItem 
-            icon="user" 
-            label="My Personal Information" 
-            to="/info"
-          />
-          <NavItem 
-            icon="watch" 
-            label="My Watches" 
-            to="/watches"
-          />
-          <NavItem 
-            icon="shopping-bag" 
-            label="My Orders" 
-            to="/orders"
-          />
-          <NavItem 
-            icon="heart" 
-            label="My Favourites" 
-            to="/favorites"
-          />
-          <NavItem 
-            icon="headphones" 
-            label="Services" 
-            to="/services"
-          />
-          <NavItem 
-            icon="post" 
-            label="My Posts" 
-            to="/Post"
-          />
+          <NavItem icon="Dashboard" label="My Segma Dashboard" to="/myprofile" onClick={handleNavClick} />
+          <NavItem icon="user" label="My Personal Information" to="/info" onClick={handleNavClick} />
+          <NavItem icon="watch" label="My Watches" to="/watches" onClick={handleNavClick} />
+          <NavItem icon="shopping-bag" label="My Orders" to="/orders" onClick={handleNavClick} />
+          <NavItem icon="heart" label="My Favourites" to="/favorites" onClick={handleNavClick} />
+          <NavItem icon="headphones" label="Services" to="/services" onClick={handleNavClick} />
+          <NavItem icon="post" label="My Posts" to="/Post" onClick={handleNavClick} />
           {user?.is_admin && (
-            <NavItem 
-              icon="admin" 
-              label="Admin Dashboard" 
-              to="/dashboard"
-            />
+            <NavItem icon="admin" label="Admin Dashboard" to="/dashboard" onClick={handleNavClick} />
           )}
         </nav>
 
@@ -80,17 +70,18 @@ function SidebarProfile() {
           </button>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
 
 // Navigation Item Component
-const NavItem = ({ icon, label, to }) => {
+const NavItem = ({ icon, label, to, onClick }) => {
   return (
     <NavLink
       to={to}
-      className={({ isActive }) => 
-        `flex items-center space-x-3 px-4 py-3 rounded-md transition duration-300 ${isActive ? ' text-[#C40D2E] ' : 'text-gray-600 '}`
+      onClick={onClick}
+      className={({ isActive }) =>
+        `flex items-center space-x-3 px-4 py-3 rounded-md transition duration-300 ${isActive ? 'text-[#C40D2E]' : 'text-gray-600'}`
       }
     >
       <IconComponent icon={icon} />

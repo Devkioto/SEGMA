@@ -16,7 +16,7 @@ export const useAuction = () => {
   const dispatch = useDispatch();
   const { triggerFeedback } = useFeedback();
 
-  const { auctions, auction, topAuctions, loading, error, hasFetched } =
+  const { auctions, auction, allAuctions, topAuctions, loading, error, hasFetched } =
     useSelector((state) => state.auction, shallowEqual);
 
   // Fetch once on mount
@@ -124,6 +124,7 @@ export const useAuction = () => {
   );
   return {
     auctions,
+    allAuctions,
     auction,
     loading,
     topAuctions,

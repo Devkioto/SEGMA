@@ -2,18 +2,16 @@ import React, { useEffect, useLayoutEffect, useState, useRef } from "react";
 import { useParams, useLocation, Link, useNavigate } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
-  faCamera,
   faCheck,
-  faCube,
   faStar,
   faStarHalfStroke,
   faHeart as faSolidHeart,
-  faTimes,
 } from "@fortawesome/free-solid-svg-icons";
 import { motion, AnimatePresence } from "framer-motion";
 import { gsap } from "gsap";
 import AccordionItem from "./AccordionItem";
 import Layout from "../components/Layout";
+import PageMeta from "./PageMeta";
 import KeyMaterials from "./KeyMaterials";
 import { useWatch } from "../hooks/useWatch";
 import "./WatchDetails.css";
@@ -23,6 +21,7 @@ import { faHeart as faRegularHeart } from "@fortawesome/free-regular-svg-icons";
 import { useDashboard } from "../hooks/useDashboard";
 import BackButton from "./BackButton";
 import Loading from "./Loading";
+import { showToast } from "../utils/toast";
 
 // Image cache implementation
 const imageCache = new Map();
@@ -103,6 +102,20 @@ function WatchDetails() {
   };
 
   const liked = isFavorite(watch?.id);
+
+  const handleShare = async () => {
+    const url = window.location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: watch?.title, text: watch?.subtitle, url });
+      } catch {
+        // user cancelled — do nothing
+      }
+    } else {
+      await navigator.clipboard.writeText(url);
+      showToast({ icon: "📋", title: "Link copied!", message: watch?.title });
+    }
+  };
 
   // Fetch or select the watch when id changes.
   useEffect(() => {
@@ -237,6 +250,20 @@ function WatchDetails() {
 
   return (
     <Layout>
+      <PageMeta
+        title={watch?.title}
+        description={watch?.subtitle || `${watch?.title} — View details, specs, and add to cart.`}
+        image={watch?.main_img}
+      />
+      {/* Breadcrumb */}
+      <nav className="px-6 pt-6 pb-0 text-sm text-gray-400 flex items-center gap-1.5 flex-wrap">
+        <Link to="/" className="hover:text-[#C40D2E] transition-colors">Home</Link>
+        <span>/</span>
+        <Link to="/catalogue" className="hover:text-[#C40D2E] transition-colors">Catalogue</Link>
+        <span>/</span>
+        <span className="text-gray-700 font-medium truncate max-w-[200px]">{watch?.title}</span>
+      </nav>
+
       {/* Animated flying image that disappears after animation */}
       <AnimatePresence>
         {showAnimatedImage && state?.rect && transitionTarget && (
@@ -305,7 +332,17 @@ function WatchDetails() {
           {/* Left Column - Image Gallery */}
           <div className="w-full md:w-[680px] justify-center items-center bg-[#F2F2F2] p-4">
             <BackButton />
-            <div className="flex w-full justify-end mt-4 text-3xl">
+            <div className="flex w-full justify-end mt-4 text-3xl items-center gap-3">
+              <button
+                type="button"
+                onClick={handleShare}
+                title="Share this watch"
+                className="text-gray-400 hover:text-[#C40D2E] transition-colors"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                </svg>
+              </button>
               <button
                 type="button"
                 onClick={handleLike}
@@ -363,14 +400,6 @@ function WatchDetails() {
               </div>
             </div>
 
-            <div className="flex flex-row flex-wrap justify-center mt-4">
-              <Link className="mr-4 bg-[#C40D2E] text-white px-4 py-2 w-[200px] text-center mb-4 hover:bg-[#a30e0e] transition duration-300 ease-in-out rounded-[5px]">
-                <FontAwesomeIcon icon={faCube} /> View in 3D
-              </Link>
-              <Link className="mr-4 bg-[#C40D2E] text-white px-4 py-2 w-[200px] text-center mb-4 hover:bg-[#a30e0e] transition duration-300 ease-in-out rounded-[5px]">
-                <FontAwesomeIcon icon={faCamera} /> Try AR View
-              </Link>
-            </div>
           </div>
 
           {/* Right Column - Product Info */}
