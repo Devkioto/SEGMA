@@ -35,7 +35,7 @@ class AIController extends Controller
         try {
             // Validate the request
             $validated = $request->validate([
-                'question' => 'required|string'
+                'question' => 'required|string|max:500'
             ]);
 
             // First try to find a matching watch
@@ -98,7 +98,7 @@ class AIController extends Controller
             Log::error('AI Controller Error: ' . $e->getMessage());
             return response()->json([
                 'error' => 'Server error',
-                'message' => env('APP_DEBUG') ? $e->getMessage() : 'Something went wrong'
+                'message' => config('app.debug') ? $e->getMessage() : 'Something went wrong'
             ], 500);
         }
     }

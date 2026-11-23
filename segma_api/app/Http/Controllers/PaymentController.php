@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Stripe\Stripe;
 use Stripe\PaymentIntent;
+use Stripe\Exception\ApiErrorException;
 use Stripe\Webhook;
 use App\Models\Payment;
 use Illuminate\Support\Facades\Log;
@@ -13,7 +14,7 @@ class PaymentController extends Controller
 {
     public function createIntent(Request $request)
     {
-        Stripe::setApiKey(env('STRIPE_SECRET'));
+        Stripe::setApiKey(config('services.stripe.secret'));
 
         $request->validate([
             'amount' => 'required|integer|min:1',
@@ -39,30 +40,36 @@ class PaymentController extends Controller
     public function confirmPayment(Request $request)
     {
         $validated = $request->validate([
-            'payment_id' => 'required|string|unique:payments,stripe_id',
-            'amount' => 'required|integer|min:1',
-            'currency' => 'required|string|size:3',
-            'email' => 'required|email',
-            'status' => 'required|string',
-            'billing_name' => 'nullable|string',
-            'billing_address' => 'nullable|string',
+            'payment_id'      => 'required|string|unique:payments,stripe_id',
+            'billing_name'    => 'nullable|string|max:255',
+            'billing_address' => 'nullable|string|max:500',
         ]);
 
+        // Verify the payment directly with Stripe — never trust client-supplied status/amount
+        Stripe::setApiKey(config('services.stripe.secret'));
+
+        try {
+            $intent = PaymentIntent::retrieve($validated['payment_id']);
+        } catch (ApiErrorException $e) {
+            Log::channel('payment')->error('Stripe retrieve failed', ['error' => $e->getMessage()]);
+            return response()->json(['error' => 'Payment not found'], 404);
+        }
+
         $payment = Payment::create([
-            'stripe_id' => $validated['payment_id'],
-            'amount' => $validated['amount'],
-            'currency' => $validated['currency'],
-            'status' => $validated['status'],
-            'email' => $validated['email'],
-            'billing_name' => $validated['billing_name'] ?? null,
+            'stripe_id'       => $intent->id,
+            'amount'          => $intent->amount,
+            'currency'        => $intent->currency,
+            'status'          => $intent->status,
+            'email'           => $intent->receipt_email ?? $request->user()?->email,
+            'billing_name'    => $validated['billing_name'] ?? null,
             'billing_address' => $validated['billing_address'] ?? null,
-            'data' => $request->input('data', null),
+            'data'            => json_encode($intent),
         ]);
 
         Log::channel('payment')->info('Payment confirmed', [
             'payment_id' => $payment->id,
-            'stripe_id' => $validated['payment_id'],
-            'status' => $validated['status'],
+            'stripe_id'  => $intent->id,
+            'status'     => $intent->status,
         ]);
 
         return response()->json(['status' => 'success', 'payment' => $payment]);
@@ -72,7 +79,7 @@ class PaymentController extends Controller
     {
         $payload = $request->getContent();
         $sigHeader = $request->header('Stripe-Signature');
-        $endpointSecret = env('STRIPE_WEBHOOK_SECRET');
+        $endpointSecret = config('services.stripe.webhook_secret');
 
         if (!$endpointSecret) {
             Log::channel('payment')->warning('Stripe webhook secret not configured');

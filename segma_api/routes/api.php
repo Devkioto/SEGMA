@@ -35,7 +35,7 @@ Route::middleware(['auth:sanctum'])->get(
 Route::get('/watches', [WatchController::class, 'index']);
 Route::get('/watches/{id}', [WatchController::class, 'show']);
 Route::get('/ask/status', [AIController::class, 'status']);
-Route::post('/ask', [AIController::class, 'ask']);
+Route::post('/ask', [AIController::class, 'ask'])->middleware('throttle:30,1');
 Route::post('/cart/verify', [CartController::class, 'verify']);
 Route::get('categories', [CategorieController::class, 'index']);
 Route::get('case_materials', [CaseMaterialController::class, 'index']);

@@ -5,6 +5,7 @@ import api from '../services/api';
 const ChatBox = () => {
   const [question, setQuestion] = useState('');
   const [answer, setAnswer] = useState('');
+  const [watchData, setWatchData] = useState(null);
   const [isWatchAnswer, setIsWatchAnswer] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -184,11 +185,13 @@ const ChatBox = () => {
     setLoading(true);
     setError('');
     setAnswer('');
+    setWatchData(null);
     setIsWatchAnswer(false);
 
     try {
       const response = await api.post('/api/ask', { question: submittedQuestion }, { timeout: 120000 });
       setIsWatchAnswer(Boolean(response.data.is_watch));
+      setWatchData(response.data.watch_data || null);
       setAnswer(response.data.answer);
     } catch (err) {
       if (!err.response || err.response.status >= 500) {
@@ -336,8 +339,34 @@ const ChatBox = () => {
                     exit="hidden"
                   >
                     <div className="watch-response">
-                      {isWatchAnswer ? (
-                        <div dangerouslySetInnerHTML={{ __html: answer }} />
+                      {isWatchAnswer && watchData ? (
+                        <div className="bg-white rounded-xl shadow-sm overflow-hidden text-sm">
+                          {watchData.main_img_url && (
+                            <img
+                              src={watchData.main_img_url}
+                              alt={watchData.title}
+                              className="w-full h-40 object-cover"
+                            />
+                          )}
+                          <div className="p-4 space-y-2">
+                            {watchData.brand && <p className="text-xs font-semibold tracking-widest text-[#C40D2E] uppercase">{watchData.brand}</p>}
+                            <p className="font-bold text-gray-900 text-base leading-tight">{watchData.title}</p>
+                            {watchData.sub_title && <p className="text-gray-500 text-xs">{watchData.sub_title}</p>}
+                            {watchData.price != null && (
+                              <p className="font-semibold text-gray-800">{Number(watchData.price).toLocaleString('en-US', { style: 'currency', currency: 'USD' })}</p>
+                            )}
+                            <div className="grid grid-cols-2 gap-x-4 gap-y-1 pt-1 text-xs text-gray-600">
+                              {watchData.serial_number && <span><span className="text-gray-400">Ref </span>{watchData.serial_number}</span>}
+                              {watchData.made_in && <span><span className="text-gray-400">Made in </span>{watchData.made_in}</span>}
+                              {watchData.warranty && <span><span className="text-gray-400">Warranty </span>{watchData.warranty}</span>}
+                              {watchData.color && <span><span className="text-gray-400">Color </span>{watchData.color}</span>}
+                              {watchData.stock != null && <span><span className="text-gray-400">Stock </span>{watchData.stock}</span>}
+                            </div>
+                            {Array.isArray(watchData.case_materials) && watchData.case_materials.length > 0 && (
+                              <p className="text-xs text-gray-500">Case: {watchData.case_materials.map(m => m.name || m).join(', ')}</p>
+                            )}
+                          </div>
+                        </div>
                       ) : (
                         <div className="prose max-w-none p-4 bg-white rounded-lg shadow-sm whitespace-pre-wrap">
                           {answer}

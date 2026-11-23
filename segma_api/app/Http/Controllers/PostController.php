@@ -97,6 +97,8 @@ class PostController extends Controller
         $post = Post::findOrFail($id);
         $isAdmin = Admin::where('email', $request->user()->email)->exists();
 
+        abort_unless($post->user_id === $request->user()->id || $isAdmin, 403);
+
         try {
             foreach (['watch_img', 'watch_img_2', 'watch_img_3'] as $field) {
                 if ($post->$field) {
@@ -125,7 +127,7 @@ class PostController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'message' => 'Failed to delete post',
-                'error' => $e->getMessage()
+                'error' => config('app.debug') ? $e->getMessage() : 'An unexpected error occurred.'
             ], 500);
         }
     }
