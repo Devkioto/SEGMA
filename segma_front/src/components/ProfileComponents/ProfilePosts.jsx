@@ -2,14 +2,16 @@ import React, { useState, useEffect } from 'react';
 import ProfileLayout from './ProfileLayout';
 import { userPosts, deletePost, likePost } from '../../services/postApi';
 import Galerie_Card from '../Galerie_Card';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import Loading from '../Loading';
-import { FiTrash2 } from 'react-icons/fi';
+import { FiTrash2, FiAlertTriangle } from 'react-icons/fi';
 
 function ProfilePosts() {
     const [posts, setPosts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+    const [deleting, setDeleting] = useState(false);
 
     useEffect(() => {
         fetchPosts();
@@ -18,26 +20,27 @@ function ProfilePosts() {
     const fetchPosts = async () => {
         try {
             const response = await userPosts();
-            // Backend returns paginated data: { data: [...posts...], current_page, per_page, ... }
             const postsData = response.data?.data || response.data || [];
             setPosts(Array.isArray(postsData) ? postsData : []);
         } catch (err) {
-            console.error('Error fetching posts:', err);
             setError(err.response?.data?.message || err.message || 'Failed to fetch posts');
-            setPosts([]); // Ensure posts is empty array on error
+            setPosts([]);
         } finally {
             setLoading(false);
         }
     };
 
-    const handleDeletePost = async (id) => {
-        if (window.confirm('Are you sure you want to delete this post?')) {
-            try {
-                await deletePost(id);
-                fetchPosts();
-            } catch (err) {
-                setError(err.response?.data?.message || err.message || 'Failed to delete post');
-            }
+    const handleDeletePost = async () => {
+        if (!confirmDeleteId) return;
+        setDeleting(true);
+        try {
+            await deletePost(confirmDeleteId);
+            setPosts(prev => prev.filter(p => p.id !== confirmDeleteId));
+            setConfirmDeleteId(null);
+        } catch (err) {
+            setError(err.response?.data?.message || err.message || 'Failed to delete post');
+        } finally {
+            setDeleting(false);
         }
     };
 
@@ -83,22 +86,24 @@ function ProfilePosts() {
                             animate={{ opacity: 1, scale: 1 }}
                             transition={{ duration: 0.2 }}
                         >
-                            <Galerie_Card 
+                            <Galerie_Card
                                 postId={post.id}
                                 onLike={likePost}
                                 watchImg={post.watch_img_url || post.watch_img}
+                                watchImg2={post.watch_img_2_url || null}
+                                watchImg3={post.watch_img_3_url || null}
                                 ownerImg={post.user?.avatar || post.user?.profile_img_url || post.user?.profile_img}
                                 title={post.title}
                                 description={post.description}
                                 ownerName={post.user?.full_name || post.user?.first_name || "Unknown"}
                                 numLikes={post.likes || 0}
                                 isLikedByUser={post.is_liked_by_user}
-                                numComments={post.comments?.length || 0}
+                                comments={post.comments || []}
                                 isPro={post.user?.is_pro}
                             />
                             <button
-                                onClick={() => handleDeletePost(post.id)}
-                                className="absolute top-2 right-2 bg-red-500 text-white p-2 rounded-full hover:bg-red-600 transition"
+                                onClick={() => setConfirmDeleteId(post.id)}
+                                className="absolute top-2 right-2 bg-white/90 backdrop-blur-sm text-red-500 p-2 rounded-full hover:bg-red-500 hover:text-white transition shadow-md"
                                 title="Delete post"
                             >
                                 <FiTrash2 size={16} />
@@ -111,6 +116,59 @@ function ProfilePosts() {
                     </div>
                 )}
             </motion.div>
+
+            {/* ── Custom delete confirmation modal ── */}
+            <AnimatePresence>
+                {confirmDeleteId && (
+                    <>
+                        <motion.div
+                            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50"
+                            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                            onClick={() => !deleting && setConfirmDeleteId(null)}
+                        />
+                        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
+                            <motion.div
+                                className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-sm pointer-events-auto"
+                                initial={{ opacity: 0, scale: 0.95, y: 12 }}
+                                animate={{ opacity: 1, scale: 1, y: 0 }}
+                                exit={{ opacity: 0, scale: 0.95, y: 12 }}
+                                transition={{ type: "spring", stiffness: 320, damping: 28 }}
+                            >
+                                <div className="flex items-center gap-3 mb-4">
+                                    <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
+                                        <FiAlertTriangle className="text-red-500" size={18} />
+                                    </div>
+                                    <div>
+                                        <p className="font-semibold text-gray-900">Delete post?</p>
+                                        <p className="text-sm text-gray-500 mt-0.5">This action cannot be undone.</p>
+                                    </div>
+                                </div>
+                                <div className="flex gap-3">
+                                    <button
+                                        onClick={() => setConfirmDeleteId(null)}
+                                        disabled={deleting}
+                                        className="flex-1 py-2.5 rounded-xl border border-gray-200 text-sm font-medium text-gray-700 hover:bg-gray-50 transition disabled:opacity-50"
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button
+                                        onClick={handleDeletePost}
+                                        disabled={deleting}
+                                        className="flex-1 py-2.5 rounded-xl bg-red-500 text-white text-sm font-medium hover:bg-red-600 transition disabled:opacity-60 flex items-center justify-center gap-2"
+                                    >
+                                        {deleting ? (
+                                            <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
+                                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                                            </svg>
+                                        ) : "Delete"}
+                                    </button>
+                                </div>
+                            </motion.div>
+                        </div>
+                    </>
+                )}
+            </AnimatePresence>
         </ProfileLayout>
     );
 }

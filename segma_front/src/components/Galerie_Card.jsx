@@ -368,13 +368,23 @@ const Galerie_Card = ({
                           {replies.length > 0 && (
                             <div className="ml-9 mt-2 space-y-2 pl-3 border-l-2 border-gray-200">
                               {replies.map((reply, ri) => (
-                                <motion.div key={reply.id || ri} initial={{ opacity: 0, x: -4 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: ri * 0.04 }} className="flex gap-2">
+                                <motion.div key={reply.id || ri} initial={{ opacity: 0, x: -4 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: ri * 0.04 }} className="flex gap-2 group/reply">
                                   <img className="w-6 h-6 rounded-full object-cover flex-shrink-0 ring-1 ring-black/10"
                                     src={reply.user?.avatar || reply.user?.profile_img_url || ownerImg} alt={getCommenterName(reply)} />
                                   <div className="bg-white rounded-xl px-3 py-1.5 flex-1 ring-1 ring-black/5">
                                     <p className="text-[11px] font-semibold text-gray-700">{getCommenterName(reply)}</p>
                                     <p className="text-xs text-gray-500">{getCommentText(reply)}</p>
                                   </div>
+                                  {user && (user.is_admin || Number(reply.user?.id) === Number(user.id)) && (
+                                    <button
+                                      onClick={() => handleDeleteComment(reply.id)}
+                                      disabled={deletingCommentId === reply.id}
+                                      className="opacity-0 group-hover/reply:opacity-100 self-start mt-1 p-1 hover:bg-red-50 rounded-lg transition-all disabled:opacity-50"
+                                      title="Delete reply"
+                                    >
+                                      <FontAwesomeIcon icon={faTrash} className="text-red-400 text-[10px]" />
+                                    </button>
+                                  )}
                                 </motion.div>
                               ))}
                             </div>

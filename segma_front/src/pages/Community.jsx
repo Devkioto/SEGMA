@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import Layout from "../components/Layout";
 import PageMeta from "../components/PageMeta";
 import Galerie_Card from "../components/Galerie_Card";
@@ -71,7 +71,7 @@ const PostCard = ({ post, onClick }) => (
 );
 
 /* ── Full post modal — centered ── */
-const PostModal = ({ post, onClose }) => (
+const PostModal = ({ post, onClose, onLike }) => (
   <AnimatePresence>
     {post && (
       <>
@@ -106,7 +106,7 @@ const PostModal = ({ post, onClose }) => (
 
             <Galerie_Card
               postId={post.id}
-              onLike={likePost}
+              onLike={onLike}
               watchImg={post.watch_img_url}
               watchImg2={post.watch_img_2_url || null}
               watchImg3={post.watch_img_3_url || null}
@@ -126,9 +126,16 @@ const PostModal = ({ post, onClose }) => (
   </AnimatePresence>
 );
 
+const SORT_OPTIONS = [
+  { value: "newest", label: "Newest" },
+  { value: "most_liked", label: "Most Liked" },
+];
+
 const Community = () => {
   const [showAddPostForm, setShowAddPostForm] = useState(false);
   const [selectedPost, setSelectedPost] = useState(null);
+  const [sortBy, setSortBy] = useState("newest");
+  const [patches, setPatches] = useState({});
   const { posts, loading, error, refetch, hasMore, isLoadingMore, loadMore } = usePost();
   const authUser = useSelector((s) => s.user?.user);
   const observerTarget = useRef(null);
@@ -143,6 +150,34 @@ const Community = () => {
     if (observerTarget.current) observer.observe(observerTarget.current);
     return () => { if (observerTarget.current) observer.unobserve(observerTarget.current); };
   }, [hasMore, isLoadingMore, loading, loadMore]);
+
+  // Wrap likePost so we can sync the result back into the grid
+  const handleLike = async (postId) => {
+    const res = await likePost(postId);
+    if (typeof res?.data?.likes === "number") {
+      setPatches(prev => ({
+        ...prev,
+        [postId]: { likes: res.data.likes, is_liked_by_user: res.data.liked },
+      }));
+      setSelectedPost(prev =>
+        prev?.id === postId
+          ? { ...prev, likes: res.data.likes, is_liked_by_user: res.data.liked }
+          : prev
+      );
+    }
+    return res;
+  };
+
+  // Merge server data with any locally applied patches
+  const patchedPosts = useMemo(
+    () => posts.map(p => patches[p.id] ? { ...p, ...patches[p.id] } : p),
+    [posts, patches]
+  );
+
+  const sortedPosts = useMemo(() => {
+    if (sortBy === "most_liked") return [...patchedPosts].sort((a, b) => (b.likes || 0) - (a.likes || 0));
+    return patchedPosts;
+  }, [patchedPosts, sortBy]);
 
   const handlePostAdded = () => { refetch(); setShowAddPostForm(false); };
 
@@ -182,7 +217,11 @@ const Community = () => {
         </motion.p>
 
         <motion.div className="flex flex-wrap justify-center gap-10" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-          {[{ value: "12K+", label: "Members" }, { value: posts.length > 0 ? `${posts.length}+` : "—", label: "Posts" }, { value: "50+", label: "Countries" }].map(s => (
+          {[
+            { value: posts.length > 0 ? `${posts.length}+` : "—", label: "Posts" },
+            { value: posts.filter(p => p.user?.is_pro).length > 0 ? `${posts.filter(p => p.user?.is_pro).length}` : "—", label: "PRO Members" },
+            { value: posts.reduce((sum, p) => sum + (p.likes || 0), 0) > 0 ? `${posts.reduce((sum, p) => sum + (p.likes || 0), 0).toLocaleString()}` : "—", label: "Total Likes" },
+          ].map(s => (
             <div key={s.label}>
               <p className="text-3xl font-bold">{s.value}</p>
               <p className="text-xs text-gray-500 uppercase tracking-widest mt-1">{s.label}</p>
@@ -193,14 +232,31 @@ const Community = () => {
 
       {/* ── Grid feed ── */}
       <section id="gallery" className="w-full max-w-7xl mx-auto px-4 py-14">
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex items-center justify-between mb-8 gap-4 flex-wrap">
           <div>
             <h2 className="text-2xl font-bold text-gray-900">Member Posts</h2>
             <p className="text-sm text-gray-400 mt-1">Click any post to explore it</p>
           </div>
-          <div className="hidden md:flex items-center gap-2 text-sm text-gray-400">
-            <span className="w-2 h-2 rounded-full bg-[#C40D2E] animate-pulse" />
-            Live feed
+          <div className="flex items-center gap-3">
+            <div className="flex items-center bg-gray-100 rounded-xl p-1 gap-1">
+              {SORT_OPTIONS.map(opt => (
+                <button
+                  key={opt.value}
+                  onClick={() => setSortBy(opt.value)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                    sortBy === opt.value
+                      ? "bg-white text-gray-900 shadow-sm"
+                      : "text-gray-400 hover:text-gray-600"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+            <div className="hidden md:flex items-center gap-2 text-sm text-gray-400">
+              <span className="w-2 h-2 rounded-full bg-[#C40D2E] animate-pulse" />
+              Live feed
+            </div>
           </div>
         </div>
 
@@ -214,9 +270,9 @@ const Community = () => {
         )}
 
         {/* Post cards grid */}
-        {posts.length > 0 && (
+        {sortedPosts.length > 0 && (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            {posts.map((post, index) => (
+            {sortedPosts.map((post, index) => (
               <motion.div
                 key={post.id}
                 initial={{ opacity: 0, y: 20 }}
@@ -237,14 +293,14 @@ const Community = () => {
         </div>
 
         {/* End of feed */}
-        {!hasMore && posts.length > 0 && (
+        {!hasMore && sortedPosts.length > 0 && (
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center text-sm text-gray-400 py-4 border-t border-gray-100">
-            You're all caught up · {posts.length} posts
+            You're all caught up · {sortedPosts.length} posts
           </motion.p>
         )}
 
         {/* Empty state */}
-        {!loading && posts.length === 0 && (
+        {!loading && sortedPosts.length === 0 && (
           <div className="flex flex-col items-center justify-center py-24 gap-4 text-center">
             <svg className="w-14 h-14 text-gray-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -255,7 +311,7 @@ const Community = () => {
       </section>
 
       {/* ── Post detail drawer ── */}
-      <PostModal post={selectedPost} onClose={() => setSelectedPost(null)} />
+      <PostModal post={selectedPost} onClose={() => setSelectedPost(null)} onLike={handleLike} />
 
       {/* ── Floating add post button ── */}
       <motion.button

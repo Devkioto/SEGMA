@@ -11,7 +11,7 @@ class Post extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['title', 'description', 'watch_img', 'watch_img_2', 'watch_img_3', 'user_id', 'likes'];
+    protected $fillable = ['title', 'description', 'brand', 'watch_img', 'watch_img_2', 'watch_img_3', 'user_id', 'likes'];
     protected $appends = ['watch_img_url', 'watch_img_2_url', 'watch_img_3_url'];
     protected $hidden = ['watch_img', 'watch_img_2', 'watch_img_3'];
 

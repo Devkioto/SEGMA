@@ -98,12 +98,11 @@ class PostController extends Controller
         $isAdmin = Admin::where('email', $request->user()->email)->exists();
 
         try {
-            // Delete main image
-            if ($post->watch_img) {
-                $this->imageService->deleteOldImage($post->watch_img);
+            foreach (['watch_img', 'watch_img_2', 'watch_img_3'] as $field) {
+                if ($post->$field) {
+                    $this->imageService->deleteOldImage($post->$field);
+                }
             }
-
-
 
             DB::transaction(function () use ($post, $request, $isAdmin) {
                 $post->delete();
@@ -138,6 +137,7 @@ class PostController extends Controller
             'watch_img_3' => 'nullable|file|image',
             'description' => 'required|string',
             'title'       => 'required|string|max:200',
+            'brand'       => 'nullable|string|max:100',
         ]);
 
         $validated['watch_img'] = $this->imageService->uploadAndConvertToWebp(

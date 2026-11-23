@@ -13,6 +13,7 @@ const notificationRoute = (notification) => {
   const data = notification.data ?? {};
   if (data.auction_id) return `/auctions/${data.auction_id}`;
   if (data.order_id) return `/orders`;
+  if (data.post_id) return `/community`;
   return null;
 };
 

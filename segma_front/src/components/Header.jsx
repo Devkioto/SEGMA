@@ -5,8 +5,8 @@ import {
   faTimes,
   faSearch,
   faUser,
-  faLanguage,
   faShoppingCart,
+  faArrowRight,
 } from "@fortawesome/free-solid-svg-icons";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -22,130 +22,98 @@ import { useUser } from "../hooks/useUser";
 import { useWatch } from "../hooks/useWatch";
 import { useAuction } from "../hooks/useAuction";
 
+const SUGGESTIONS = [
+  "Rolex", "Patek Philippe", "Audemars Piguet",
+  "Richard Mille", "Omega", "Jaeger-LeCoultre",
+  "IWC", "Breitling", "Hublot", "Cartier",
+];
+
 function Header() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [showNavbar, setShowNavbar] = useState(true);
   const [searchParams] = useSearchParams();
-  const currentSearch = searchParams.get("search") ?? "";
-  const [searchQuery, setSearchQuery] = useState(currentSearch);
-  const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const [isLoadingSuggestions, setIsLoadingSuggestions] = useState(false);
-  const [suggestionError, setSuggestionError] = useState("");
   const lastScrollY = useRef(0);
   const sidebarRef = useRef(null);
   const scrollTimeout = useRef(null);
-  const searchBlurTimeout = useRef(null);
   const searchWatchesRequested = useRef(false);
+  const searchInputRef = useRef(null);
   const { items } = useCart();
   const { user, isLoggedIn } = useUser();
   const { watches, allWatchesFetched } = useWatch();
   const { auctions } = useAuction();
   const navigate = useNavigate();
-  const normalizedSearchQuery = searchQuery.trim().toLowerCase();
-  const showSuggestions =
-    isSearchFocused && normalizedSearchQuery.length >= 2;
+  const q = searchQuery.trim().toLowerCase();
+  const hasQuery = q.length >= 2;
 
-  const watchSuggestions = showSuggestions
+  const watchResults = hasQuery
     ? watches.all
-        .filter((watch) =>
-          [watch.title, watch.brand].some(
-            (value) =>
-              typeof value === "string" &&
-              value.toLowerCase().includes(normalizedSearchQuery)
+        .filter((w) =>
+          [w.title, w.brand].some(
+            (v) => typeof v === "string" && v.toLowerCase().includes(q)
           )
         )
-        .slice(0, 4)
+        .slice(0, 6)
     : [];
 
-  const auctionSuggestions = showSuggestions
+  const auctionResults = hasQuery
     ? (auctions ?? [])
-        .filter((a) =>
-          a.watch?.title?.toLowerCase().includes(normalizedSearchQuery)
-        )
-        .slice(0, 2)
+        .filter((a) => a.watch?.title?.toLowerCase().includes(q))
+        .slice(0, 3)
     : [];
 
-  const searchSuggestions = watchSuggestions; // kept for backward compat
+  const featuredWatches = watches.exclusive?.length
+    ? watches.exclusive.slice(0, 4)
+    : watches.all.slice(0, 4);
 
+  // Open / close search overlay
+  const openSearch = () => {
+    setIsSearchOpen(true);
+    setSearchQuery("");
+    document.body.style.overflow = "hidden";
+    setTimeout(() => searchInputRef.current?.focus(), 80);
+  };
+
+  const closeSearch = () => {
+    setIsSearchOpen(false);
+    document.body.style.overflow = "auto";
+  };
+
+  // Escape key closes overlay
   useEffect(() => {
-    setSearchQuery(currentSearch);
-  }, [currentSearch]);
+    const onKey = (e) => { if (e.key === "Escape") closeSearch(); };
+    if (isSearchOpen) window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isSearchOpen]);
 
+  // Fetch watches when query starts
   useEffect(() => {
-    if (normalizedSearchQuery.length < 2) {
-      setSuggestionError("");
-      return;
-    }
-
-    if (watches.all.length || searchWatchesRequested.current) return;
-
+    if (!hasQuery || watches.all.length || searchWatchesRequested.current) return;
     searchWatchesRequested.current = true;
     setIsLoadingSuggestions(true);
-    setSuggestionError("");
-
     allWatchesFetched()
       .unwrap()
-      .catch(() => {
-        searchWatchesRequested.current = false;
-        setSuggestionError("Watch suggestions could not be loaded.");
-      })
+      .catch(() => { searchWatchesRequested.current = false; })
       .finally(() => setIsLoadingSuggestions(false));
-  }, [allWatchesFetched, normalizedSearchQuery, watches.all.length]);
+  }, [hasQuery, allWatchesFetched, watches.all.length]);
 
-  useEffect(
-    () => () => {
-      if (searchBlurTimeout.current) {
-        clearTimeout(searchBlurTimeout.current);
-      }
-    },
-    []
-  );
-
-  const handleSearchSubmit = (event) => {
-    event.preventDefault();
-    const query = searchQuery.trim();
-    setIsSearchFocused(false);
-    navigate(query ? `/catalogue?search=${encodeURIComponent(query)}` : "/catalogue");
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    if (!searchQuery.trim()) return;
+    closeSearch();
+    navigate(`/catalogue?search=${encodeURIComponent(searchQuery.trim())}`);
   };
 
-  const handleSuggestionClick = (event, watch) => {
-    if (searchBlurTimeout.current) {
-      clearTimeout(searchBlurTimeout.current);
-    }
-
-    const image = event.currentTarget.querySelector("img");
-    const rect = image?.getBoundingClientRect();
-    setIsSearchFocused(false);
-    navigate(`/details/${watch.id}`, {
-      state:
-        rect && watch.main_img
-          ? {
-              rect: {
-                top: rect.top,
-                left: rect.left,
-                width: rect.width,
-                height: rect.height,
-              },
-              src: watch.main_img,
-              name: watch.title,
-              price: watch.price,
-            }
-          : null,
-    });
+  const handleWatchClick = (watch) => {
+    closeSearch();
+    navigate(`/details/${watch.id}`);
   };
 
-  const handleSearchFocus = () => {
-    if (searchBlurTimeout.current) {
-      clearTimeout(searchBlurTimeout.current);
-    }
-    setIsSearchFocused(true);
-  };
-
-  const handleSearchBlur = () => {
-    searchBlurTimeout.current = setTimeout(
-      () => setIsSearchFocused(false),
-      150
-    );
+  const handleSuggestionClick = (term) => {
+    closeSearch();
+    navigate(`/catalogue?search=${encodeURIComponent(term)}`);
   };
 
   const toggleSidebar = () => {
@@ -233,9 +201,6 @@ function Header() {
             </motion.div>
           </motion.button>
 
-          <button className="text-[#C40D2E] text-xl cursor-pointer">
-            <FontAwesomeIcon icon={faLanguage} />
-          </button>
         </div>
 
         {/* Center Nav */}
@@ -250,134 +215,20 @@ function Header() {
         </ul>
 
         {/* Right Side */}
-        <div className="grow lg:grow-0 flex items-center gap-4 pr-4">
-          <form
-            className="ms-2.5 grow relative w-full md:w-40"
-            onSubmit={handleSearchSubmit}
-            role="search"
+        <div className="flex items-center gap-3">
+          <button
+            onClick={openSearch}
+            aria-label="Open search"
+            className="w-8 h-8 flex items-center justify-center text-[#C40D2E] hover:opacity-70 transition-opacity"
           >
-            <input
-              type="text"
-              placeholder="Search..."
-              aria-label="Search watches"
-              className="border rounded-full w-full px-4 py-2 text-sm border-[#C40D2E] focus:outline-none focus:ring-2 focus:ring-[#C40D2E] pr-10"
-              value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
-              onFocus={handleSearchFocus}
-              onBlur={handleSearchBlur}
-              aria-expanded={showSuggestions}
-              aria-controls="navbar-watch-suggestions"
-            />
-            <button
-              type="submit"
-              aria-label="Submit search"
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#C40D2E] cursor-pointer"
-            >
-              <FontAwesomeIcon icon={faSearch} />
-            </button>
-            {showSuggestions && (
-              <div
-                id="navbar-watch-suggestions"
-                role="listbox"
-                className="absolute right-0 top-full z-[60] mt-2 max-h-80 w-80 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-gray-200 bg-white text-gray-800 shadow-xl"
-              >
-                {isLoadingSuggestions ? (
-                  <p className="p-4 text-sm text-gray-500">Loading watches...</p>
-                ) : suggestionError ? (
-                  <p role="alert" className="p-4 text-sm text-red-600">
-                    {suggestionError}
-                  </p>
-                ) : watchSuggestions.length || auctionSuggestions.length ? (
-                  <>
-                    {watchSuggestions.length > 0 && (
-                      <>
-                        <p className="px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-widest text-gray-400">
-                          Watches
-                        </p>
-                        {watchSuggestions.map((watch) => (
-                          <button
-                            key={watch.id}
-                            type="button"
-                            role="option"
-                            aria-selected="false"
-                            className="flex w-full items-center gap-3 p-3 text-left hover:bg-gray-50"
-                            onClick={(event) => handleSuggestionClick(event, watch)}
-                          >
-                            {watch.main_img ? (
-                              <img
-                                src={watch.main_img}
-                                alt=""
-                                className="h-12 w-12 shrink-0 rounded object-cover"
-                              />
-                            ) : (
-                              <span className="h-12 w-12 shrink-0 rounded bg-gray-100" />
-                            )}
-                            <span className="min-w-0">
-                              <span className="block truncate text-sm font-medium">
-                                {watch.title}
-                              </span>
-                              {watch.brand && (
-                                <span className="block truncate text-xs text-gray-500">
-                                  {watch.brand}
-                                </span>
-                              )}
-                            </span>
-                          </button>
-                        ))}
-                      </>
-                    )}
-                    {auctionSuggestions.length > 0 && (
-                      <>
-                        <p className="px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-widest text-gray-400 border-t border-gray-100">
-                          Live Auctions
-                        </p>
-                        {auctionSuggestions.map((auction) => (
-                          <button
-                            key={auction.id}
-                            type="button"
-                            role="option"
-                            aria-selected="false"
-                            className="flex w-full items-center gap-3 p-3 text-left hover:bg-gray-50"
-                            onClick={() => {
-                              setIsSearchFocused(false);
-                              navigate(`/auctions/${auction.id}`);
-                            }}
-                          >
-                            {auction.watch?.main_img ? (
-                              <img
-                                src={auction.watch.main_img}
-                                alt=""
-                                className="h-12 w-12 shrink-0 rounded object-cover"
-                              />
-                            ) : (
-                              <span className="h-12 w-12 shrink-0 rounded bg-gray-100" />
-                            )}
-                            <span className="min-w-0">
-                              <span className="block truncate text-sm font-medium">
-                                {auction.watch?.title}
-                              </span>
-                              <span className="block truncate text-xs text-[#C40D2E] font-medium">
-                                🔴 Live · Current bid ${Number(auction.current_bid).toLocaleString()}
-                              </span>
-                            </span>
-                          </button>
-                        ))}
-                      </>
-                    )}
-                  </>
-                ) : (
-                  <p className="p-4 text-sm text-gray-500">No results found.</p>
-                )}
-              </div>
-            )}
-          </form>
+            <FontAwesomeIcon icon={faSearch} className="w-4 h-4" />
+          </button>
           {isLoggedIn && <NotificationBell />}
           <Header_IconLink linkTo="/mycart">
             <FontAwesomeIcon icon={faShoppingCart} />
             {items.length > 0 && <Badge num={items.length} />}
           </Header_IconLink>
           <Header_IconLink linkTo="/myprofile">
-        
             {isLoggedIn ? (
               <div className="relative">
                 {(user?.avatar || user?.profile_img_url || user?.profile_img) ? (
@@ -399,11 +250,205 @@ function Header() {
                 )}
               </div>
             ) : (
-              <FontAwesomeIcon icon={faUser}/>
+              <FontAwesomeIcon icon={faUser} />
             )}
           </Header_IconLink>
         </div>
       </motion.div>
+
+      {/* ── Full-page search overlay ── */}
+      <AnimatePresence>
+        {isSearchOpen && (
+          <motion.div
+            className="fixed inset-0 bg-white z-[200] flex flex-col overflow-hidden"
+            initial={{ opacity: 0, y: -16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -16 }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
+          >
+            {/* Search bar row */}
+            <div className="border-b border-gray-200 px-6 md:px-12 flex items-center gap-4 h-16 md:h-20 flex-shrink-0">
+              <FontAwesomeIcon icon={faSearch} className="text-gray-400 w-4 h-4 flex-shrink-0" />
+              <form onSubmit={handleSearchSubmit} className="flex-1">
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search watches, brands, collections…"
+                  className="w-full text-lg md:text-2xl font-light text-gray-800 placeholder-gray-300 outline-none bg-transparent"
+                  aria-label="Search"
+                />
+              </form>
+              <button
+                onClick={closeSearch}
+                aria-label="Close search"
+                className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors text-gray-500 flex-shrink-0"
+              >
+                <FontAwesomeIcon icon={faTimes} className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Body */}
+            <div className="flex-1 overflow-y-auto">
+              {!hasQuery ? (
+                /* ── Default: suggestions + featured ── */
+                <div className="flex flex-col md:flex-row h-full">
+
+                  {/* Left — Suggestions */}
+                  <div className="md:w-64 lg:w-72 flex-shrink-0 px-6 md:px-10 py-8 border-b md:border-b-0 md:border-r border-gray-100">
+                    <p className="text-[11px] font-semibold tracking-[3px] uppercase text-gray-400 mb-5">
+                      Suggestions
+                    </p>
+                    <ul className="space-y-1">
+                      {SUGGESTIONS.map((term) => (
+                        <li key={term}>
+                          <button
+                            onClick={() => handleSuggestionClick(term)}
+                            className="w-full text-left py-2 text-sm text-gray-600 hover:text-[#C40D2E] transition-colors"
+                          >
+                            {term}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {/* Right — Featured watches */}
+                  <div className="flex-1 px-6 md:px-10 py-8">
+                    <p className="text-[11px] font-semibold tracking-[3px] uppercase text-gray-400 mb-6">
+                      Featured
+                    </p>
+                    {featuredWatches.length === 0 ? (
+                      <p className="text-sm text-gray-400">Loading…</p>
+                    ) : (
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        {featuredWatches.map((watch) => (
+                          <button
+                            key={watch.id}
+                            onClick={() => handleWatchClick(watch)}
+                            className="text-left group"
+                          >
+                            <div className="aspect-square bg-gray-50 rounded-lg overflow-hidden mb-3">
+                              {watch.main_img ? (
+                                <img
+                                  src={watch.main_img}
+                                  alt={watch.title}
+                                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                />
+                              ) : (
+                                <div className="w-full h-full bg-gray-100" />
+                              )}
+                            </div>
+                            <p className="text-xs font-semibold text-gray-800 leading-snug line-clamp-2 group-hover:text-[#C40D2E] transition-colors">
+                              {watch.title}
+                            </p>
+                            {watch.brand && (
+                              <p className="text-[11px] text-gray-400 mt-0.5">{watch.brand}</p>
+                            )}
+                            <p className="text-xs text-[#C40D2E] font-medium mt-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                              Details →
+                            </p>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                /* ── Results ── */
+                <div className="flex flex-col md:flex-row">
+
+                  {/* Left — matching watch titles */}
+                  <div className="md:w-64 lg:w-72 flex-shrink-0 px-6 md:px-10 py-8 border-b md:border-b-0 md:border-r border-gray-100">
+                    <p className="text-[11px] font-semibold tracking-[3px] uppercase text-gray-400 mb-5">
+                      Matches
+                    </p>
+                    {isLoadingSuggestions ? (
+                      <p className="text-sm text-gray-400">Loading…</p>
+                    ) : watchResults.length === 0 && auctionResults.length === 0 ? (
+                      <p className="text-sm text-gray-400">No matches found</p>
+                    ) : (
+                      <ul className="space-y-1">
+                        {watchResults.map((w) => (
+                          <li key={w.id}>
+                            <button
+                              onClick={() => handleWatchClick(w)}
+                              className="w-full text-left py-2 text-sm text-gray-700 hover:text-[#C40D2E] transition-colors truncate"
+                            >
+                              {w.title}
+                            </button>
+                          </li>
+                        ))}
+                        {auctionResults.map((a) => (
+                          <li key={a.id}>
+                            <button
+                              onClick={() => { closeSearch(); navigate(`/auctions/${a.id}`); }}
+                              className="w-full text-left py-2 text-sm text-gray-700 hover:text-[#C40D2E] transition-colors flex items-center gap-2"
+                            >
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#C40D2E] flex-shrink-0 animate-pulse" />
+                              {a.watch?.title}
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {(watchResults.length > 0 || auctionResults.length > 0) && (
+                      <button
+                        onClick={handleSearchSubmit}
+                        className="mt-6 text-xs font-semibold text-[#C40D2E] hover:underline flex items-center gap-1"
+                      >
+                        See all results <FontAwesomeIcon icon={faArrowRight} className="w-2.5 h-2.5" />
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Right — watch cards */}
+                  <div className="flex-1 px-6 md:px-10 py-8">
+                    <p className="text-[11px] font-semibold tracking-[3px] uppercase text-gray-400 mb-6">
+                      Watches
+                    </p>
+                    {watchResults.length === 0 ? (
+                      <p className="text-sm text-gray-400">No watches found for "{searchQuery}"</p>
+                    ) : (
+                      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                        {watchResults.map((watch) => (
+                          <button
+                            key={watch.id}
+                            onClick={() => handleWatchClick(watch)}
+                            className="text-left group"
+                          >
+                            <div className="aspect-square bg-gray-50 rounded-lg overflow-hidden mb-3">
+                              {watch.main_img ? (
+                                <img
+                                  src={watch.main_img}
+                                  alt={watch.title}
+                                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                />
+                              ) : (
+                                <div className="w-full h-full bg-gray-100" />
+                              )}
+                            </div>
+                            <p className="text-xs font-semibold text-gray-800 leading-snug line-clamp-2 group-hover:text-[#C40D2E] transition-colors">
+                              {watch.title}
+                            </p>
+                            {watch.brand && (
+                              <p className="text-[11px] text-gray-400 mt-0.5">{watch.brand}</p>
+                            )}
+                            <p className="text-xs text-[#C40D2E] font-medium mt-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                              Details →
+                            </p>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Overlay & Sidebar */}
       <AnimatePresence>
