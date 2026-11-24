@@ -1,8 +1,36 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import api from '../services/api';
+import { useSelector } from 'react-redux';
+import { showAuthGate } from '../utils/authGate';
+
+const LIMIT_REGULAR = 3;
+const LIMIT_PRO = 30;
+
+function getDailyUsage(userId) {
+  if (!userId) return { count: 0, date: '' };
+  try {
+    const stored = localStorage.getItem(`chatbot_usage_${userId}`);
+    if (!stored) return { count: 0, date: new Date().toDateString() };
+    const parsed = JSON.parse(stored);
+    if (parsed.date !== new Date().toDateString()) return { count: 0, date: new Date().toDateString() };
+    return parsed;
+  } catch {
+    return { count: 0, date: new Date().toDateString() };
+  }
+}
+
+function incrementDailyUsage(userId) {
+  if (!userId) return;
+  const usage = getDailyUsage(userId);
+  localStorage.setItem(`chatbot_usage_${userId}`, JSON.stringify({ count: usage.count + 1, date: usage.date }));
+}
 
 const ChatBox = () => {
+  const authUser = useSelector((s) => s.user?.user);
+  const dailyLimit = authUser?.is_pro ? LIMIT_PRO : LIMIT_REGULAR;
+  const [usedCount, setUsedCount] = useState(() => getDailyUsage(authUser?.id).count);
+
   const [question, setQuestion] = useState('');
   const [answer, setAnswer] = useState('');
   const [watchData, setWatchData] = useState(null);
@@ -181,12 +209,24 @@ const ChatBox = () => {
       return;
     }
 
+    const currentUsage = getDailyUsage(authUser?.id);
+    if (currentUsage.count >= dailyLimit) {
+      setError(
+        authUser?.is_pro
+          ? `You've used all ${LIMIT_PRO} questions for today. Come back tomorrow.`
+          : `You've reached your daily limit of ${LIMIT_REGULAR} questions. Upgrade to PRO for ${LIMIT_PRO} questions/day.`
+      );
+      return;
+    }
+
     setQuestion('');
     setLoading(true);
     setError('');
     setAnswer('');
     setWatchData(null);
     setIsWatchAnswer(false);
+    incrementDailyUsage(authUser?.id);
+    setUsedCount((c) => c + 1);
 
     try {
       const response = await api.post('/api/ask', { question: submittedQuestion }, { timeout: 120000 });
@@ -213,7 +253,13 @@ const ChatBox = () => {
   };
 
   const toggleChat = () => {
-    setIsOpen(!isOpen);
+    if (!authUser) {
+      showAuthGate("Sign in to use the Watch Assistant.");
+      return;
+    }
+    const opening = !isOpen;
+    if (opening) setUsedCount(getDailyUsage(authUser?.id).count);
+    setIsOpen(opening);
   };
 
   const handleQuestionKeyDown = (e) => {
@@ -303,6 +349,16 @@ const ChatBox = () => {
                   aria-label={assistantReady ? 'Assistant ready' : 'Assistant unavailable'}
                   title={assistantReady ? 'Assistant ready' : 'Assistant unavailable'}
                 />
+              </div>
+              <div className="flex items-center gap-2">
+                <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
+                  usedCount >= dailyLimit
+                    ? 'bg-white/20 text-white/60'
+                    : 'bg-white/20 text-white'
+                }`}>
+                  {Math.max(0, dailyLimit - usedCount)}/{dailyLimit}
+                  {authUser?.is_pro && <span className="ml-1 text-yellow-300">★</span>}
+                </span>
               </div>
               <motion.button 
                 onClick={toggleChat}
@@ -450,10 +506,10 @@ const ChatBox = () => {
                     value={question}
                     onChange={(e) => setQuestion(e.target.value)}
                     onKeyDown={handleQuestionKeyDown}
-                    placeholder="Ask about any watch..."
-                    className="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#c40d2e] focus:border-transparent transition-all"
+                    placeholder={usedCount >= dailyLimit ? "Daily limit reached" : "Ask about any watch..."}
+                    className="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#c40d2e] focus:border-transparent transition-all disabled:bg-gray-50 disabled:text-gray-400"
                     rows={3}
-                    disabled={loading}
+                    disabled={loading || usedCount >= dailyLimit}
                     whileFocus={{ 
                       scale: 1.01,
                       boxShadow: "0 0 0 2px rgba(196, 13, 46, 0.2)"
@@ -461,8 +517,8 @@ const ChatBox = () => {
                   />
                   <motion.button
                     type="submit"
-                    disabled={loading}
-                    className="bg-[#c40d2e] text-white py-2 px-4 rounded-lg font-medium disabled:bg-[#c40d2e] disabled:cursor-not-allowed transition-colors"
+                    disabled={loading || usedCount >= dailyLimit}
+                    className="bg-[#c40d2e] text-white py-2 px-4 rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                   >

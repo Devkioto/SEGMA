@@ -20,71 +20,71 @@ function KeyMaterials({ caseMaterial }) {
   const active = materialDetails.find((m) => m.id === selectedId);
 
   return (
-    <section className="w-full my-10">
-      <motion.h2
-        className="text-xl font-semibold text-center mb-6 tracking-wide uppercase text-gray-700"
+    <section className="w-full my-12 md:my-20">
+      <motion.div
+        className="text-center mb-6 md:mb-10 px-4"
         variants={fadeIn}
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true }}
       >
-        Key Materials
-      </motion.h2>
+        <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#C40D2E] mb-1">Crafted With</p>
+        <h2 className="text-2xl md:text-3xl font-semibold tracking-wide uppercase text-gray-800">
+          Key Materials
+        </h2>
+      </motion.div>
 
-      <div className="relative w-full overflow-hidden bg-black h-[380px] md:h-[600px]">
-        {/* Background image */}
-        {active?.image_path && (
-          <motion.img
-            key={active.id}
-            src={active.image_path}
-            alt={active.material}
-            className="absolute inset-0 w-full h-full object-cover"
-            variants={fadeIn}
-            initial="hidden"
-            animate="visible"
-          />
-        )}
+      <div className="relative w-full bg-black overflow-hidden md:h-[560px]">
+        {/* Image: banner on mobile, full background on desktop */}
+        <div className="relative h-56 sm:h-72 md:absolute md:inset-0 md:h-full">
+          {active?.image_path && (
+            <motion.img
+              key={active.id}
+              src={active.image_path}
+              alt={active.material}
+              className="absolute inset-0 w-full h-full object-cover"
+              variants={fadeIn}
+              initial="hidden"
+              animate="visible"
+            />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-black/20 to-black md:bg-gradient-to-r md:from-transparent md:via-black/50 md:to-black/95" />
+        </div>
 
-        {/* Dark overlay */}
-        <div className="absolute inset-0 bg-black/55" />
+        {/* Content */}
+        <div className="relative md:absolute md:inset-y-0 md:right-0 w-full md:w-1/2 flex flex-col px-5 md:px-12 pt-2 pb-8 md:py-14 text-white">
+          <nav className="flex gap-2 overflow-x-auto pb-4 mb-5 border-b border-white/15 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden flex-shrink-0">
+            {caseMaterial.map((cm) => {
+              const label = materialDetails.find((m) => m.id === cm.id)?.material;
+              if (!label) return null;
+              return (
+                <button
+                  key={cm.id}
+                  onClick={() => setSelectedId(cm.id)}
+                  className={`flex-shrink-0 whitespace-nowrap text-xs md:text-sm font-medium px-4 py-1.5 rounded-full border transition-colors cursor-pointer ${
+                    selectedId === cm.id
+                      ? "bg-white text-black border-white"
+                      : "text-white/70 border-white/20 hover:text-white hover:border-white/50"
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </nav>
 
-        {/* Content panel — right half on md+, full-width on mobile */}
-        <div className="absolute inset-0 flex items-center justify-end">
-          <div className="w-full md:w-1/2 h-full flex flex-col justify-start px-6 md:px-10 pt-16 pb-8 text-white bg-black/30 md:bg-black/60">
-            {/* Tab nav */}
-            <nav className="flex flex-wrap gap-2 mb-6 border-b border-white/20 pb-4">
-              {caseMaterial.map((cm) => {
-                const label = materialDetails.find((m) => m.id === cm.id)?.material;
-                if (!label) return null;
-                return (
-                  <button
-                    key={cm.id}
-                    onClick={() => setSelectedId(cm.id)}
-                    className={`text-sm font-medium px-3 py-1 rounded-full transition-colors ${
-                      selectedId === cm.id
-                        ? "bg-white text-black"
-                        : "text-white/60 hover:text-white"
-                    }`}
-                  >
-                    {label}
-                  </button>
-                );
-              })}
-            </nav>
-
-            {/* Description */}
-            {active && (
-              <motion.div
-                key={active.id}
-                variants={fadeIn}
-                initial="hidden"
-                animate="visible"
-              >
-                <h3 className="text-2xl font-bold mb-3 capitalize">{active.material}</h3>
-                <p className="text-sm leading-relaxed text-white/80">{active.description}</p>
-              </motion.div>
-            )}
-          </div>
+          {active && (
+            <motion.div
+              key={active.id}
+              className="md:flex-1 md:min-h-0 md:overflow-y-auto md:pr-3"
+              variants={fadeIn}
+              initial="hidden"
+              animate="visible"
+            >
+              <h3 className="text-2xl md:text-3xl font-bold mb-3 capitalize">{active.material}</h3>
+              <p className="text-sm md:text-[15px] leading-relaxed text-white/75">{active.description}</p>
+            </motion.div>
+          )}
         </div>
       </div>
     </section>

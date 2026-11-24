@@ -137,6 +137,11 @@ img{
     z-index: 10; /* Ensure it stays above other content when scrolling */
   }
   @media (max-width: 768px) {
+    .from-center {
+      font-size: 1rem;
+      letter-spacing: 0.3rem;
+      padding: 0.85rem 1.2rem;
+    }
     .mobile-image-container {
       width: 100% !important;
       max-width: 400px !important;

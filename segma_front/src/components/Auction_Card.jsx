@@ -1,7 +1,9 @@
 import React from "react";
 import { formatCurrency } from "../utils/cartUtils";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuctionTimer } from "../hooks/useAuctionTimer";
+import { useSelector } from "react-redux";
+import { showAuthGate } from "../utils/authGate";
 
 const CountdownDisplay = ({ endsAt }) => {
   const Time = useAuctionTimer({ endsAt });
@@ -23,6 +25,17 @@ const CountdownDisplay = ({ endsAt }) => {
 };
 
 const Auction_Card = ({ auction }) => {
+  const navigate = useNavigate();
+  const authUser = useSelector((s) => s.user?.user);
+
+  const handleJoin = () => {
+    if (!authUser) {
+      showAuthGate("Sign in to join live auctions and place bids.");
+      return;
+    }
+    navigate(`/auctions/${auction.id}`);
+  };
+
   return (
     <div className="h-[432px] w-full md:w-[300px] flex flex-col justify-between bg-white rounded-sm shadow-sm overflow-hidden">
       <div className="w-full h-[192px]">
@@ -61,13 +74,12 @@ const Auction_Card = ({ auction }) => {
             <span className="font-semibold">{auction.number_of_bids}</span>
           </div>
           {auction.stream_status !== "scheduled" ? (
-            <Link to={`/auctions/${auction.id}`}>
-              <button
-                className="w-[206px] h-[40px] mx-auto rounded-xs bg-[#C40D2E] text-white text-[16px] font-medium cursor-pointer"
-                type="button">
-                Join Now
-              </button>
-            </Link>
+            <button
+              className="w-[206px] h-[40px] mx-auto rounded-xs bg-[#C40D2E] text-white text-[16px] font-medium cursor-pointer"
+              type="button"
+              onClick={handleJoin}>
+              Join Now
+            </button>
           ) : (
             <button
               className="w-[206px] h-[40px] mx-auto rounded-xs bg-[#C40D2E] text-white text-[16px] font-medium opacity-60 cursor-not-allowed"

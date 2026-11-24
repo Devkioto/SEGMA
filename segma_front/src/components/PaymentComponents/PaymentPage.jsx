@@ -70,7 +70,7 @@ export default function PaymentPage() {
 
   return (
     <>
-    <BackButton className="absolute top-2 left-2" />
+    <BackButton />
 
     <div className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 max-w-md mx-auto p-4 bg-[#f5f5f5] shadow-md">
       <h1 className="text-2xl font-bold mb-4">Complete Payment</h1>

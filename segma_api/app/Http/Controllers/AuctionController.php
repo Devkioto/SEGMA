@@ -206,6 +206,12 @@ class AuctionController extends Controller
                 ], 403);
             }
 
+            if ($auction->winner_id === $request->user()->id) {
+                return response()->json([
+                    'message' => 'You are already the highest bidder. Wait for another bid.',
+                ], 422);
+            }
+
             $minBid = round(
                 (float) $auction->current_bid + (float) $auction->min_bid_increment,
                 2
@@ -214,7 +220,6 @@ class AuctionController extends Controller
                 'bid' => ['required', 'numeric', 'decimal:0,2', 'min:' . $minBid],
             ]);
 
-            // Capture previous leader before update so we can notify them
             $previousWinnerId = $auction->winner_id;
 
             $auction->update([

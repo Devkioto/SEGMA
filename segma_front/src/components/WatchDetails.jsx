@@ -95,7 +95,12 @@ function WatchDetails() {
   const zoomImageRef = useRef(null);
   const mainImageContainerRef = useRef(null);
   const [hovered, setHovered] = useState(false);
+  const [activeImg, setActiveImg] = useState(null);
   const { isFavorite, toggleItem } = useDashboard();
+
+  useEffect(() => {
+    setActiveImg(null);
+  }, [id]);
 
   const handleLike = () => {
     toggleItem(watch);
@@ -205,14 +210,13 @@ function WatchDetails() {
     
     // Add click handler to close
     zoomOverlay.onclick = () => {
-      // Animate back to original position
       gsap.to(zoomImg, {
-        top: window.innerWidth <= 768 ? "50%" : "25.5%",
-        left: window.innerWidth <= 768 ? "50%" : "17%",
-        x: window.innerWidth <= 768 ? "-50%" : 0,
-        y: window.innerWidth <= 768 ? "-50%" : 0,
-        width: `${rect.width}px`,
-        height: '400px',
+        top: rect.top,
+        left: rect.left,
+        x: 0,
+        y: 0,
+        width: rect.width,
+        height: rect.height,
         duration: 0.7,
         ease: 'power2.in',
         onComplete: () => {
@@ -310,98 +314,96 @@ function WatchDetails() {
         animate={{ opacity: 1 }}
         transition={{ duration: 0.4 }}>
 
-        <div
-          className="flex flex-row flex-wrap my-20 mx-auto w-full justify-between md:justify-center gap-4"
-          style={{
-            padding: "1rem",
-            paddingLeft: "10px",
-            paddingRight: "10px",
-          }}>
+        <div className="relative overflow-x-clip">
           <motion.div
-            className="circle absolute top-[-22%] right-[-15%] md:block hidden"
-            style={{
-              width: "500px",
-              height: "500px",
-              borderRadius: "50%",
-              backgroundColor: watch?.color,
-            }}
+            className="absolute -top-40 -right-40 w-[500px] h-[500px] rounded-full opacity-60 hidden md:block pointer-events-none"
+            style={{ backgroundColor: watch?.color }}
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
-            transition={{ duration: 1, ease: "easeInOut" }}></motion.div>
+            transition={{ duration: 1, ease: "easeInOut" }}
+          />
 
+          <div className="relative max-w-7xl mx-auto px-4 md:px-8 py-6 md:py-12 grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-14">
           {/* Left Column - Image Gallery */}
-          <div className="w-full md:w-[680px] justify-center items-center bg-[#F2F2F2] p-4">
-            <div className="mt-6">
-              <BackButton />
-            </div>
-            <div className="flex w-full justify-end mt-4 text-3xl items-center gap-3">
-              <button
-                type="button"
-                onClick={handleShare}
-                title="Share this watch"
-                className="text-gray-400 hover:text-[#C40D2E] transition-colors"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                onClick={handleLike}
-                onMouseEnter={() => !liked && setHovered(true)}
-                onMouseLeave={() => setHovered(false)}>
-                <FontAwesomeIcon
-                  icon={liked || hovered ? faSolidHeart : faRegularHeart}
-                  className="text-[#C40D2E] rounded mr-4 cursor-pointer"
+          <div className="w-full flex flex-col gap-3">
+            <div
+              ref={mainImageContainerRef}
+              className="relative w-full aspect-square bg-[#F2F2F2] rounded-2xl flex items-center justify-center overflow-hidden"
+              style={{
+                visibility: showAnimatedImage ? "hidden" : "visible",
+                opacity: showAnimatedImage ? 0 : 1,
+                transition: "opacity 0.3s ease",
+              }}>
+              <div className="absolute top-3 left-3 z-10">
+                <BackButton
+                  label="Back"
+                  className="h-10 pl-3 pr-4 rounded-full bg-white/90 shadow-sm text-sm hover:text-[#C40D2E] transition-colors"
                 />
-              </button>
-            </div>
-            <div className="w-full flex justify-center flex-wrap gap-4">
-              {/* Main Image Container */}
-              <div
-                className="h-[400px] w-[400px] flex items-center justify-center relative"
-                ref={mainImageContainerRef}
-                style={{
-                  visibility: showAnimatedImage ? "hidden" : "visible",
-                  opacity: showAnimatedImage ? 0 : 1,
-                  transition: "opacity 0.3s ease",
-                }}>
-                {!mainImageLoaded && (
-                  <div className="absolute inset-0 bg-gray-200 animate-pulse rounded-lg"></div>
-                )}
-                {imageSrc && (
-                  <img
-                    src={imageSrc}
-                    className={`max-w-full max-h-full object-contain ${!mainImageLoaded ? 'opacity-0' : 'opacity-100 transition-opacity duration-300'} cursor-zoom-in`}
-                    loading="eager"
-                    alt={watch?.title || "Watch image"}
-                    onLoad={() => setMainImageLoaded(true)}
-                    onClick={() => handleImageClick(imageSrc)}
+              </div>
+              <div className="absolute top-3 right-3 z-10 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleShare}
+                  title="Share this watch"
+                  className="w-10 h-10 rounded-full bg-white/90 shadow-sm flex items-center justify-center text-gray-500 hover:text-[#C40D2E] transition-colors cursor-pointer"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleLike}
+                  onMouseEnter={() => !liked && setHovered(true)}
+                  onMouseLeave={() => setHovered(false)}
+                  title="Add to favorites"
+                  className="w-10 h-10 rounded-full bg-white/90 shadow-sm flex items-center justify-center cursor-pointer">
+                  <FontAwesomeIcon
+                    icon={liked || hovered ? faSolidHeart : faRegularHeart}
+                    className="text-[#C40D2E] text-lg"
                   />
-                )}
+                </button>
               </div>
 
-              {/* Additional Images Container */}
-              <div className="h-[500px] w-[500px] flex flex-col items-center ">
-                {Array.isArray(watch?.watch_images) &&
-                  watch.watch_images.map((img, i) => (
-                    <div key={i} className="relative w-full h-full mb-4">
-                      {!imageCache.has(img) && (
-                        <div className="absolute inset-0 bg-gray-200 animate-pulse rounded-lg"></div>
-                      )}
+              {!mainImageLoaded && (
+                <div className="absolute inset-0 bg-gray-200 animate-pulse"></div>
+              )}
+              {imageSrc && (
+                <img
+                  src={activeImg ?? imageSrc}
+                  className={`w-[85%] h-[85%] object-contain ${!mainImageLoaded ? 'opacity-0' : 'opacity-100 transition-opacity duration-300'} cursor-zoom-in`}
+                  loading="eager"
+                  alt={watch?.title || "Watch image"}
+                  onLoad={() => setMainImageLoaded(true)}
+                  onClick={() => handleImageClick(activeImg ?? imageSrc)}
+                />
+              )}
+            </div>
+
+            {Array.isArray(moreImgs) && moreImgs.length > 0 && (
+              <div className="flex gap-2 md:gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                {[imageSrc, ...moreImgs].filter(Boolean).map((img, i) => {
+                  const selected = (activeImg ?? imageSrc) === img;
+                  return (
+                    <button
+                      key={`${img}-${i}`}
+                      type="button"
+                      onClick={() => setActiveImg(img)}
+                      className={`flex-shrink-0 w-16 h-16 md:w-20 md:h-20 rounded-xl bg-[#F2F2F2] flex items-center justify-center overflow-hidden border-2 transition-colors cursor-pointer ${
+                        selected ? "border-[#C40D2E]" : "border-transparent hover:border-gray-300"
+                      }`}
+                    >
                       <img
                         src={img}
-                        className={`w-full h-full object-contain mx-auto ${!imageCache.has(img) ? 'opacity-0' : 'opacity-100 transition-opacity duration-300'} cursor-zoom-in`}
+                        className="w-[85%] h-[85%] object-contain"
                         loading="lazy"
-                        alt={`${watch?.title || "Watch"} ${i}`}
-                        onLoad={() => setAdditionalImagesLoaded(prev => prev + 1)}
-                        onClick={() => handleImageClick(img)}
+                        alt={`${watch?.title || "Watch"} ${i + 1}`}
                       />
-                    </div>
-                  ))}
+                    </button>
+                  );
+                })}
               </div>
-            </div>
-
+            )}
           </div>
 
           {/* Right Column - Product Info */}
@@ -413,22 +415,26 @@ function WatchDetails() {
               duration: 0.3,
               delay: 0.2
             }}
-            className="w-full md:w-[600px] z-10">
-{/* <span className="text-[9px]  text-[#C40D2E] ">{watch?.technical_data.reference}</span> //! Reference sometimes couse problme idk why */}
-            <h2 className="text-3xl font-bold">{watch?.title} </h2>
-            <p className="text-sm text-[#6B7280] mb-2 ">{watch?.subtitle}</p>
-            <p className="mb-2 text-[#C40D2E] text-[25px]">
+            className="w-full z-10 md:sticky md:top-24 self-start">
+            {watch?.brand && (
+              <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#C40D2E] mb-2">{watch.brand}</p>
+            )}
+            <h2 className="text-2xl md:text-4xl font-bold leading-tight">{watch?.title}</h2>
+            {watch?.subtitle && (
+              <p className="text-sm md:text-base text-[#6B7280] mt-1">{watch.subtitle}</p>
+            )}
+            <p className="mt-4 text-[#C40D2E] text-2xl md:text-3xl font-semibold tabular-nums">
               {watch?.price !== undefined
                 ? formatCurrency(watch.price)
                 : "$0.00"}{" "}
-              <span className="text-sm text-[#6B7280]">USD</span>
+              <span className="text-sm font-normal text-[#6B7280]">USD</span>
             </p>
-            <p>
-              <span className="text-[#6B7280]">Review:</span>{" "}
-              <span className="text-[13px]">
-                {watch?.review} {watch?.review && renderStars(watch.review)}
-              </span>
-            </p>
+            {watch?.review ? (
+              <div className="mt-2 flex items-center gap-2 text-[13px]">
+                <span className="flex gap-0.5">{renderStars(watch.review)}</span>
+                <span className="text-[#6B7280]">{watch.review} / 5</span>
+              </div>
+            ) : null}
 
             {/* "Add to Cart" Button */}
             <motion.button
@@ -440,21 +446,29 @@ function WatchDetails() {
                 delay: 0.4
               }}
                onClick={()=> addItem(watch)}
-              className="btn__Add from-center mt-10 mb-8 rounded-[10px] w-full md:w-[400px]"
+              className="btn__Add from-center mt-8 mb-6 rounded-[10px] w-full"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}>
               Add to Cart
             </motion.button>
 
-            <div className="flex flex-wrap Made__in w-[80%] justify-center md:justify-between">
-              <div className="mr-4 text-[18px] ">
-                <FontAwesomeIcon icon={faCheck} className="mr-2 text-[gray]" />{" "}
-                {watch?.warranty}-years warranty
-              </div>
-              <div className="mr-4 text-[18px]">
-                <FontAwesomeIcon icon={faCheck} className="mr-2 text-[gray]" />{" "}
-                {watch?.made_in}
-              </div>
+            <div className="grid grid-cols-2 gap-3 py-5 border-y border-gray-200">
+              {watch?.warranty && (
+                <div className="flex items-center gap-2.5 text-sm md:text-base text-gray-700">
+                  <span className="w-7 h-7 flex-shrink-0 rounded-full bg-gray-100 flex items-center justify-center">
+                    <FontAwesomeIcon icon={faCheck} className="text-[#C40D2E] text-xs" />
+                  </span>
+                  {watch.warranty}-year warranty
+                </div>
+              )}
+              {watch?.made_in && (
+                <div className="flex items-center gap-2.5 text-sm md:text-base text-gray-700">
+                  <span className="w-7 h-7 flex-shrink-0 rounded-full bg-gray-100 flex items-center justify-center">
+                    <FontAwesomeIcon icon={faCheck} className="text-[#C40D2E] text-xs" />
+                  </span>
+                  Made in {watch.made_in}
+                </div>
+              )}
             </div>
 
             <motion.div
@@ -501,6 +515,7 @@ function WatchDetails() {
               )}
             </motion.div>
           </motion.div>
+          </div>
         </div>
 
         {/* Additional Sections */}
@@ -512,11 +527,10 @@ function WatchDetails() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="video-container w-full max-w-5xl mx-auto my-10 h-[80vh]">
+            className="w-full max-w-5xl mx-auto my-10 md:my-16 px-4">
             <video
               controls
-              width="100%"
-              style={{ borderRadius: "10px" }}
+              className="w-full aspect-video object-cover rounded-xl md:rounded-2xl bg-black shadow-lg"
               autoPlay
               loop
               muted

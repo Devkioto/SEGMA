@@ -2,15 +2,22 @@ import React from "react";
 import { formatCurrency } from "../utils/cartUtils";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { showAuthGate } from "../utils/authGate";
 
 const Cart_Summary = ({ subTotal }) => {
   const navigate = useNavigate();
+  const authUser = useSelector((s) => s.user?.user);
 
   const handleProceedToPayment = () => {
+    if (!authUser) {
+      showAuthGate("Sign in to complete your purchase.");
+      return;
+    }
     navigate("/payment", {
       state: {
-        amount: subTotal + subTotal * 0.2, // Total including VAT
-        currency: "USD" // or any currency you're using
+        amount: subTotal + subTotal * 0.2,
+        currency: "USD"
       }
     });
   };
