@@ -1,35 +1,31 @@
 import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faTruckFast, faShieldHalved, faCrown, faBellConcierge } from '@fortawesome/free-solid-svg-icons';
-function FeaturesHome(props) {
+
+const FEATURES = [
+  { icon: faTruckFast, title: 'Livraison Express', text: 'Livraison gratuite dans le monde entier' },
+  { icon: faShieldHalved, title: 'Garantie 5 Ans', text: 'Protection complète de votre investissement' },
+  { icon: faCrown, title: 'Authenticité Garantie', text: 'Certifié et garanti par nos experts' },
+  { icon: faBellConcierge, title: 'Service Client', text: 'Assistance personnalisée 24/7' },
+];
+
+function FeaturesHome() {
     return (
-        <>
-        <section
+      // Mobile: 2×2 grid. Desktop (md+): one row, as before.
+      <section
         id="features__bottom"
-        className="h-[299px] w-full bg-[#ffffff] flex flex-wrap items-center justify-around"
+        className="w-full bg-[#ffffff] grid grid-cols-2 gap-x-4 gap-y-8 px-4 py-10 md:flex md:flex-wrap md:items-center md:justify-around md:h-[299px] md:px-0 md:py-0"
       >
-        <div className="flex flex-col items-center">
-          <FontAwesomeIcon icon={faTruckFast} className="text-[#C40D2E] text-[30px]" />
-          <h1 className="text-[20px]">Livraison Express</h1>
-          <p>Livraison gratuite dans le monde entier</p>
-        </div>
-        <div className="flex flex-col items-center">
-          <FontAwesomeIcon icon={faShieldHalved} className="text-[#C40D2E] text-[30px]" />
-          <h1 className="text-[20px]">Garantie 5 Ans</h1>
-          <p>Protection complète de votre investissement</p>
-        </div>
-        <div className="flex flex-col items-center">
-          <FontAwesomeIcon icon={faCrown} className="text-[#C40D2E] text-[30px]" />
-          <h1 className="text-[20px]">Authenticité Garantie</h1>
-          <p>Certifié et garanti par nos experts</p>
-        </div>
-        <div className="flex flex-col items-center">
-          <FontAwesomeIcon icon={faBellConcierge} className="text-[#C40D2E] text-[30px]" />
-          <h1 className="text-[20px]">Service Client</h1>
-          <p>Assistance personnalisée 24/7</p>
-        </div>
-      </section>   
-        </>
+        {FEATURES.map(({ icon, title, text }) => (
+          <div key={title} className="flex flex-col items-center text-center min-w-0 md:p-[10px] lg:p-0">
+            <FontAwesomeIcon icon={icon} className="text-[#C40D2E] text-[24px] md:text-[30px]" />
+            <h1 className="mt-2 md:mt-0 text-[15px] md:text-[20px] leading-tight">{title}</h1>
+            <p className="mt-1 md:mt-0 text-[11px] md:text-[12px] lg:text-base leading-snug text-gray-600 md:text-inherit">
+              {text}
+            </p>
+          </div>
+        ))}
+      </section>
     );
 }
 

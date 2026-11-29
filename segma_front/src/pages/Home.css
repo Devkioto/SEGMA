@@ -268,13 +268,7 @@ body::-webkit-scrollbar {
     }
 }
 @media screen and (max-width: 900px) {
-    #features__bottom div{
-        padding: 10px;
-    }
-    #features__bottom p{
-        font-size: 10px;
-        
-    }
+    /* #features__bottom sizing now lives in FeaturesHome.jsx (2×2 grid on mobile) */
 
 
 
