@@ -21,7 +21,14 @@ export const fetchWatches = createAsyncThunk(
   "watch/fetchWatches",
   async ({ type, params } = {}, thunkAPI) => {
     try {
-      const query = type ? `type=${type}&number=10` : "";
+      // Homepage sections (exclusive / new) hold at most 10 watches; the full
+      // list ("all", used by the catalogue and search) must not be cut to 10.
+      // The API returns up to 100 per request.
+      const query = !type
+        ? ""
+        : type === "all"
+          ? "type=all&number=all&limit=100"
+          : `type=${type}&number=10`;
       const response = await getWatches(query);
       return { type: type || "all", data: response.data.data };
     } catch (error) {
