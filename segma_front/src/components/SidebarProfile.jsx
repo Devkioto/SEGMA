@@ -24,7 +24,7 @@ function SidebarProfile({ isOpen = false, onClose = () => {} }) {
   return (
     <div
       className={`
-        fixed top-0 left-0 h-full z-40 bg-white border-r border-gray-200
+        fixed top-0 left-0 h-full z-[60] bg-white border-r border-gray-200
         w-[280px] transform transition-transform duration-300 ease-in-out
         md:relative md:translate-x-0 md:w-[320px] md:mt-[50px] md:z-auto
         ${isOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'}

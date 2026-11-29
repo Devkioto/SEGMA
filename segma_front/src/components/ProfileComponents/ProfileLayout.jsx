@@ -11,7 +11,7 @@ const ProfileLayout = ({ children }) => {
       {/* Mobile backdrop */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 bg-black/40 z-30 md:hidden"
+          className="fixed inset-0 bg-black/40 z-[55] md:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
