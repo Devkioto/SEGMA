@@ -121,30 +121,24 @@ function WatchDetails() {
   const { isFavorite, toggleItem } = useDashboard();
 
   // ── Strap selector ──
+  // Linked straps are optional extras. Nothing is selected by default
+  // (null = "As shown": the watch on the strap in its photos).
   const straps = Array.isArray(watch?.straps) ? watch.straps : [];
   const [selectedStrapId, setSelectedStrapId] = useState(null);
   useEffect(() => {
     setActiveImg(null);
     setSelectedStrapId(null);
   }, [id]);
-  // Start on the default strap once the watch (with its straps) has loaded
-  useEffect(() => {
-    if (selectedStrapId === null && straps.length) {
-      setSelectedStrapId((straps.find((s) => s.is_default) ?? straps[0]).id);
-    }
-  }, [straps, selectedStrapId]);
   const selectedStrap = straps.find((s) => s.id === selectedStrapId) ?? null;
   // Photo of the watch on the chosen strap, if the admin uploaded one
   const strapPhoto = selectedStrap?.worn_image ?? null;
-  // No photo for a non-default strap: show the watch and the strap side by side
-  const showStrapPairing = Boolean(selectedStrap && !strapPhoto && !selectedStrap.is_default && !activeImg);
+  // A chosen strap without such a photo: show the watch and the strap side by side
+  const showStrapPairing = Boolean(selectedStrap && !strapPhoto && !activeImg);
 
   const chooseStrap = (strapId) => {
     setSelectedStrapId(strapId);
     setActiveImg(null);
   };
-  const defaultStrap = straps.find((s) => s.is_default) ?? straps[0] ?? null;
-
   // Full-screen strap viewer (index into straps, or null)
   const [strapViewIndex, setStrapViewIndex] = useState(null);
   const viewedStrap = strapViewIndex !== null ? straps[strapViewIndex] : null;
@@ -505,17 +499,28 @@ function WatchDetails() {
               <div className="mt-2 rounded-2xl bg-white/70 p-4 ring-1 ring-black/5">
                 <div className="flex items-baseline justify-between">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500">
-                    Strap <span className="font-normal normal-case tracking-normal text-gray-400">· optional</span>
+                    Strap options <span className="font-normal normal-case tracking-normal text-gray-400">· optional</span>
                   </p>
-                  <p className="text-[11px] text-gray-400">{straps.findIndex((s) => s.id === selectedStrapId) + 1} / {straps.length}</p>
+                  <p className="text-[11px] text-gray-400">
+                    {straps.length} extra strap{straps.length === 1 ? "" : "s"}
+                  </p>
                 </div>
-                {defaultStrap && (
-                  <p className="mt-1 text-xs text-gray-500">
-                    Comes on the <span className="font-medium text-gray-700">{defaultStrap.description || defaultStrap.name}</span>.
-                    {straps.length > 1 && " Choose another if you prefer."}
-                  </p>
-                )}
+                <p className="mt-1 text-xs text-gray-500">
+                  The watch comes as shown in the photos. Pick another strap if you prefer.
+                </p>
                 <div className="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  {/* "As shown": the watch on the strap in its photos (no extra strap) */}
+                  <button
+                    type="button"
+                    onClick={() => chooseStrap(null)}
+                    aria-pressed={selectedStrapId === null}
+                    title="As shown in the photos"
+                    className={`flex w-16 flex-shrink-0 flex-col items-center rounded-xl border-2 bg-[#F2F2F2] p-1.5 pt-3 transition-colors md:w-20 ${
+                      selectedStrapId === null ? "border-[#C40D2E]" : "border-transparent hover:border-gray-300"
+                    }`}>
+                    <img src={imageSrc} alt="" className="h-16 w-full object-contain md:h-20" />
+                    <span className="mt-1 w-full truncate text-center text-[10px] text-gray-600">As shown</span>
+                  </button>
                   {straps.map((s) => {
                     const selected = s.id === selectedStrapId;
                     return (
@@ -531,12 +536,6 @@ function WatchDetails() {
                           <img src={s.image} alt="" className="h-16 w-full object-contain md:h-20" loading="lazy" />
                           <span className="mt-1 w-full truncate text-center text-[10px] text-gray-600">{s.color_name || s.name}</span>
                         </button>
-                        {/* The strap the watch comes on */}
-                        {s.is_default && (
-                          <span className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gray-900 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">
-                            Original
-                          </span>
-                        )}
                         {/* See the strap up close */}
                         <button
                           type="button"
@@ -552,11 +551,15 @@ function WatchDetails() {
                     );
                   })}
                 </div>
+                {!selectedStrap && (
+                  <p className="mt-3 border-t border-gray-100 pt-3 text-center text-xs text-gray-500">
+                    As shown in the photos · no extra strap selected
+                  </p>
+                )}
                 {selectedStrap && (
                   <div className="mt-3 border-t border-gray-100 pt-3 text-center">
                     <p className="text-xs font-semibold uppercase tracking-[0.15em] text-gray-800">
                       {selectedStrap.name}
-                      {selectedStrap.is_default && <span className="ml-1.5 font-normal normal-case tracking-normal text-gray-400">(original)</span>}
                     </p>
                     {selectedStrap.description && <p className="mt-0.5 text-sm text-gray-600">{selectedStrap.description}</p>}
                     {selectedStrap.reference && <p className="mt-0.5 text-xs tracking-wider text-gray-400">{selectedStrap.reference}</p>}
@@ -770,10 +773,7 @@ function WatchDetails() {
                   className="max-h-[68vh] w-auto max-w-full rounded-xl bg-[#F2F2F2] object-contain p-6"
                 />
                 <div className="mt-4 text-center text-white">
-                  <p className="text-xs font-semibold uppercase tracking-[0.2em]">
-                    {viewedStrap.name}
-                    {viewedStrap.is_default && <span className="ml-2 font-normal normal-case tracking-normal text-white/60">(original)</span>}
-                  </p>
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em]">{viewedStrap.name}</p>
                   {viewedStrap.description && <p className="mt-1 text-sm text-white/80">{viewedStrap.description}</p>}
                   <p className="mt-1 text-xs text-white/50">
                     {[strapMaterialLabel(viewedStrap.material), viewedStrap.color_name, viewedStrap.clasp && strapClaspLabel(viewedStrap.clasp), viewedStrap.reference]

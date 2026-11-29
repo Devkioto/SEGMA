@@ -163,9 +163,8 @@ class WatchController extends Controller
         $existing = $watch->straps()->get()->keyBy('id');
         $files = $request->file('strap_worn_images', []);
 
-        // Exactly one default when there are straps: the one ticked, else the first
-        $defaultId = collect($incoming)->first(fn ($s) => filter_var($s['is_default'] ?? false, FILTER_VALIDATE_BOOLEAN))['id'] ?? ($incoming[0]['id'] ?? null);
-
+        // Linked straps are optional extras: the watch comes on the strap shown in
+        // its photos, so no library strap is marked as the default/original.
         $sync = [];
         foreach ($incoming as $index => $item) {
             $strapId = (int) $item['id'];
@@ -181,7 +180,7 @@ class WatchController extends Controller
             }
 
             $sync[$strapId] = [
-                'is_default' => (int) $strapId === (int) $defaultId,
+                'is_default' => false,
                 'worn_image' => $worn,
                 'sort_order' => $index,
             ];

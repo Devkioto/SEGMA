@@ -197,7 +197,7 @@ function AddWatch({ onClose, onWatchAdded, onWatchUpdated, watchToEdit = null })
   const submitStatus = useRef("published");
 
   // ── Straps ──
-  // Library of all straps, and this watch's links: [{ id, is_default, existingWorn, wornFile, wornPreview, removeWorn }]
+  // Library of all straps, and this watch's optional extra straps: [{ id, existingWorn, wornFile, wornPreview, removeWorn }]
   const [allStraps, setAllStraps] = useState([]);
   const [strapLinks, setStrapLinks] = useState([]);
   const [strapSearch, setStrapSearch] = useState("");
@@ -213,7 +213,7 @@ function AddWatch({ onClose, onWatchAdded, onWatchUpdated, watchToEdit = null })
       .then((res) => {
         const full = res.data?.data ?? res.data;
         setStrapLinks(
-          (full?.straps ?? []).map((s) => ({ id: s.id, is_default: s.is_default, existingWorn: s.worn_image, wornFile: null, wornPreview: null, removeWorn: false }))
+          (full?.straps ?? []).map((s) => ({ id: s.id, existingWorn: s.worn_image, wornFile: null, wornPreview: null, removeWorn: false }))
         );
         setHeadImg((h) => ({ ...h, existing: full?.head_img ?? null }));
         setStrapsLoaded(true);
@@ -230,15 +230,10 @@ function AddWatch({ onClose, onWatchAdded, onWatchUpdated, watchToEdit = null })
 
   const toggleStrap = (strapId) =>
     setStrapLinks((links) => {
-      if (links.some((l) => l.id === strapId)) {
-        const next = links.filter((l) => l.id !== strapId);
-        // keep exactly one default
-        if (next.length && !next.some((l) => l.is_default)) next[0] = { ...next[0], is_default: true };
-        return next;
-      }
-      return [...links, { id: strapId, is_default: links.length === 0, existingWorn: null, wornFile: null, wornPreview: null, removeWorn: false }];
+      if (links.some((l) => l.id === strapId)) return links.filter((l) => l.id !== strapId);
+      // Linked straps are optional extras (no default / original strap)
+      return [...links, { id: strapId, existingWorn: null, wornFile: null, wornPreview: null, removeWorn: false }];
     });
-  const setDefaultStrap = (strapId) => setStrapLinks((links) => links.map((l) => ({ ...l, is_default: l.id === strapId })));
   const setWornPhoto = async (strapId, file) => {
     if (!file || !file.type.startsWith("image/")) return;
     const preview = await readAsDataUrl(file);
@@ -369,7 +364,6 @@ function AddWatch({ onClose, onWatchAdded, onWatchUpdated, watchToEdit = null })
       fd.append("straps_present", "1");
       strapLinks.forEach((link, i) => {
         fd.append(`straps[${i}][id]`, link.id);
-        fd.append(`straps[${i}][is_default]`, link.is_default ? "1" : "0");
         if (link.removeWorn) fd.append(`straps[${i}][remove_worn]`, "1");
         if (link.wornFile) fd.append(`strap_worn_images[${link.id}]`, link.wornFile);
       });
@@ -714,7 +708,7 @@ function AddWatch({ onClose, onWatchAdded, onWatchUpdated, watchToEdit = null })
               </div>
             </Section>
 
-            <Section id="straps" title="Straps" subtitle="Optional. The straps this watch can be worn with; customers pick one on the watch page.">
+            <Section id="straps" title="Straps" subtitle="Optional extra straps. The watch comes as shown in its photos; customers can pick one of these instead on the watch page.">
               {!strapsLoaded ? (
                 <p className="text-sm text-gray-500">Loading this watch's straps…</p>
               ) : (
@@ -787,10 +781,6 @@ function AddWatch({ onClose, onWatchAdded, onWatchUpdated, watchToEdit = null })
                             <div className="min-w-0 flex-1">
                               <p className="truncate text-sm font-medium text-gray-900">{s?.name ?? `Strap #${link.id}`}</p>
                               <p className="truncate text-xs text-gray-500">{s?.description || s?.color_name}</p>
-                              <label className="mt-1 inline-flex cursor-pointer items-center gap-1.5 text-xs text-gray-700">
-                                <input type="radio" name="default_strap" checked={link.is_default} onChange={() => setDefaultStrap(link.id)} style={{ accentColor: "#C40D2E" }} />
-                                Default strap
-                              </label>
                             </div>
                             <div className="flex items-center gap-2">
                               <DropZone accept="image/*" onFiles={([f]) => setWornPhoto(link.id, f)} className="flex h-16 w-16 items-center justify-center overflow-hidden bg-[#f7f7f7]">

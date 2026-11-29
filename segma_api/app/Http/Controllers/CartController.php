@@ -35,11 +35,9 @@ class CartController extends Controller
             $quantity = (int) ($inputItems[$id]['quantity'] ?? 1);
             $watch->quantity = $quantity > $watch->stock ? $watch->stock : $quantity;
 
-            // Chosen strap: must be one of this watch's straps; otherwise fall back to its default
-            $straps = $watch->straps;
-            $chosen = $straps->firstWhere('id', (int) ($inputItems[$id]['strap_id'] ?? 0))
-                ?? $straps->firstWhere('pivot.is_default', true)
-                ?? $straps->first();
+            // Optional extra strap the customer picked: kept only if it is one of this
+            // watch's straps. No pick (or an invalid one) = the watch as shown.
+            $chosen = $watch->straps->firstWhere('id', (int) ($inputItems[$id]['strap_id'] ?? 0));
             $watch->selected_strap = $chosen ? [
                 'id' => $chosen->id,
                 'name' => $chosen->name,
