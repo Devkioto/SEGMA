@@ -196,10 +196,14 @@ const HeroSlider = () => {
   }, [currentSlide, goToSlide, isAnimating]);
 
   // Touch handlers for mobile swipe
+  // React touch listeners are passive, so we never call preventDefault() here.
+  // The hero uses `touch-action: pan-y` instead: the browser keeps vertical page
+  // scrolling and leaves horizontal swipes to us.
   const handleTouchStart = useCallback(
     (e) => {
       if (isMobile) {
-        touchStartRef.current = e.touches[0].clientX;
+        touchStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        touchEndRef.current = null;
       }
     },
     [isMobile]
@@ -208,8 +212,7 @@ const HeroSlider = () => {
   const handleTouchMove = useCallback(
     (e) => {
       if (isMobile && touchStartRef.current) {
-        touchEndRef.current = e.touches[0].clientX;
-        e.preventDefault(); // Prevent scrolling
+        touchEndRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
       }
     },
     [isMobile]
@@ -218,11 +221,13 @@ const HeroSlider = () => {
   const handleTouchEnd = useCallback(() => {
     if (!isMobile || !touchStartRef.current || !touchEndRef.current) return;
 
-    const distance = touchStartRef.current - touchEndRef.current;
+    const dx = touchStartRef.current.x - touchEndRef.current.x;
+    const dy = touchStartRef.current.y - touchEndRef.current.y;
     const threshold = 50;
 
-    if (Math.abs(distance) > threshold) {
-      if (distance > 0) {
+    // Only a mostly-horizontal swipe changes slide; vertical scrolls are ignored
+    if (Math.abs(dx) > threshold && Math.abs(dx) > Math.abs(dy)) {
+      if (dx > 0) {
         nextSlide();
       } else {
         prevSlide();
@@ -314,7 +319,7 @@ const HeroSlider = () => {
     <>
       <div
         ref={heroRef}
-        className="relative w-full h-[100vh] bg-[#f5f5f5] overflow-hidden"
+        className="relative w-full h-[100vh] bg-[#f5f5f5] overflow-hidden touch-pan-y"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
