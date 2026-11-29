@@ -326,8 +326,7 @@ const ChatBox = () => {
         {isOpen && (
           <motion.div 
             ref={chatPopupRef}
-            className="fixed bottom-16 right-4 md:bottom-20 md:right-6 w-90 max-w-full bg-white rounded-lg shadow-xl z-50 border border-gray-200 flex flex-col"
-            style={{ height: '70vh', maxHeight: '600px' }}
+            className="fixed bottom-16 right-4 md:bottom-20 md:right-6 w-[min(18rem,calc(100vw-2rem))] md:w-90 max-w-full h-[55vh] max-h-[420px] md:h-[70vh] md:max-h-[600px] bg-white rounded-lg shadow-xl z-50 border border-gray-200 flex flex-col"
             variants={chatVariants}
             initial="hidden"
             animate="visible"
@@ -335,13 +334,13 @@ const ChatBox = () => {
           >
             {/* Header */}
             <motion.div 
-              className="bg-[#c40d2e] text-white p-3 flex justify-between items-center rounded-t-lg"
+              className="bg-[#c40d2e] text-white px-3 py-2 md:p-3 flex justify-between items-center rounded-t-lg"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.1 }}
             >
               <div className="flex items-center gap-2">
-                <h3 className="font-medium">Watch Assistant</h3>
+                <h3 className="font-medium text-sm md:text-base">Watch Assistant</h3>
                 <span
                   className={`h-2.5 w-2.5 rounded-full ${
                     assistantReady ? 'bg-green-400' : 'bg-gray-400'
@@ -352,7 +351,7 @@ const ChatBox = () => {
                 />
               </div>
               <div className="flex items-center gap-2">
-                <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
+                <span className={`text-[10px] md:text-xs font-semibold px-2 py-0.5 rounded-full ${
                   usedCount >= dailyLimit
                     ? 'bg-white/20 text-white/60'
                     : 'bg-white/20 text-white'
@@ -367,7 +366,7 @@ const ChatBox = () => {
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.9 }}
               >
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 md:h-5 md:w-5" viewBox="0 0 20 20" fill="currentColor">
                   <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
                 </svg>
               </motion.button>
@@ -381,7 +380,7 @@ const ChatBox = () => {
               onMouseLeave={handleMouseLeave}
               onMouseMove={handleMouseMove}
               onWheel={handleWheel}
-              className={`flex-1 overflow-y-auto p-4 watch-chat-messages ${isDragging ? 'grabbing' : ''}`}
+              className={`flex-1 overflow-y-auto p-3 md:p-4 watch-chat-messages ${isDragging ? 'grabbing' : ''}`}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.2 }}
@@ -402,10 +401,10 @@ const ChatBox = () => {
                             <img
                               src={watchData.main_img_url}
                               alt={watchData.title}
-                              className="w-full h-40 object-cover"
+                              className="w-full h-28 md:h-40 object-cover"
                             />
                           )}
-                          <div className="p-4 space-y-2">
+                          <div className="p-3 md:p-4 space-y-1.5 md:space-y-2">
                             {watchData.brand && <p className="text-xs font-semibold tracking-widest text-[#C40D2E] uppercase">{watchData.brand}</p>}
                             <p className="font-bold text-gray-900 text-base leading-tight">{watchData.title}</p>
                             {watchData.sub_title && <p className="text-gray-500 text-xs">{watchData.sub_title}</p>}
@@ -425,7 +424,7 @@ const ChatBox = () => {
                           </div>
                         </div>
                       ) : (
-                        <div className="prose max-w-none p-4 bg-white rounded-lg shadow-sm whitespace-pre-wrap">
+                        <div className="prose max-w-none text-sm md:text-base p-3 md:p-4 bg-white rounded-lg shadow-sm whitespace-pre-wrap">
                           {answer}
                         </div>
                       )}
@@ -496,19 +495,19 @@ const ChatBox = () => {
             
             {/* Input area */}
             <motion.div 
-              className="p-4 border-t border-gray-200"
+              className="p-3 md:p-4 border-t border-gray-200"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
             >
               <form onSubmit={handleSubmit}>
-                <div className="flex flex-col space-y-3">
+                <div className="flex flex-col space-y-2 md:space-y-3">
                   <motion.textarea
                     value={question}
                     onChange={(e) => setQuestion(e.target.value)}
                     onKeyDown={handleQuestionKeyDown}
                     placeholder={usedCount >= dailyLimit ? "Daily limit reached" : "Ask about any watch..."}
-                    className="p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#c40d2e] focus:border-transparent transition-all disabled:bg-gray-50 disabled:text-gray-400"
+                    className="p-2 text-sm h-16 resize-none md:p-3 md:text-base md:h-auto md:resize-y border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#c40d2e] focus:border-transparent transition-all disabled:bg-gray-50 disabled:text-gray-400"
                     rows={3}
                     disabled={loading || usedCount >= dailyLimit}
                     whileFocus={{ 
@@ -519,7 +518,7 @@ const ChatBox = () => {
                   <motion.button
                     type="submit"
                     disabled={loading || usedCount >= dailyLimit}
-                    className="bg-[#c40d2e] text-white py-2 px-4 rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    className="bg-[#c40d2e] text-white py-1.5 px-3 text-sm md:py-2 md:px-4 md:text-base rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                   >
