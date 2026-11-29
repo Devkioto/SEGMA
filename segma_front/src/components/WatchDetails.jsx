@@ -28,6 +28,8 @@ import {
   dialColorName,
   featureLabel,
   movementLabel,
+  strapClaspLabel,
+  strapMaterialLabel,
   techLabel,
 } from "../utils/watchLabels";
 
@@ -141,6 +143,27 @@ function WatchDetails() {
     setSelectedStrapId(strapId);
     setActiveImg(null);
   };
+  const defaultStrap = straps.find((s) => s.is_default) ?? straps[0] ?? null;
+
+  // Full-screen strap viewer (index into straps, or null)
+  const [strapViewIndex, setStrapViewIndex] = useState(null);
+  const viewedStrap = strapViewIndex !== null ? straps[strapViewIndex] : null;
+  const openStrapView = (strapId) => setStrapViewIndex(Math.max(0, straps.findIndex((s) => s.id === strapId)));
+  useEffect(() => {
+    if (strapViewIndex === null) return undefined;
+    const onKey = (e) => {
+      if (e.key === "Escape") setStrapViewIndex(null);
+      if (e.key === "ArrowRight") setStrapViewIndex((i) => (i + 1) % straps.length);
+      if (e.key === "ArrowLeft") setStrapViewIndex((i) => (i - 1 + straps.length) % straps.length);
+    };
+    window.addEventListener("keydown", onKey);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [strapViewIndex, straps.length]);
 
   const handleAddToCart = () =>
     addItem(
@@ -441,7 +464,13 @@ function WatchDetails() {
                 <div className="flex h-[85%] w-[90%] items-center justify-center gap-6">
                   <img src={watch?.head_img || imageSrc} alt={watch?.title} className="h-full w-1/2 object-contain" />
                   <span className="h-1/2 w-px bg-gray-300" aria-hidden="true" />
-                  <img src={selectedStrap.image} alt={selectedStrap.description || selectedStrap.name} className="h-[80%] w-[35%] object-contain" />
+                  <button
+                    type="button"
+                    onClick={() => openStrapView(selectedStrap.id)}
+                    className="flex h-[80%] w-[35%] cursor-zoom-in items-center justify-center"
+                    aria-label={`View ${selectedStrap.description || selectedStrap.name} up close`}>
+                    <img src={selectedStrap.image} alt={selectedStrap.description || selectedStrap.name} className="h-full w-full object-contain" />
+                  </button>
                 </div>
               )}
             </div>
@@ -475,31 +504,60 @@ function WatchDetails() {
             {straps.length > 0 && (
               <div className="mt-2 rounded-2xl bg-white/70 p-4 ring-1 ring-black/5">
                 <div className="flex items-baseline justify-between">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500">Choose your strap</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500">
+                    Strap <span className="font-normal normal-case tracking-normal text-gray-400">· optional</span>
+                  </p>
                   <p className="text-[11px] text-gray-400">{straps.findIndex((s) => s.id === selectedStrapId) + 1} / {straps.length}</p>
                 </div>
+                {defaultStrap && (
+                  <p className="mt-1 text-xs text-gray-500">
+                    Comes on the <span className="font-medium text-gray-700">{defaultStrap.description || defaultStrap.name}</span>.
+                    {straps.length > 1 && " Choose another if you prefer."}
+                  </p>
+                )}
                 <div className="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   {straps.map((s) => {
                     const selected = s.id === selectedStrapId;
                     return (
-                      <button
-                        key={s.id}
-                        type="button"
-                        onClick={() => chooseStrap(s.id)}
-                        aria-pressed={selected}
-                        title={s.description || s.name}
-                        className={`flex w-16 flex-shrink-0 flex-col items-center rounded-xl border-2 bg-[#F2F2F2] p-1.5 transition-colors md:w-20 ${
-                          selected ? "border-[#C40D2E]" : "border-transparent hover:border-gray-300"
-                        }`}>
-                        <img src={s.image} alt="" className="h-16 w-full object-contain md:h-20" loading="lazy" />
-                        <span className="mt-1 w-full truncate text-center text-[10px] text-gray-600">{s.color_name || s.name}</span>
-                      </button>
+                      <div key={s.id} className="relative flex-shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => chooseStrap(s.id)}
+                          aria-pressed={selected}
+                          title={s.description || s.name}
+                          className={`flex w-16 flex-col items-center rounded-xl border-2 bg-[#F2F2F2] p-1.5 pt-3 transition-colors md:w-20 ${
+                            selected ? "border-[#C40D2E]" : "border-transparent hover:border-gray-300"
+                          }`}>
+                          <img src={s.image} alt="" className="h-16 w-full object-contain md:h-20" loading="lazy" />
+                          <span className="mt-1 w-full truncate text-center text-[10px] text-gray-600">{s.color_name || s.name}</span>
+                        </button>
+                        {/* The strap the watch comes on */}
+                        {s.is_default && (
+                          <span className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gray-900 px-1.5 py-px text-[8px] font-bold uppercase tracking-wider text-white">
+                            Original
+                          </span>
+                        )}
+                        {/* See the strap up close */}
+                        <button
+                          type="button"
+                          onClick={() => openStrapView(s.id)}
+                          className="absolute right-1 top-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-white/90 text-gray-500 shadow-sm hover:text-[#C40D2E]"
+                          aria-label={`View ${s.description || s.name} up close`}
+                          title="View up close">
+                          <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M11 18a7 7 0 100-14 7 7 0 000 14zM11 8v6M8 11h6" />
+                          </svg>
+                        </button>
+                      </div>
                     );
                   })}
                 </div>
                 {selectedStrap && (
                   <div className="mt-3 border-t border-gray-100 pt-3 text-center">
-                    <p className="text-xs font-semibold uppercase tracking-[0.15em] text-gray-800">{selectedStrap.name}</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.15em] text-gray-800">
+                      {selectedStrap.name}
+                      {selectedStrap.is_default && <span className="ml-1.5 font-normal normal-case tracking-normal text-gray-400">(original)</span>}
+                    </p>
                     {selectedStrap.description && <p className="mt-0.5 text-sm text-gray-600">{selectedStrap.description}</p>}
                     {selectedStrap.reference && <p className="mt-0.5 text-xs tracking-wider text-gray-400">{selectedStrap.reference}</p>}
                   </div>
@@ -660,6 +718,88 @@ function WatchDetails() {
           </motion.div>
           </div>
         </div>
+
+        {/* Full-screen strap viewer: see the leather, stitching and buckle up close */}
+        <AnimatePresence>
+          {viewedStrap && (
+            <motion.div
+              className="fixed inset-0 z-[300] flex items-center justify-center bg-black/85 p-4"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setStrapViewIndex(null)}
+              role="dialog"
+              aria-modal="true"
+              aria-label={`${viewedStrap.name} up close`}>
+              <button
+                type="button"
+                onClick={() => setStrapViewIndex(null)}
+                className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20"
+                aria-label="Close">
+                ✕
+              </button>
+              {straps.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={(e) => { e.stopPropagation(); setStrapViewIndex((i) => (i - 1 + straps.length) % straps.length); }}
+                    className="absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-2xl text-white hover:bg-white/20 md:left-8"
+                    aria-label="Previous strap">
+                    ‹
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => { e.stopPropagation(); setStrapViewIndex((i) => (i + 1) % straps.length); }}
+                    className="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-2xl text-white hover:bg-white/20 md:right-8"
+                    aria-label="Next strap">
+                    ›
+                  </button>
+                </>
+              )}
+
+              <motion.div
+                key={viewedStrap.id}
+                className="flex max-h-full w-full max-w-3xl flex-col items-center"
+                initial={{ opacity: 0, scale: 0.97 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.2 }}
+                onClick={(e) => e.stopPropagation()}>
+                <img
+                  src={viewedStrap.image}
+                  alt={viewedStrap.description || viewedStrap.name}
+                  className="max-h-[68vh] w-auto max-w-full rounded-xl bg-[#F2F2F2] object-contain p-6"
+                />
+                <div className="mt-4 text-center text-white">
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em]">
+                    {viewedStrap.name}
+                    {viewedStrap.is_default && <span className="ml-2 font-normal normal-case tracking-normal text-white/60">(original)</span>}
+                  </p>
+                  {viewedStrap.description && <p className="mt-1 text-sm text-white/80">{viewedStrap.description}</p>}
+                  <p className="mt-1 text-xs text-white/50">
+                    {[strapMaterialLabel(viewedStrap.material), viewedStrap.color_name, viewedStrap.clasp && strapClaspLabel(viewedStrap.clasp), viewedStrap.reference]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                  <div className="mt-4 flex items-center justify-center gap-3">
+                    {viewedStrap.id === selectedStrapId ? (
+                      <span className="rounded-md border border-white/30 px-4 py-2 text-sm text-white/80">✓ Selected</span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => { chooseStrap(viewedStrap.id); setStrapViewIndex(null); }}
+                        className="rounded-md bg-[#C40D2E] px-5 py-2 text-sm font-semibold text-white hover:bg-[#a30e0e]">
+                        Choose this strap
+                      </button>
+                    )}
+                    {straps.length > 1 && (
+                      <span className="text-xs text-white/50">{strapViewIndex + 1} / {straps.length}</span>
+                    )}
+                  </div>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Additional Sections */}
         {!showAnimatedImage && watch?.case_materials && (
