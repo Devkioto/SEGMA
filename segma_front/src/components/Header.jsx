@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faBars,
@@ -13,7 +13,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import "../components/Header.css";
 import segma_logo from "/segma.svg";
 import Header_Link from "./Header_Link";
-import SideMenu_Link from "./SideMenu_Link";
+import SideMenu from "./SideMenu";
 import Header_IconLink from "./Header_IconLink";
 import Badge from "./Badge";
 import NotificationBell from "./NotificationBell";
@@ -119,6 +119,7 @@ function Header() {
   const toggleSidebar = () => {
     setIsSidebarOpen(!isSidebarOpen);
   };
+  const closeSidebar = useCallback(() => setIsSidebarOpen(false), []);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -450,74 +451,12 @@ function Header() {
         )}
       </AnimatePresence>
 
-      {/* Overlay & Sidebar */}
-      <AnimatePresence>
-        {isSidebarOpen && (
-          <>
-            {/* Dark Overlay */}
-            <motion.div
-              style={{
-                backgroundColor: "#00000054",
-                bottom: "-69.5781px",
-                boxSizing: "border-box",
-                left: "0px",
-                position: "fixed",
-                right: "0px",
-                top: "0px",
-                transition:
-                  "opacity 0.3s cubic-bezier(0.39, 0.575, 0.565, 1), height, visibility, z-index",
-                userSelect: "none",
-                zIndex: 960,
-              }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-            />
-
-            {/* Sidebar */}
-            <motion.aside
-              ref={sidebarRef}
-              initial={{ x: "-100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "-100%" }}
-              transition={{ duration: 0.3 }}
-              className="w-full h-screen sm:w-85 bg-white fixed z-960 p-6 shadow-md select-none">
-              <div className="flex justify-end">
-                <button
-                  onClick={toggleSidebar}
-                  className="text-[#C40D2E] text-2xl cursor-pointer">
-                  <FontAwesomeIcon icon={faTimes} />
-                </button>
-              </div>
-              <nav className="space-y-8 text-sm mt-6">
-                <div className="space-y-2">
-                  <h2 className="text-sm font-semibold tracking-widest uppercase text-gray-600 cursor-default">
-                    Segma spaces
-                  </h2>
-                  {[
-                    ["Home", "/"],
-                    ["Catalogue", "/catalogue"],
-                    ["Auctions", "/auctions"],
-                    ["Community", "/community"],
-                    ["About Us", "/about_us"],
-                  ].map((item, i) => (
-                    <motion.div
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.3, delay: i * 0.1 }}
-                      key={i}>
-                      <SideMenu_Link
-                        linkKey={i}
-                        linkName={item[0]}
-                        linkTo={item[1]}
-                      />
-                    </motion.div>
-                  ))}
-                </div>
-              </nav>
-            </motion.aside>
-          </>
-        )}
-      </AnimatePresence>
+      {/* Side menu (hamburger) */}
+      <SideMenu
+        isOpen={isSidebarOpen}
+        onClose={closeSidebar}
+        menuRef={sidebarRef}
+      />
     </>
   );
 }
