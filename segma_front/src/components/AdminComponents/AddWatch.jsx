@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AddWatchInfo, getWatch, updateWatch, updateWatchShowcase } from "../../services/watchApi";
 import { getStraps } from "../../services/strapApi";
+import { StrapThumb } from "../StrapVisual";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faX, faCloudArrowUp, faTrash, faFilm, faCheck } from "@fortawesome/free-solid-svg-icons";
 import { getCaseMaterials } from "../../services/CaseMaterialsApi";
@@ -728,7 +729,8 @@ function AddWatch({ onClose, onWatchAdded, onWatchUpdated, watchToEdit = null })
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium text-gray-800">Watch without strap</p>
                       <p className="text-xs text-gray-500">
-                        A PNG with a transparent background (prepare it in Photoroom or Photoshop). Shown next to a strap when there is no "on this strap" photo yet.
+                        Optional. A transparent PNG of only the watch head (no strap), on the <strong>same canvas as the strap pieces</strong> (e.g. 600×900, watch centred).
+                        With it, the site assembles this watch on any two-piece strap automatically.
                       </p>
                       {(headImg.preview || (headImg.existing && !headImg.remove)) && (
                         <button type="button" onClick={() => setHeadImg((h) => ({ ...h, file: null, preview: null, remove: Boolean(h.existing) }))} className="mt-2 text-xs font-medium text-[#C40D2E] hover:underline">
@@ -755,7 +757,7 @@ function AddWatch({ onClose, onWatchAdded, onWatchUpdated, watchToEdit = null })
                           return (
                             <button key={s.id} type="button" onClick={() => toggleStrap(s.id)} aria-pressed={active} title={s.description || s.name}
                               className={`relative overflow-hidden rounded-lg border-2 bg-[#f7f7f7] text-left transition-colors ${active ? "border-[#C40D2E]" : "border-transparent hover:border-gray-300"}`}>
-                              <img src={s.image} alt="" className="aspect-[3/4] w-full object-contain p-2" loading="lazy" />
+                              <StrapThumb strap={s} className="aspect-[3/4] w-full p-2" />
                               <span className="block truncate bg-white px-1.5 py-1 text-[10px] font-medium text-gray-700">{s.color_name || s.name}</span>
                               {active && (
                                 <span className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#C40D2E] text-white">
@@ -777,7 +779,7 @@ function AddWatch({ onClose, onWatchAdded, onWatchUpdated, watchToEdit = null })
                         const worn = link.wornPreview ?? (link.removeWorn ? null : link.existingWorn);
                         return (
                           <li key={link.id} className="flex flex-wrap items-center gap-3 p-3">
-                            <img src={s?.image} alt="" className="h-14 w-10 shrink-0 object-contain" />
+                            <StrapThumb strap={s} className="h-14 w-12 shrink-0" />
                             <div className="min-w-0 flex-1">
                               <p className="truncate text-sm font-medium text-gray-900">{s?.name ?? `Strap #${link.id}`}</p>
                               <p className="truncate text-xs text-gray-500">{s?.description || s?.color_name}</p>

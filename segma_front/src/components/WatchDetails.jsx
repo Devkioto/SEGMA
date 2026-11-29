@@ -22,6 +22,7 @@ import { useDashboard } from "../hooks/useDashboard";
 import BackButton from "./BackButton";
 import Loading from "./Loading";
 import { showToast } from "../utils/toast";
+import { StrapThumb, WatchOnStrap, canAssemble } from "./StrapVisual";
 import {
   boxPapersLabel,
   conditionLabel,
@@ -132,8 +133,10 @@ function WatchDetails() {
   const selectedStrap = straps.find((s) => s.id === selectedStrapId) ?? null;
   // Photo of the watch on the chosen strap, if the admin uploaded one
   const strapPhoto = selectedStrap?.worn_image ?? null;
-  // A chosen strap without such a photo: show the watch and the strap side by side
-  const showStrapPairing = Boolean(selectedStrap && !strapPhoto && !activeImg);
+  // No photo, but a "watch without strap" image + a two-piece strap: assemble them
+  const showAssembled = Boolean(selectedStrap && !strapPhoto && !activeImg && canAssemble(watch?.head_img, selectedStrap));
+  // Otherwise show the watch and the strap side by side
+  const showStrapPairing = Boolean(selectedStrap && !strapPhoto && !activeImg && !showAssembled);
 
   const chooseStrap = (strapId) => {
     setSelectedStrapId(strapId);
@@ -170,7 +173,7 @@ function WatchDetails() {
               name: selectedStrap.name,
               description: selectedStrap.description,
               color_name: selectedStrap.color_name,
-              image: selectedStrap.image,
+              image: selectedStrap.image ?? selectedStrap.image_upper,
             },
           }
         : watch
@@ -442,7 +445,7 @@ function WatchDetails() {
               {!mainImageLoaded && (
                 <div className="absolute inset-0 bg-gray-200 animate-pulse"></div>
               )}
-              {imageSrc && !showStrapPairing && (
+              {imageSrc && !showStrapPairing && !showAssembled && (
                 <img
                   key={activeImg ?? strapPhoto ?? imageSrc}
                   src={activeImg ?? strapPhoto ?? imageSrc}
@@ -452,6 +455,16 @@ function WatchDetails() {
                   onLoad={() => setMainImageLoaded(true)}
                   onClick={() => handleImageClick(activeImg ?? strapPhoto ?? imageSrc)}
                 />
+              )}
+              {/* The watch head assembled on the chosen two-piece strap */}
+              {showAssembled && (
+                <div className="h-full w-full">
+                  <WatchOnStrap
+                    headImg={watch.head_img}
+                    strap={selectedStrap}
+                    alt={`${watch?.title} on ${selectedStrap.description || selectedStrap.name}`}
+                  />
+                </div>
               )}
               {/* No "on this strap" photo yet: the watch (without strap if available) next to the chosen strap */}
               {showStrapPairing && (
@@ -463,7 +476,7 @@ function WatchDetails() {
                     onClick={() => openStrapView(selectedStrap.id)}
                     className="flex h-[80%] w-[35%] cursor-zoom-in items-center justify-center"
                     aria-label={`View ${selectedStrap.description || selectedStrap.name} up close`}>
-                    <img src={selectedStrap.image} alt={selectedStrap.description || selectedStrap.name} className="h-full w-full object-contain" />
+                    <StrapThumb strap={selectedStrap} className="h-full w-full" />
                   </button>
                 </div>
               )}
@@ -533,7 +546,7 @@ function WatchDetails() {
                           className={`flex w-16 flex-col items-center rounded-xl border-2 bg-[#F2F2F2] p-1.5 pt-3 transition-colors md:w-20 ${
                             selected ? "border-[#C40D2E]" : "border-transparent hover:border-gray-300"
                           }`}>
-                          <img src={s.image} alt="" className="h-16 w-full object-contain md:h-20" loading="lazy" />
+                          <StrapThumb strap={s} className="h-16 w-full md:h-20" />
                           <span className="mt-1 w-full truncate text-center text-[10px] text-gray-600">{s.color_name || s.name}</span>
                         </button>
                         {/* See the strap up close */}
@@ -767,11 +780,9 @@ function WatchDetails() {
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.2 }}
                 onClick={(e) => e.stopPropagation()}>
-                <img
-                  src={viewedStrap.image}
-                  alt={viewedStrap.description || viewedStrap.name}
-                  className="max-h-[68vh] w-auto max-w-full rounded-xl bg-[#F2F2F2] object-contain p-6"
-                />
+                <div className="h-[68vh] w-full max-w-xl rounded-xl bg-[#F2F2F2] p-6">
+                  <StrapThumb strap={viewedStrap} className="h-full w-full" />
+                </div>
                 <div className="mt-4 text-center text-white">
                   <p className="text-xs font-semibold uppercase tracking-[0.2em]">{viewedStrap.name}</p>
                   {viewedStrap.description && <p className="mt-1 text-sm text-white/80">{viewedStrap.description}</p>}

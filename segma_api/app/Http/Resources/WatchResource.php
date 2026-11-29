@@ -78,6 +78,8 @@ class WatchResource extends JsonResource
                 'color_hex' => $strap->color_hex,
                 'clasp' => $strap->clasp,
                 'image' => $strap->image_url,
+                'image_upper' => $strap->image_upper_url,
+                'image_lower' => $strap->image_lower_url,
                 'is_default' => (bool) $strap->pivot->is_default,
                 'worn_image' => $strap->pivot->worn_image
                     ? app(\App\Services\ImageService::class)->getImagePath($strap->pivot->worn_image)

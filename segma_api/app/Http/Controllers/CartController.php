@@ -43,7 +43,7 @@ class CartController extends Controller
                 'name' => $chosen->name,
                 'description' => $chosen->description,
                 'color_name' => $chosen->color_name,
-                'image' => $chosen->image_url,
+                'image' => $chosen->image_url ?? $chosen->image_upper_url, // pieces-only straps: show the upper piece
             ] : null;
 
             return 
