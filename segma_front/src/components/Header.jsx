@@ -238,13 +238,14 @@ function Header() {
 
         </div>
 
-        {/* Phones / tablets: the centre menu is hidden, so show the logo centred */}
-        <Link
-          to="/"
-          aria-label="SEGMA home"
-          className="absolute left-1/2 -translate-x-1/2 lg:hidden">
-          <img className="h-6 md:h-7" src={segma_logo} alt="" />
-        </Link>
+        {/* Phones / tablets: the centre menu is hidden, so show the logo centred.
+            Positioned by a wrapper div: Header.css forces "#header a { position: relative }",
+            which would override absolute positioning on the link itself. */}
+        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 lg:hidden">
+          <Link to="/" aria-label="SEGMA home" className="flex items-center">
+            <img className="h-6 md:h-7" src={segma_logo} alt="" />
+          </Link>
+        </div>
 
         {/* Center Nav */}
         <ul className="absolute left-1/2 transform -translate-x-1/2 hidden lg:flex gap-6 text-[#C40D2E] text-sm font-semibold items-center">
