@@ -307,14 +307,15 @@ const ChatBox = () => {
       <motion.button
         ref={chatToggleRef}
         onClick={toggleChat}
-        className="fixed bottom-6 right-6 bg-[#fbfafa] w-16 h-16 text-white p-4 rounded-full shadow-lg z-50"
+        aria-label={isOpen ? "Close chat" : "Open chat"}
+        className="fixed bottom-4 right-4 w-10 h-10 p-2.5 md:bottom-6 md:right-6 md:w-16 md:h-16 md:p-4 bg-[#fbfafa] text-white rounded-full shadow-lg z-50 flex items-center justify-center"
         variants={buttonVariants}
         initial="initial"
         whileHover="hover"
         whileTap="tap"
         animate={isOpen ? "tap" : "initial"}
       >
-        <svg width="32" height="36" viewBox="0 0 32 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg viewBox="0 0 32 36" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full" aria-hidden="true">
           <path d="M32 27.0736V9.06376L15.8698 0V14.4392L19.3363 12.5951V5.66975L28.8341 10.9864V25.1313L19.3363 30.3302V34.0816L32 27.0736Z" fill="#C40D2E"/>
           <path d="M0 9.06376V27.0736L15.8698 36V22.0708L12.5636 23.9738V30.3302L3.40639 25.1313V10.9864L12.5636 5.66975V1.88828L0 9.06376Z" fill="#C40D2E"/>
         </svg>
@@ -325,7 +326,7 @@ const ChatBox = () => {
         {isOpen && (
           <motion.div 
             ref={chatPopupRef}
-            className="fixed bottom-20 right-6 w-90 max-w-full bg-white rounded-lg shadow-xl z-50 border border-gray-200 flex flex-col"
+            className="fixed bottom-16 right-4 md:bottom-20 md:right-6 w-90 max-w-full bg-white rounded-lg shadow-xl z-50 border border-gray-200 flex flex-col"
             style={{ height: '70vh', maxHeight: '600px' }}
             variants={chatVariants}
             initial="hidden"
