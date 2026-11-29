@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faPlus, faTrash, faEdit, faSearch } from "@fortawesome/free-solid-svg-icons";
-import { getWatches, deleteWatch } from "../../services/WatchApi";
+import { getWatches, deleteWatch } from "../../services/watchApi";
 import { formatCurrency } from "../../utils/cartUtils";
 import { downloadAdminCsv } from "../../utils/adminCsv";
 import AddWatch from "./AddWatch";

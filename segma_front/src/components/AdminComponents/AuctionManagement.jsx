@@ -6,7 +6,7 @@ import {
   verifyAuction,
 } from "../../services/auctionApi";
 import { getAdminAuctions } from "../../services/adminApi";
-import { getWatches } from "../../services/WatchApi";
+import { getWatches } from "../../services/watchApi";
 import { formatCurrency } from "../../utils/cartUtils";
 import { downloadAdminCsv } from "../../utils/adminCsv";
 import AdminPagination from "./AdminPagination";

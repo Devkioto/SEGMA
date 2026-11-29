@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import "./KeyMaterials.css";
+import "./Keymaterials.css";
 import { getCaseMaterials } from "../services/CaseMaterialsApi";
 
 const fadeIn = { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { duration: 0.8 } } };
