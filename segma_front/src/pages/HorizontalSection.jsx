@@ -9,6 +9,8 @@ gsap.registerPlugin(ScrollTrigger);
 
 const PANEL_COUNT = 3;
 const PANEL_LABELS = ['Exclusive', 'New Arrivals', 'Auctions'];
+// Small screens (≤768px) show fewer items per panel; desktop shows them all (up to 10).
+const MOBILE_ITEM_LIMIT = 6;
 
 function HorizontalSection({ dataWatch, dataAuction }) {
   const sectionRef = useRef(null);
@@ -96,6 +98,7 @@ function HorizontalSection({ dataWatch, dataAuction }) {
               subtitle="Featured Collections"
               title="Exclusive"
               revealImagesSequentially
+              mobileLimit={MOBILE_ITEM_LIMIT}
             />
           </div>
 
@@ -109,6 +112,7 @@ function HorizontalSection({ dataWatch, dataAuction }) {
               subtitle="Nouveautés"
               title="New Arrivals"
               revealImagesSequentially
+              mobileLimit={MOBILE_ITEM_LIMIT}
             />
           </div>
 
@@ -121,6 +125,7 @@ function HorizontalSection({ dataWatch, dataAuction }) {
               WatchList={dataAuction}
               title="Exclusive Auctions"
               subtitle="Limited Edition Watches"
+              mobileLimit={MOBILE_ITEM_LIMIT}
             />
           </div>
         </div>

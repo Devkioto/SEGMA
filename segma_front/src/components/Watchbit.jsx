@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuctionTimer } from "../hooks/useAuctionTimer";
 import { useSelector } from "react-redux";
 import { showAuthGate } from "../utils/authGate";
+import { useMediaQuery } from "../hooks/useMediaQuery";
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 40 },
@@ -65,7 +66,12 @@ function WatchbitCard({ item, index }) {
   );
 }
 
-function Watchbit({ WatchList, title, subtitle }) {
+// mobileLimit: max auctions shown on small screens (≤768px); omit to show all.
+function Watchbit({ WatchList, title, subtitle, mobileLimit }) {
+  const isSmallScreen = useMediaQuery("(max-width: 768px)");
+  const displayedItems =
+    mobileLimit && isSmallScreen ? WatchList.slice(0, mobileLimit) : WatchList;
+
   return (
     <motion.div id="Watch__exclusive" className="py-5 grid grid-cols-1 items-center sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 w-full">
       {(title || subtitle) && (
@@ -91,7 +97,7 @@ function Watchbit({ WatchList, title, subtitle }) {
           )}
         </motion.div>
       )}
-      {WatchList.map((item, index) => (
+      {displayedItems.map((item, index) => (
         <WatchbitCard key={item.id ?? index} item={item} index={index} />
       ))}
     </motion.div>

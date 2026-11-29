@@ -2,6 +2,7 @@ import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { formatCurrency } from '../utils/cartUtils';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 
 function useIsMobile(threshold = 800) {
   const [isMobile, setIsMobile] = useState(window.innerWidth <= threshold);
@@ -24,14 +25,20 @@ function useIsMobile(threshold = 800) {
   return isMobile;
 }
 
-function Watch({ WatchList, title, subtitle, revealImagesSequentially = false }) {
+// mobileLimit: max watches shown on small screens (≤768px); omit to show all.
+function Watch({ WatchList, title, subtitle, revealImagesSequentially = false, mobileLimit }) {
   const navigate = useNavigate();
   const isMobile = useIsMobile();
+  const isSmallScreen = useMediaQuery('(max-width: 768px)');
   // Only start the sequential reveal once the grid is on screen, so sections
   // that start off-screen (e.g. the Home page horizontal scroll) still animate.
   const gridRef = useRef(null);
   const gridInView = useInView(gridRef, { once: true });
-  const displayedWatches = useMemo(() => WatchList, [WatchList]);
+  const displayedWatches = useMemo(
+    () => (mobileLimit && isSmallScreen ? WatchList.slice(0, mobileLimit) : WatchList),
+    [WatchList, mobileLimit, isSmallScreen]
+  );
+  const placeholderCount = mobileLimit && isSmallScreen ? mobileLimit : 10;
   const [readyImageKeys, setReadyImageKeys] = useState(() => new Set());
   const [revealedImageKeys, setRevealedImageKeys] = useState(() => new Set());
   const [nextImageIndex, setNextImageIndex] = useState(0);
@@ -119,7 +126,7 @@ function Watch({ WatchList, title, subtitle, revealImagesSequentially = false })
       )}
 
       {displayedWatches.length === 0 &&
-        Array.from({ length: 10 }, (_, i) => (
+        Array.from({ length: placeholderCount }, (_, i) => (
           <div key={i} className="h-auto w-[190px] justify-self-center">
             <div className="w-[200px] h-[200px] bg-gray-200 animate-pulse rounded-lg" />
             <div className="mt-3 h-3 bg-gray-200 animate-pulse rounded w-3/4 mx-auto" />
