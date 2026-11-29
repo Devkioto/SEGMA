@@ -113,6 +113,15 @@ body::-webkit-scrollbar {
     height: 110px !important;
   }
 
+  /* Large phones / small tablets (600–768px): a bit bigger, growing with width
+     (~132px at 600px → ~169px at 768px) */
+  @media screen and (min-width: 600px) {
+    #horizontal .watch__img {
+      width: clamp(130px, 22vw, 170px) !important;
+      height: clamp(130px, 22vw, 170px) !important;
+    }
+  }
+
   /* Title block — reduce font size to fit mobile viewport */
   #horizontal #text__exclusive__watch {
     font-size: 26px !important;
