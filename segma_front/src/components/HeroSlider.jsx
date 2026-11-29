@@ -39,21 +39,30 @@ const HeroSlider = () => {
     {
       image: "/WatchImgs/SeaMaster.webp",
       title: "Seamaster",
+      // Mobile title colour, taken from the watch itself
+      accent: "#1F3D7A", // navy dial
+      outline: false,
       desc: "Born in 1948, the Seamaster collection possess an exquisite range of timepiece designs, each with their own distinct style and purpose. From the classic elegance of the Aqua Terra to the ingenious functionality of the Diver 300M, there is a model to suit every taste and need. Celebrated for their exceptional craftsmanship and innovative technology...",
     },
     {
       image: "/WatchImgs/DeVilleRed.webp",
       title: "De Ville Red",
+      accent: "#8E1B2C", // burgundy dial and strap
+      outline: false,
       desc: "The De Ville collection, OMEGA s prestigious range of luxurious, Swiss‑made dress watches, are a symbol of contemporary refinement. Celebrated for its sleek design and masterful craftsmanship, the De Ville line presents a diverse ensemble of swiss watch models, catering to every discerning taste. Discover the captivating charm of these...",
     },
     {
       image: "/WatchImgs/conseltation.webp",
-      title: "Consultation",
+      title: "Constellation",
+      accent: "#1B6B47", // emerald dial and strap
+      outline: false,
       desc: "The Constellation collection, OMEGA s distinguished line of luxurious, Swiss‑made watches, are a symbol of classic sophistication. Admired for its elegant design and matchless artistry, the Constellation encompasses an impressive variety of designs that complement any style. Discover the heritage of these iconic Swiss watches and uncover your...",
     },
     {
       image: "/WatchImgs/Speedmaster38.webp",
       title: "Speedmaster",
+      accent: "#FFFFFF", // white watch: white text with a black outline
+      outline: true,
       desc: "Discover the legendary Speedmaster collection, OMEGA s esteemed line of luxury, Swiss‑made watches. With a rich heritage in space exploration, the Speedmaster boasts unparalleled precision and style, with diverse models that each offer distinct features and designs. Unravel the captivating history behind these iconic timepieces and find your...",
     },
   ];
@@ -323,14 +332,27 @@ const HeroSlider = () => {
               {isMobile ? (
                 /* ── Mobile: stacked layout ── */
                 <div className="absolute inset-0 flex flex-col">
-                  {/* Text block — solid background, no overlap */}
-                  <div className="bg-[#f5f5f5] flex flex-col justify-end px-7 pt-12 pb-5 h-[32%] flex-shrink-0">
-                    <h2 className="content__title text-[#C40D2E] text-3xl font-bold mb-2 leading-tight">
+                  {/* Title block — same background as the image block so they read as one */}
+                  <div className="bg-[#ececec] flex flex-col items-center justify-end px-6 pt-12 pb-5 h-[22%] min-h-[130px] flex-shrink-0 text-center">
+                    <h2
+                      className="content__title font-bold uppercase tracking-[0.12em] leading-tight"
+                      style={{
+                        // scales so one-word titles like CONSTELLATION fit small phones
+                        fontSize: "clamp(24px, 8vw, 34px)",
+                        color: slide.accent,
+                        ...(slide.outline && {
+                          WebkitTextStroke: "1.5px #111",
+                          paintOrder: "stroke fill",
+                        }),
+                      }}
+                    >
                       {slide.title}
                     </h2>
-                    <p className="content__desc text-sm leading-relaxed text-[#666] line-clamp-4">
-                      {slide.desc}
-                    </p>
+                    <span
+                      aria-hidden="true"
+                      className="mt-3 block h-[2px] w-10 rounded-full"
+                      style={{ backgroundColor: slide.outline ? "#111" : slide.accent }}
+                    />
                   </div>
                   {/* Image block */}
                   <div className="flex-1 relative bg-[#ececec] overflow-hidden">
