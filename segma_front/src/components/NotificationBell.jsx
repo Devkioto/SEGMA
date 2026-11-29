@@ -109,7 +109,9 @@ export default function NotificationBell() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.97 }}
             transition={{ duration: 0.18 }}
-            className="absolute right-0 top-10 w-80 bg-white rounded-xl shadow-2xl border border-gray-100 z-50 overflow-hidden"
+            // Phones: pinned to the screen edges under the header so it can't overflow.
+            // sm+: dropdown anchored under the bell, as before.
+            className="fixed left-2 right-2 top-12 sm:absolute sm:left-auto sm:right-0 sm:top-10 sm:w-80 bg-white rounded-xl shadow-2xl border border-gray-100 z-50 overflow-hidden"
           >
             {/* Header */}
             <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
@@ -130,7 +132,7 @@ export default function NotificationBell() {
             </div>
 
             {/* List */}
-            <ul className="max-h-80 overflow-y-auto divide-y divide-gray-50">
+            <ul className="max-h-[60vh] sm:max-h-80 overflow-y-auto divide-y divide-gray-50">
               {items.length === 0 ? (
                 <li className="py-10 text-center text-sm text-gray-400">
                   No notifications yet
