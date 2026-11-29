@@ -1,0 +1,47 @@
+/*
+ * Catalogue on small screens. The shared Watch grid uses fixed 190px cards with
+ * 200px images and one column on phones; here we use 2 columns (<600px) or
+ * 3 columns (600–768px) and size the images from the column width.
+ */
+@media screen and (max-width: 768px) {
+  #catalogue__list #Watch__exclusive {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    column-gap: 0.75rem !important;
+    row-gap: 1.5rem !important;
+    padding: 0.75rem !important;
+    align-items: start;
+  }
+
+  #catalogue__list #exclusive__watch__card,
+  #catalogue__list .watch__skeleton {
+    width: 100% !important;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* 2 columns: ~ (100vw - 36px) / 2, image ≈ 80% of that */
+  #catalogue__list .watch__img {
+    width: clamp(110px, 38vw, 170px) !important;
+    height: clamp(110px, 38vw, 170px) !important;
+    margin: 0 auto;
+  }
+
+  #catalogue__list #exclusive__watch__card p {
+    font-size: 12px !important;
+    line-height: 16px;
+  }
+}
+
+@media screen and (min-width: 600px) and (max-width: 768px) {
+  #catalogue__list #Watch__exclusive {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  /* 3 columns: ~ (100vw - 48px) / 3, image ≈ 80% of that */
+  #catalogue__list .watch__img {
+    width: clamp(130px, 24vw, 170px) !important;
+    height: clamp(130px, 24vw, 170px) !important;
+  }
+}

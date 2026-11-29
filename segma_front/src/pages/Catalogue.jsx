@@ -9,9 +9,12 @@ import ChatBox from "../components/ChatBox";
 import Header from "../components/Header";
 import PageMeta from "../components/PageMeta";
 import { useSearchParams } from "react-router-dom";
+import "./Catalogue.css";
 function Catalogue() {
   const [filteredWatches, setFilteredWatches] = useState([]);
   const [orderBy, setOrderBy] = useState("");
+  // Mobile only: the filter panel is collapsible (always shown on desktop)
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const { watches, allWatchesFetched, loading, hasFetched } = useWatch();
   const [searchParams] = useSearchParams();
   const searchTerm = (searchParams.get("search") ?? "").trim().toLowerCase();
@@ -178,12 +181,27 @@ function Catalogue() {
       <div className="flex flex-col bg-[#f5f5f5] pt-12 lg:flex-row">
         {/* Animated Sidebar Filters */}
         <motion.div
-          className="w-full pr-10 pl-10 mt-3 z-10 h-auto lg:w-1/4 shadow-lg shadow-right bg-[#f5f5f5]"
+          className="w-full px-4 lg:px-10 mt-3 z-10 h-auto lg:w-1/4 shadow-lg shadow-right bg-[#f5f5f5]"
           initial="hidden"
           animate="visible"
           variants={containerVariants}>
           <div className="flex items-center justify-between mb-4">
-            <motion.h2 className="text-xl font-bold" variants={itemVariants}>
+            {/* Mobile: tap to show/hide the filters */}
+            <motion.button
+              type="button"
+              className="lg:hidden flex items-center gap-2 text-lg font-bold py-2"
+              onClick={() => setFiltersOpen((open) => !open)}
+              aria-expanded={filtersOpen}
+              aria-controls="catalogue__filters"
+              variants={itemVariants}>
+              Filters
+              <svg
+                className={`w-4 h-4 transition-transform ${filtersOpen ? "rotate-180" : ""}`}
+                fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </motion.button>
+            <motion.h2 className="hidden lg:block text-xl font-bold" variants={itemVariants}>
               Filters
             </motion.h2>
             {isLoadingFilters && (
@@ -197,6 +215,7 @@ function Catalogue() {
             )}
           </div>
 
+          <div id="catalogue__filters" className={`${filtersOpen ? "block" : "hidden"} lg:block pb-4 lg:pb-0`}>
           {/* Price Filter with Animation */}
           <motion.div className="mb-4" variants={itemVariants}>
             <label className="block text-sm font-medium text-[#C40D2E]">
@@ -366,10 +385,11 @@ function Catalogue() {
               <option value="Discreet">Discreet</option>
             </motion.select>
           </motion.div>
+          </div>
         </motion.div>
 
         {/* Watch List */}
-        <div className="w-full h-auto bg-[#f5f5f5]   transition duration-500 ease-in-out">
+        <div id="catalogue__list" className="w-full h-auto bg-[#f5f5f5]   transition duration-500 ease-in-out">
           <div className="flex justify-end">
             <motion.select
               className="mr-5 lg:mr-20 p-2 mt-4 text-[#555555]"
