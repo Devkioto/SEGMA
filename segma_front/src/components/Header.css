@@ -31,17 +31,15 @@
     bottom: -4px;
     left: 0;
     background-color: currentColor;
-    transition: transform 0.6s ease-out;
+    transition: transform 0.35s ease-out;
     transform: scaleX(0);
-
-    transform-origin: 50% 0%;
+    transform-origin: 50% 50%;
 }
 
-.mainLink a:hover:before{
-   
-
+/* Grows on hover, stays under the current section (Header_Link adds .is-active) */
+.mainLink a:hover:before,
+.mainLink a.is-active:before{
     transform: scaleX(1);
-    height: 2.1px;
 }
 #header p{
     font-size: 14px

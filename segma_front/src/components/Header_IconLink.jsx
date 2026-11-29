@@ -1,23 +1,22 @@
-import React from "react";
 import { Link, useLocation } from "react-router-dom";
 
-const Header_IconLink = ({ linkTo = "#", children }) => {
-  const location = useLocation();
-  const isActive = location.pathname === linkTo;
+/**
+ * Round icon link in the navbar (cart, profile). A real link (no nested
+ * <button>), with an accessible label and a red active / hover state.
+ */
+const Header_IconLink = ({ linkTo = "#", label, children }) => {
+  const { pathname } = useLocation();
+  const isActive = pathname === linkTo;
 
   return (
     <Link
       to={linkTo}
-      className={`h-[26px] w-[26px] flex-none  relative  text-base hover:bg-[#C40D2E] ${
-        isActive ? "bg-[#C40D2E]" : ""
-      } rounded-full transition-all duration-400`}>
-      <button
-        type="button"
-        className={`h-full w-full  flex justify-center items-center text-[#C40D2E] cursor-pointer hover:text-white  ${
-          isActive ? "text-white" : ""
-        } transition-all duration-400`}>
-        {children}
-      </button>
+      aria-label={label}
+      aria-current={isActive ? "page" : undefined}
+      className={`group relative flex h-8 w-8 flex-none items-center justify-center rounded-full text-base transition-colors duration-300 ${
+        isActive ? "bg-[#C40D2E] text-white" : "text-[#C40D2E] hover:bg-[#C40D2E] hover:text-white"
+      }`}>
+      {children}
     </Link>
   );
 };

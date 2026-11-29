@@ -9,7 +9,7 @@ import {
   faArrowRight,
 } from "@fortawesome/free-solid-svg-icons";
 import { motion, AnimatePresence } from "framer-motion";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import "../components/Header.css";
 import segma_logo from "/segma.svg";
 import Header_Link from "./Header_Link";
@@ -223,7 +223,9 @@ function Header() {
         <div className="flex items-center gap-4 mr-2">
           <motion.button
             className="text-[#C40D2E] text-xl cursor-pointer"
-            onClick={toggleSidebar}>
+            onClick={toggleSidebar}
+            aria-label={isSidebarOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isSidebarOpen}>
             <motion.div
               animate={{
                 rotate: isSidebarOpen ? 180 : 0,
@@ -236,19 +238,27 @@ function Header() {
 
         </div>
 
+        {/* Phones / tablets: the centre menu is hidden, so show the logo centred */}
+        <Link
+          to="/"
+          aria-label="SEGMA home"
+          className="absolute left-1/2 -translate-x-1/2 lg:hidden">
+          <img className="h-6 md:h-7" src={segma_logo} alt="" />
+        </Link>
+
         {/* Center Nav */}
         <ul className="absolute left-1/2 transform -translate-x-1/2 hidden lg:flex gap-6 text-[#C40D2E] text-sm font-semibold items-center">
           <Header_Link children="About Us" linkTo="/about_us" />
           <Header_Link children="Catalogue" linkTo="/catalogue" />
-          <Header_Link linkTo="/">
-            <img className="h-8" src={segma_logo} alt="Logo" />
+          <Header_Link linkTo="/" plain label="SEGMA home">
+            <img className="h-8" src={segma_logo} alt="" />
           </Header_Link>
           <Header_Link children="Auctions" linkTo="/auctions" />
           <Header_Link children="Community" linkTo="/community" />
         </ul>
 
-        {/* Right Side */}
-        <div className="flex items-center gap-3">
+        {/* Right Side (tighter on phones so the centred logo stays clear) */}
+        <div className="flex items-center gap-1.5 sm:gap-3">
           <button
             onClick={openSearch}
             aria-label="Open search"
@@ -257,11 +267,13 @@ function Header() {
             <FontAwesomeIcon icon={faSearch} className="w-4 h-4" />
           </button>
           {isLoggedIn && <NotificationBell />}
-          <Header_IconLink linkTo="/mycart">
-            <FontAwesomeIcon icon={faShoppingCart} />
+          <Header_IconLink
+            linkTo="/mycart"
+            label={items.length > 0 ? `Cart, ${items.length} item${items.length === 1 ? "" : "s"}` : "Cart"}>
+            <FontAwesomeIcon icon={faShoppingCart} className="h-4 w-4" />
             {items.length > 0 && <Badge num={items.length} />}
           </Header_IconLink>
-          <Header_IconLink linkTo="/myprofile">
+          <Header_IconLink linkTo="/myprofile" label={isLoggedIn ? "My account" : "Sign in"}>
             {isLoggedIn ? (
               <div className="relative">
                 {(user?.avatar || user?.profile_img_url || user?.profile_img) ? (

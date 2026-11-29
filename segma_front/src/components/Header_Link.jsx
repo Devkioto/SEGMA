@@ -1,26 +1,28 @@
 import { Link, useLocation } from "react-router-dom";
-import { motion } from "framer-motion";
 
-const Header_Link = ({ children, linkTo }) => {
-  const location = useLocation();
-  const isActive = location.pathname === linkTo;
+/**
+ * Centre navbar link. One underline (CSS, see Header.css .mainLink) that grows
+ * on hover and stays under the current section — including sub-pages such as
+ * /auctions/5. `plain` turns the underline off (used for the logo).
+ */
+const Header_Link = ({ children, linkTo, plain = false, label }) => {
+  const { pathname } = useLocation();
+  const isActive =
+    linkTo === "/" ? pathname === "/" : pathname === linkTo || pathname.startsWith(`${linkTo}/`);
 
   return (
-    <li className="mainLink relative">
-      <Link to={linkTo} className="relative inline-block px-1  text-base ">
+    <li className={plain ? "relative" : "mainLink relative"}>
+      <Link
+        to={linkTo}
+        aria-label={label}
+        aria-current={isActive ? "page" : undefined}
+        className={`relative inline-block px-1 text-base transition-opacity hover:opacity-90 ${
+          isActive && !plain ? "is-active" : ""
+        }`}>
         {children}
-        <motion.div
-          className="absolute left-0 bottom-[-4.5px] h-[2px] w-full bg-current"
-         initial={{ scaleX: 0 }}
-          animate={{ scaleX: isActive ? 1.00 : 0 }}
-          whileHover={{ scaleX: 1.00 }}
-          transition={{ duration: 0.5, ease: "easeOut" }} 
-          style={{ transformOrigin: "center" }}
-        />
       </Link>
     </li>
   );
 };
 
 export default Header_Link;
-
