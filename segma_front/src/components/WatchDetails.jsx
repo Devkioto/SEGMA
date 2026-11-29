@@ -22,6 +22,14 @@ import { useDashboard } from "../hooks/useDashboard";
 import BackButton from "./BackButton";
 import Loading from "./Loading";
 import { showToast } from "../utils/toast";
+import {
+  boxPapersLabel,
+  conditionLabel,
+  dialColorName,
+  featureLabel,
+  movementLabel,
+  techLabel,
+} from "../utils/watchLabels";
 
 // Image cache implementation
 const imageCache = new Map();
@@ -82,6 +90,18 @@ function WatchDetails() {
   const { watch: storedWatch, error, watchFetched } = useWatch();
   const { watches } = useWatch();
   const watch = String(storedWatch?.id) === String(id) ? storedWatch : null;
+
+  // Specifications: readable labels, empty values hidden
+  const specRows = watch
+    ? [
+        ["Movement", movementLabel(watch.movement_type)],
+        ["Calibre", watch.calibre],
+        ["Production year", watch.production_year],
+        ["Dial colour", watch.dial_color ? dialColorName(watch.dial_color) : null],
+        ...Object.entries(watch.technical_data ?? {}).map(([key, value]) => [techLabel(key), value]),
+        ["Limited edition", watch.limited_edition],
+      ].filter(([, value]) => value !== null && value !== undefined && String(value).trim() !== "")
+    : [];
   const { addItem } = useCart();
   const [showAnimatedImage, setShowAnimatedImage] = useState(
     Boolean(state?.rect && state?.src)
@@ -425,10 +445,35 @@ function WatchDetails() {
             )}
             <p className="mt-4 text-[#C40D2E] text-2xl md:text-3xl font-semibold tabular-nums">
               {watch?.price !== undefined
-                ? formatCurrency(watch.price)
+                ? formatCurrency(Number(watch.price))
                 : "$0.00"}{" "}
               <span className="text-sm font-normal text-[#6B7280]">USD</span>
+              {Number(watch?.retail_price) > Number(watch?.price) && (
+                <span className="ml-3 align-middle text-base font-normal text-[#9CA3AF] line-through" title="Retail price">
+                  {formatCurrency(Number(watch.retail_price))}
+                </span>
+              )}
             </p>
+            {/* Condition, box & papers, limited edition */}
+            {(watch?.condition || watch?.box_papers || watch?.limited_edition) && (
+              <div className="mt-3 flex flex-wrap gap-2">
+                {watch?.condition && (
+                  <span className="rounded-full bg-gray-900 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-white">
+                    {conditionLabel(watch.condition)}
+                  </span>
+                )}
+                {watch?.box_papers && (
+                  <span className="rounded-full border border-gray-300 px-3 py-1 text-[11px] font-medium uppercase tracking-wider text-gray-700">
+                    {boxPapersLabel(watch.box_papers)}
+                  </span>
+                )}
+                {watch?.limited_edition && (
+                  <span className="rounded-full border border-[#C40D2E]/40 bg-[#C40D2E]/5 px-3 py-1 text-[11px] font-medium uppercase tracking-wider text-[#C40D2E]">
+                    Limited edition · {watch.limited_edition}
+                  </span>
+                )}
+              </div>
+            )}
             {watch?.review ? (
               <div className="mt-2 flex items-center gap-2 text-[13px]">
                 <span className="flex gap-0.5">{renderStars(watch.review)}</span>
@@ -469,6 +514,22 @@ function WatchDetails() {
                   Made in {watch.made_in}
                 </div>
               )}
+              {watch?.movement_type && (
+                <div className="flex items-center gap-2.5 text-sm md:text-base text-gray-700">
+                  <span className="w-7 h-7 flex-shrink-0 rounded-full bg-gray-100 flex items-center justify-center">
+                    <FontAwesomeIcon icon={faCheck} className="text-[#C40D2E] text-xs" />
+                  </span>
+                  {movementLabel(watch.movement_type)}
+                </div>
+              )}
+              {watch?.production_year && (
+                <div className="flex items-center gap-2.5 text-sm md:text-base text-gray-700">
+                  <span className="w-7 h-7 flex-shrink-0 rounded-full bg-gray-100 flex items-center justify-center">
+                    <FontAwesomeIcon icon={faCheck} className="text-[#C40D2E] text-xs" />
+                  </span>
+                  Year {watch.production_year}
+                </div>
+              )}
             </div>
 
             <motion.div
@@ -484,32 +545,32 @@ function WatchDetails() {
               />
               <AccordionItem
                 title="Case Material"
-                content={watch?.case_materials?.map((item) => item.material)}
+                content={watch?.case_materials?.map((item) => String(item.material).replace(/TM(?=\s|$)/g, "™"))}
                 iconClass="plus-icon"
               />
-              {watch?.technical_data &&
-                typeof watch.technical_data === "object" && (
-                  <AccordionItem
-                    title="Technical Data"
-                    content={Object.entries(watch.technical_data).map(
-                      ([key, value]) => (
-                        <p key={key}>
-                          <strong>{key}:</strong> {value}
-                        </p>
-                      )
-                    )}
-                    iconClass="plus-icon"
-                  />
-                )}
-              {watch?.features && typeof watch.features === "object" && (
+              {specRows.length > 0 && (
+                <AccordionItem
+                  title="Specifications"
+                  content={
+                    <dl className="divide-y divide-gray-100">
+                      {specRows.map(([label, value]) => (
+                        <div key={label} className="flex justify-between gap-4 py-2 text-sm">
+                          <dt className="text-[#6B7280]">{label}</dt>
+                          <dd className="text-right font-medium text-gray-900">{value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  }
+                  iconClass="plus-icon"
+                />
+              )}
+              {Array.isArray(watch?.features) && watch.features.filter(Boolean).length > 0 && (
                 <AccordionItem
                   title="Features"
                   className="flex flex-row flex-wrap gap-3"
-                  content={Object.entries(watch.features).map(
-                    ([key, value]) => (
-                      <p className="bg-gray-200 text-black font-medium px-4 py-2 rounded-[15px]" key={key}>{value}</p>
-                    )
-                  )}
+                  content={watch.features.filter(Boolean).map((value) => (
+                    <p className="bg-gray-200 text-black font-medium px-4 py-2 rounded-[15px]" key={value}>{featureLabel(value)}</p>
+                  ))}
                   iconClass="plus-icon"
                 />
               )}

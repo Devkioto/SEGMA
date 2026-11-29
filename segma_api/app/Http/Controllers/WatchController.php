@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Resources\WatchResource;
+use App\Models\Admin;
 use App\Models\CaseMaterial;
 use App\Models\Category;
 use App\Models\Technical_data;
@@ -33,6 +34,8 @@ class WatchController extends Controller
             'category_id' => 'sometimes|nullable|integer|exists:categories,id',
             'stock_status' => 'sometimes|nullable|in:available,low,out',
         ]);
+        // Drafts are hidden from the public; admins can ask for them (?include_drafts=1)
+        $filters['published_only'] = !($request->boolean('include_drafts') && $this->canSeeDrafts($request));
 
         // Pagination limit
         $limit = min((int)$request->input('limit', 12), 100); // Max 100 per page
@@ -102,6 +105,28 @@ class WatchController extends Controller
         return WatchResource::collection($query->paginate($limit));
     }
 
+    /** Validation for the luxury-listing details (shared by store and update). */
+    private function listingRules(): array
+    {
+        return [
+            'condition' => 'nullable|in:new,unworn,pre_owned,vintage',
+            'box_papers' => 'nullable|in:full_set,watch_only,box_only,papers_only',
+            'production_year' => 'nullable|integer|min:1800|max:' . ((int) date('Y') + 1),
+            'movement_type' => 'nullable|in:automatic,manual,quartz,spring_drive',
+            'calibre' => 'nullable|string|max:100',
+            'limited_edition' => 'nullable|string|max:50',
+            'retail_price' => 'nullable|numeric|min:0|max:9999999999',
+            'status' => 'nullable|in:published,draft',
+        ];
+    }
+
+    /** Admins may see draft watches (?include_drafts=1); everyone else only published ones. */
+    private function canSeeDrafts(Request $request): bool
+    {
+        $user = $request->user('sanctum');
+        return $user !== null && Admin::where('email', $user->email)->exists();
+    }
+
     /** Brand name of a collection (category), or null if it has none. */
     private function brandOfCollection($categoryId): ?string
     {
@@ -110,6 +135,10 @@ class WatchController extends Controller
 
     private function applyListFilters(Builder $query, array $filters): void
     {
+        if ($filters['published_only'] ?? true) {
+            $query->where('status', 'published');
+        }
+
         if (!empty($filters['search'])) {
             $search = $filters['search'];
             $query->where(function (Builder $searchQuery) use ($search) {
@@ -216,6 +245,10 @@ class WatchController extends Controller
     public function show($id)
     {
         $watch = Watch::with(['categories', 'case_materials', 'watch_images', 'watch_videos', 'auctions', 'technical_data'])->findOrFail($id);
+        // Draft watches are only visible to admins
+        if ($watch->status === 'draft' && !$this->canSeeDrafts(request())) {
+            abort(404);
+        }
         return response()->json(new WatchResource($watch));
     }
 
@@ -225,7 +258,7 @@ class WatchController extends Controller
             'title' => 'sometimes|string|max:200',
             'subTitle' => 'sometimes|string|max:200',
             'price' => 'sometimes|numeric',
-            'review' => 'sometimes|numeric|min:0|max:5',
+            'review' => 'sometimes|nullable|numeric|min:0|max:5',
             'color' => 'sometimes|string',
             'made_in' => 'sometimes|string|max:100',
             'warranty' => 'sometimes|string|max:100',
@@ -241,8 +274,10 @@ class WatchController extends Controller
             'moreImgs.*' => 'nullable|file|image',
             'video' => 'nullable|file|mimetypes:video/mp4,video/avi,video/mpeg',
             'technicalData' => 'sometimes|array',
+            'technicalData.*' => 'nullable|string|max:255',
             'case_materials' => 'sometimes|array',
             'features' => 'sometimes|array',
+            ...$this->listingRules(),
         ]);
 
         $watch = Watch::with(['technical_data', 'categories', 'case_materials', 'watch_images', 'watch_videos'])
@@ -393,7 +428,7 @@ class WatchController extends Controller
             'title' => 'required|string|max:200',
             'subTitle' => 'required|string|max:200',
             'price' => 'required|numeric',
-            'review' => 'required|numeric|min:0|max:5',
+            'review' => 'nullable|numeric|min:0|max:5',
             'color' => 'required|string',
             'made_in' => 'required|string|max:100',
             'warranty' => 'required|string|max:100',
@@ -409,8 +444,11 @@ class WatchController extends Controller
             'moreImgs.*' => 'nullable|file|image',
             'video' => 'nullable|file|mimetypes:video/mp4,video/avi,video/mpeg', // updated rule
             'technicalData' => 'required|array',
+            'technicalData.*' => 'nullable|string|max:255',
             'case_materials' => 'required|array',
-            'features' => 'required|array',
+            // Optional: a watch may have no listed features (the form sends nothing then)
+            'features' => 'nullable|array',
+            ...$this->listingRules(),
         ]);
 
         DB::beginTransaction();
@@ -426,7 +464,7 @@ class WatchController extends Controller
                 'title' => $request->input('title'),
                 'subTitle' => $request->input('subTitle'),
                 'price' => $request->input('price'),
-                'review' => $request->input('review'),
+                'review' => $request->input('review') ?: null,
                 'color' => $request->input('color'),
                 'made_in' => $request->input('made_in'),
                 'warranty' => $request->input('warranty'),
@@ -440,6 +478,15 @@ class WatchController extends Controller
                 'main_img' => $attributes['main_img'],
                 // Brand comes from the chosen collection (e.g. Seamaster → Omega)
                 'brand' => $this->brandOfCollection($request->input('catalogue')),
+                // Listing details (all optional)
+                'condition' => $validated['condition'] ?? null,
+                'box_papers' => $validated['box_papers'] ?? null,
+                'production_year' => $validated['production_year'] ?? null,
+                'movement_type' => $validated['movement_type'] ?? null,
+                'calibre' => $validated['calibre'] ?? null,
+                'limited_edition' => $validated['limited_edition'] ?? null,
+                'retail_price' => $validated['retail_price'] ?? null,
+                'status' => $validated['status'] ?? 'published',
             ]);
 
             // Handle technical data
@@ -447,14 +494,14 @@ class WatchController extends Controller
             $features = implode(',', (array) $request->input('features'));
             Technical_data::create([
                 'watch_id' => $watch->id,
-                'reference' => $technicalData['reference'],
-                'case_diameter' => $technicalData['case_diameter'],
-                'case_thickness' => $technicalData['case_thickness'],
-                'water_resistance' => $technicalData['water_resistance'],
-                'movement' => $technicalData['movement'],
-                'battery_life' => $technicalData['battery_life'],
-                'crystal' => $technicalData['crystal'],
-                'weight' => $technicalData['weight'],
+                'reference' => $technicalData['reference'] ?? null,
+                'case_diameter' => $technicalData['case_diameter'] ?? null,
+                'case_thickness' => $technicalData['case_thickness'] ?? null,
+                'water_resistance' => $technicalData['water_resistance'] ?? null,
+                'movement' => $technicalData['movement'] ?? null,
+                'battery_life' => $technicalData['battery_life'] ?? null, // shown as "Power reserve"
+                'crystal' => $technicalData['crystal'] ?? null,
+                'weight' => $technicalData['weight'] ?? null,
                 'dial_color' => $request->input('dial_color'),
                 'features' => $features,
             ]);

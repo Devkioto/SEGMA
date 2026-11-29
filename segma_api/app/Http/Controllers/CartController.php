@@ -26,6 +26,7 @@ class CartController extends Controller
 
         $dbWatches = Watch::with(['categories', 'case_materials', 'watch_images', 'technical_data'])
             ->whereIn('id', $ids)
+            ->where('status', 'published') // drafts cannot be bought
             ->get()
             ->keyBy('id');
 

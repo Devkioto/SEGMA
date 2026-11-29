@@ -11,6 +11,7 @@ import Header from "../components/Header";
 import PageMeta from "../components/PageMeta";
 import { useSearchParams } from "react-router-dom";
 import "./Catalogue.css";
+import { CONDITIONS } from "../utils/watchLabels";
 
 const GENDERS = [
   { value: "1", label: "Men" },
@@ -48,6 +49,7 @@ const EMPTY_FILTERS = {
   catalogue: "",
   minPrice: null,
   maxPrice: null,
+  condition: "",
   gender: "",
   size: "",
   material: "",
@@ -72,6 +74,7 @@ function passes(watch, filters, searchTerm, skip) {
   if (skip !== "catalogue" && filters.catalogue && !watch.categories?.some((c) => String(c.id) === String(filters.catalogue))) return false;
   if (skip !== "price" && filters.minPrice !== null && price < filters.minPrice) return false;
   if (skip !== "price" && filters.maxPrice !== null && price > filters.maxPrice) return false;
+  if (skip !== "condition" && filters.condition && watch.condition !== filters.condition) return false;
   if (skip !== "gender" && filters.gender !== "" && String(watch.gender) !== filters.gender) return false;
   if (skip !== "size" && filters.size && watch.size?.toLowerCase() !== filters.size.toLowerCase()) return false;
   if (skip !== "material" && filters.material && !watch.case_materials?.some((m) => String(m.id) === String(filters.material))) return false;
@@ -213,6 +216,8 @@ function Catalogue() {
     ...c,
     count: countWhere("catalogue", (w) => w.categories?.some((wc) => wc.id === c.id)),
   }));
+  const conditionOptions = CONDITIONS.map((c) => ({ ...c, count: countWhere("condition", (w) => w.condition === c.value) }));
+  const hasConditions = all.some((w) => w.condition);
   const genderOptions = GENDERS.map((g) => ({ ...g, count: countWhere("gender", (w) => String(w.gender) === g.value) }));
   const sizeOptions = SIZES.map((s) => ({ value: s, count: countWhere("size", (w) => w.size?.toLowerCase() === s.toLowerCase()) }));
   const materialOptions = materials
@@ -251,6 +256,7 @@ function Catalogue() {
             : `Up to ${formatCurrency(filters.maxPrice)}`,
     });
   }
+  if (filters.condition) chips.push({ key: "condition", label: CONDITIONS.find((c) => c.value === filters.condition)?.label });
   if (filters.gender !== "") chips.push({ key: "gender", label: GENDERS.find((g) => g.value === filters.gender)?.label });
   if (filters.size) chips.push({ key: "size", label: filters.size });
   if (filters.material) chips.push({ key: "material", label: prettyMaterial(materials.find((m) => String(m.id) === String(filters.material))?.material) });
@@ -415,6 +421,23 @@ function Catalogue() {
                 <span>{formatCurrency(priceCeiling)}</span>
               </div>
             </Section>
+
+            {/* Condition (only once some watches have one) */}
+            {hasConditions && (
+              <Section title="Condition" activeCount={filters.condition ? 1 : 0}>
+                <div className="space-y-0.5">
+                  {conditionOptions.map((c) => (
+                    <OptionRow
+                      key={c.value}
+                      label={c.label}
+                      count={c.count}
+                      active={filters.condition === c.value}
+                      onClick={() => toggle("condition", c.value)}
+                    />
+                  ))}
+                </div>
+              </Section>
+            )}
 
             {/* Gender */}
             <Section title="Gender" activeCount={filters.gender !== "" ? 1 : 0}>

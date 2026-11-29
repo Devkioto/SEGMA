@@ -57,6 +57,15 @@ class WatchResource extends JsonResource
             'in_auction'=> $this->auctions ? true : false,
             'is_exclusive' => (bool) $this->is_exclusive,
             'is_new_arrival' => (bool) $this->is_new_arrival,
+            // Luxury-listing details
+            'condition' => $this->condition,
+            'box_papers' => $this->box_papers,
+            'production_year' => $this->production_year,
+            'movement_type' => $this->movement_type,
+            'calibre' => $this->calibre,
+            'limited_edition' => $this->limited_edition,
+            'retail_price' => $this->retail_price,
+            'status' => $this->status ?? 'published',
 
         ];
     }

@@ -47,6 +47,7 @@ function WatchManagement() {
       limit: 25,
       search: searchTerm,
       stock_status: stockStatus,
+      include_drafts: 1, // admins also see draft (unpublished) watches
     })
       .then((response) => {
         const payload = response.data;
@@ -294,6 +295,13 @@ function WatchManagement() {
                             className="w-10 h-10 rounded object-cover"
                           />
                           <span className="text-gray-800 font-medium">{watch.title}</span>
+                          {watch.status === "draft" && (
+                            <span
+                              className="rounded-full bg-gray-200 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-gray-600"
+                              title="Saved but hidden from the site">
+                              Draft
+                            </span>
+                          )}
                         </div>
                       </td>
                       <td className="px-6 py-4 text-gray-600">{watch.brand || "-"}</td>

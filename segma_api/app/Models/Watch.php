@@ -33,11 +33,21 @@ class Watch extends Model
         'size',
         'is_exclusive',
         'is_new_arrival',
+        // Luxury-listing details
+        'condition',
+        'box_papers',
+        'production_year',
+        'movement_type',
+        'calibre',
+        'limited_edition',
+        'retail_price',
+        'status',
     ];
 
     protected $casts = [
         'is_exclusive' => 'boolean',
         'is_new_arrival' => 'boolean',
+        'production_year' => 'integer',
     ];
 
     protected $appends = ['main_img_url'];
