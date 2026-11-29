@@ -151,6 +151,58 @@ body::-webkit-scrollbar {
   }
 }
 
+/*
+ * Small laptops / tablets landscape (769–1100px): the fixed 190px cards and
+ * 200px images are wider than the grid columns, so watches overlap and get cut
+ * off at the edges. Use 6 equal columns, size the images from the column width
+ * (still capped by the height rule above) and scale the title with the window.
+ */
+@media screen and (min-width: 769px) and (max-width: 1100px) {
+  #horizontal #Watch__exclusive {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    column-gap: 0.75rem !important;
+    row-gap: 1.25rem !important;
+    padding-left: 1.5rem !important;
+    padding-right: 1.5rem !important;
+  }
+
+  #horizontal #exclusive__watch__card {
+    width: 100% !important;
+    min-width: 0;
+  }
+
+  /* column width ≈ (100vw - 48px padding - 60px gaps) / 6; image ≈ 85% of it */
+  #horizontal .watch__img {
+    width: min(clamp(120px, calc((100vh - 290px) / 2), 200px), calc((100vw - 108px) / 6 * 0.85)) !important;
+    height: min(clamp(120px, calc((100vh - 290px) / 2), 200px), calc((100vw - 108px) / 6 * 0.85)) !important;
+  }
+
+  #horizontal #exclusive__watch__card p {
+    font-size: 12px !important;
+    line-height: 16px !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #horizontal #text__exclusive__watch {
+    font-size: clamp(28px, 3.6vw, 57.6px) !important;
+    letter-spacing: 0.08em !important;
+    line-height: 1.1 !important;
+    text-align: left !important;
+    max-width: 100%;
+  }
+
+  #horizontal #text__exclusive__watch > p,
+  #horizontal #text__exclusive__watch h1 {
+    margin-left: 0 !important;
+  }
+
+  #horizontal #text__exclusive__watch > p:first-child {
+    font-size: clamp(11px, 1.4vw, 20px) !important;
+    letter-spacing: 0.3em !important;
+  }
+}
+
 @media screen and (max-width: 900px) {
     #container__horizontal #horizontal .content_1 img {
         width: 150px;
