@@ -15,6 +15,12 @@ export const AddWatchInfo = (watch) => api.post("api/watches", watch,{
     },
   } );
 export const deleteWatch = (id) => api.delete(`/api/watches/${id}`);
+// flags: { is_exclusive?: boolean, is_new_arrival?: boolean }
+export const updateWatchShowcase = (id, flags) =>
+  api.patch(`/api/watches/${id}/showcase`, flags);
+// -> { counts: { limit, is_exclusive, is_new_arrival } }
+export const getWatchShowcaseSummary = () =>
+  api.get(`/api/admin/watches/showcase`);
 export const updateWatch = (id, watch) =>
   api.post(`/api/watches/${id}`, watch, {
     headers: {

@@ -63,8 +63,9 @@ class WatchController extends Controller
             ];
 
             $query = match ($request->input('type')) {
-                'exclusive' => Watch::with($baseWith)->whereHas('categories', fn($q) => $q->where('name', 'Exclusive')),
-                'new' => Watch::with($baseWith)->where('release_date', '>=', now()->subYear()),
+                // Homepage showcases are chosen by admins (WatchController::updateShowcase)
+                'exclusive' => Watch::with($baseWith)->where('is_exclusive', true)->latest('updated_at'),
+                'new' => Watch::with($baseWith)->where('is_new_arrival', true)->latest('updated_at'),
                 'all' => Watch::with($baseWith),
                 default => null,
             };
@@ -75,7 +76,13 @@ class WatchController extends Controller
 
             $this->applyListFilters($query, $filters);
 
-            if ($number !== null && strtolower($number) !== 'all') {
+            // Homepage showcases never show more than Watch::SHOWCASE_LIMIT
+            $isShowcase = in_array($request->input('type'), ['exclusive', 'new'], true);
+            if ($isShowcase && ($number === null || strtolower($number) === 'all' || (int) $number > Watch::SHOWCASE_LIMIT)) {
+                $number = Watch::SHOWCASE_LIMIT;
+            }
+
+            if ($number !== null && strtolower((string) $number) !== 'all') {
                 $query->limit((int)$number);
                 return WatchResource::collection($query->get());
             }
@@ -122,6 +129,83 @@ class WatchController extends Controller
     }
 
 
+
+    /**
+     * Admin: choose whether a watch appears in the homepage
+     * "Exclusive" and/or "New Arrivals" sections.
+     */
+    public function updateShowcase(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'is_exclusive' => 'sometimes|boolean',
+            'is_new_arrival' => 'sometimes|boolean',
+        ]);
+
+        if (empty($validated)) {
+            throw ValidationException::withMessages([
+                'is_exclusive' => 'Provide is_exclusive and/or is_new_arrival.',
+            ]);
+        }
+
+        $labels = ['is_exclusive' => 'Exclusive', 'is_new_arrival' => 'New Arrivals'];
+
+        $watch = DB::transaction(function () use ($id, $validated, $labels) {
+            $watch = Watch::lockForUpdate()->findOrFail($id);
+
+            // Each homepage section holds at most Watch::SHOWCASE_LIMIT watches.
+            foreach ($validated as $flag => $on) {
+                if (!$on || $watch->{$flag}) {
+                    continue; // deselecting, or already selected
+                }
+                $count = Watch::where($flag, true)->lockForUpdate()->count();
+                if ($count >= Watch::SHOWCASE_LIMIT) {
+                    throw ValidationException::withMessages([
+                        $flag => "{$labels[$flag]} already has " . Watch::SHOWCASE_LIMIT
+                            . " watches. Remove one before adding another.",
+                    ]);
+                }
+            }
+
+            $watch->update($validated);
+            return $watch;
+        });
+
+        $changes = collect($validated)
+            ->map(fn($on, $key) => ($on ? 'added to ' : 'removed from ') . $labels[$key])
+            ->implode(', ');
+
+        $this->activityLogger->record(
+            $request->user(),
+            'watch.showcase_updated',
+            'watch',
+            (int) $watch->id,
+            $watch->title,
+            "Homepage showcase for \"{$watch->title}\": {$changes}.",
+            $validated
+        );
+
+        return response()->json([
+            'id' => $watch->id,
+            'is_exclusive' => $watch->is_exclusive,
+            'is_new_arrival' => $watch->is_new_arrival,
+            'counts' => $this->showcaseCounts(),
+        ]);
+    }
+
+    /** Admin: how many watches each homepage section currently holds. */
+    public function showcaseSummary()
+    {
+        return response()->json(['counts' => $this->showcaseCounts()]);
+    }
+
+    private function showcaseCounts(): array
+    {
+        return [
+            'limit' => Watch::SHOWCASE_LIMIT,
+            'is_exclusive' => Watch::where('is_exclusive', true)->count(),
+            'is_new_arrival' => Watch::where('is_new_arrival', true)->count(),
+        ];
+    }
 
     public function show($id)
     {

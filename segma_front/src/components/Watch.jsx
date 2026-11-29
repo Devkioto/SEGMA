@@ -119,7 +119,7 @@ function Watch({ WatchList, title, subtitle, revealImagesSequentially = false })
       )}
 
       {displayedWatches.length === 0 &&
-        Array.from({ length: 5 }, (_, i) => (
+        Array.from({ length: 10 }, (_, i) => (
           <div key={i} className="h-auto w-[190px] justify-self-center">
             <div className="w-[200px] h-[200px] bg-gray-200 animate-pulse rounded-lg" />
             <div className="mt-3 h-3 bg-gray-200 animate-pulse rounded w-3/4 mx-auto" />

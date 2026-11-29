@@ -12,6 +12,9 @@ class Watch extends Model
 
     protected $table = 'watches';
 
+    /** Max watches per homepage showcase section (Exclusive / New Arrivals). */
+    public const SHOWCASE_LIMIT = 10;
+
     protected $fillable = [
         'title',
         'subTitle',
@@ -28,6 +31,13 @@ class Watch extends Model
         'gender',
         'serial_number',
         'size',
+        'is_exclusive',
+        'is_new_arrival',
+    ];
+
+    protected $casts = [
+        'is_exclusive' => 'boolean',
+        'is_new_arrival' => 'boolean',
     ];
 
     protected $appends = ['main_img_url'];

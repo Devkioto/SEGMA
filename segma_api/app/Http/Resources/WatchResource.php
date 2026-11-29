@@ -54,6 +54,8 @@ class WatchResource extends JsonResource
             'size' => $this->size,
             'quantity' => $this->quantity ?? 1,
             'in_auction'=> $this->auctions ? true : false,
+            'is_exclusive' => (bool) $this->is_exclusive,
+            'is_new_arrival' => (bool) $this->is_new_arrival,
 
         ];
     }

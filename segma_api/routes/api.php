@@ -84,6 +84,8 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::middleware('admin')->group(function () {
         Route::post('/watches', [WatchController::class, 'store']);
         Route::put('watches/{id}', [WatchController::class, 'update']);
+        Route::patch('watches/{id}/showcase', [WatchController::class, 'updateShowcase']);
+        Route::get('admin/watches/showcase', [WatchController::class, 'showcaseSummary']);
         Route::delete('/watches/{id}', [WatchController::class, 'destroy']);
         Route::get('/users', [UserController::class, 'index']);
         Route::delete('/users/{user}', [UserController::class, 'destroy']);

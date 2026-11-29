@@ -1,8 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faPlus, faTrash, faEdit, faSearch } from "@fortawesome/free-solid-svg-icons";
-import { getWatches, deleteWatch } from "../../services/watchApi";
+import { faPlus, faTrash, faEdit, faSearch, faGem, faStar } from "@fortawesome/free-solid-svg-icons";
+import {
+  getWatches,
+  deleteWatch,
+  updateWatchShowcase,
+  getWatchShowcaseSummary,
+} from "../../services/watchApi";
 import { formatCurrency } from "../../utils/cartUtils";
 import { downloadAdminCsv } from "../../utils/adminCsv";
 import AddWatch from "./AddWatch";
@@ -22,6 +27,16 @@ function WatchManagement() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingWatch, setEditingWatch] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
+  // "<watchId>:<flag>" keys currently being saved
+  const [savingShowcase, setSavingShowcase] = useState(() => new Set());
+  // How many watches each homepage section holds: { limit, is_exclusive, is_new_arrival }
+  const [showcaseCounts, setShowcaseCounts] = useState(null);
+
+  useEffect(() => {
+    getWatchShowcaseSummary()
+      .then((response) => setShowcaseCounts(response.data?.counts ?? null))
+      .catch(() => setShowcaseCounts(null));
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -82,6 +97,48 @@ function WatchManagement() {
       } finally {
         setDeletingId(null);
       }
+    }
+  };
+
+  // Toggle whether a watch appears in the homepage "Exclusive" / "New Arrivals" sections.
+  // Optimistic: flip immediately, roll back if the request fails.
+  const handleToggleShowcase = async (watch, flag) => {
+    const key = `${watch.id}:${flag}`;
+    if (savingShowcase.has(key)) return;
+    const nextValue = !watch[flag];
+
+    if (nextValue && showcaseCounts && showcaseCounts[flag] >= showcaseCounts.limit) {
+      const section = flag === "is_exclusive" ? "Exclusive" : "New Arrivals";
+      setErrorMessage(
+        `${section} already has ${showcaseCounts.limit} watches. Remove one before adding another.`
+      );
+      return;
+    }
+    setErrorMessage("");
+    const setFlag = (value) =>
+      setWatches((current) =>
+        current.map((w) => (w.id === watch.id ? { ...w, [flag]: value } : w))
+      );
+
+    setFlag(nextValue);
+    setSavingShowcase((current) => new Set(current).add(key));
+    try {
+      const response = await updateWatchShowcase(watch.id, { [flag]: nextValue });
+      if (response.data?.counts) setShowcaseCounts(response.data.counts);
+    } catch (error) {
+      setFlag(!nextValue);
+      const fieldError = error.response?.data?.errors?.[flag]?.[0];
+      setErrorMessage(
+        fieldError ||
+          error.response?.data?.message ||
+          "Could not update the homepage selection."
+      );
+    } finally {
+      setSavingShowcase((current) => {
+        const next = new Set(current);
+        next.delete(key);
+        return next;
+      });
     }
   };
 
@@ -173,6 +230,28 @@ function WatchManagement() {
         </motion.button>
       </motion.div>
 
+      {showcaseCounts && (
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          <span className="text-gray-500">Homepage selection:</span>
+          {[
+            { flag: "is_exclusive", icon: faGem, label: "Exclusive" },
+            { flag: "is_new_arrival", icon: faStar, label: "New Arrivals" },
+          ].map(({ flag, icon, label }) => {
+            const full = showcaseCounts[flag] >= showcaseCounts.limit;
+            return (
+              <span
+                key={flag}
+                className={`flex items-center gap-1.5 rounded-full px-3 py-1 font-medium ${
+                  full ? "bg-[#C40D2E]/10 text-[#C40D2E]" : "bg-gray-100 text-gray-700"
+                }`}>
+                <FontAwesomeIcon icon={icon} />
+                {label} {showcaseCounts[flag]}/{showcaseCounts.limit}
+              </span>
+            );
+          })}
+        </div>
+      )}
+
       {errorMessage && (
         <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
           {errorMessage}
@@ -192,6 +271,7 @@ function WatchManagement() {
                 <th className="px-6 py-4 text-left text-gray-700 font-semibold">Brand</th>
                 <th className="px-6 py-4 text-left text-gray-700 font-semibold">Price</th>
                 <th className="px-6 py-4 text-left text-gray-700 font-semibold">Category</th>
+                <th className="px-6 py-4 text-left text-gray-700 font-semibold">Homepage</th>
                 <th className="px-6 py-4 text-left text-gray-700 font-semibold">Actions</th>
               </tr>
             </thead>
@@ -227,6 +307,35 @@ function WatchManagement() {
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex gap-2">
+                          {[
+                            { flag: "is_exclusive", icon: faGem, label: "Exclusive" },
+                            { flag: "is_new_arrival", icon: faStar, label: "New" },
+                          ].map(({ flag, icon, label }) => {
+                            const on = Boolean(watch[flag]);
+                            const saving = savingShowcase.has(`${watch.id}:${flag}`);
+                            const section = flag === "is_exclusive" ? "Exclusive" : "New Arrivals";
+                            return (
+                              <button
+                                key={flag}
+                                type="button"
+                                onClick={() => handleToggleShowcase(watch, flag)}
+                                disabled={saving}
+                                aria-pressed={on}
+                                title={on ? `Shown in homepage ${section}. Click to remove.` : `Click to show in homepage ${section}.`}
+                                className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors disabled:opacity-60 ${
+                                  on
+                                    ? "bg-[#C40D2E] text-white hover:bg-[#a30e0e]"
+                                    : "border border-gray-300 text-gray-500 hover:border-[#C40D2E] hover:text-[#C40D2E]"
+                                }`}>
+                                <FontAwesomeIcon icon={icon} className={saving ? "animate-pulse" : ""} />
+                                {label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="flex gap-2">
                           <button
                             onClick={() => setEditingWatch(watch)}
                             className="p-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
@@ -252,7 +361,7 @@ function WatchManagement() {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="5" className="px-6 py-12 text-center text-gray-500">
+                    <td colSpan="6" className="px-6 py-12 text-center text-gray-500">
                       {loading ? "Loading watches..." : "No watches found"}
                     </td>
                   </tr>
