@@ -1,34 +1,24 @@
-import React from "react";
 import { formatCurrency } from "../utils/cartUtils";
-import { Link, useNavigate } from "react-router-dom";
-import { useAuctionTimer } from "../hooks/useAuctionTimer";
+import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { showAuthGate } from "../utils/authGate";
+import { useNow, formatDuration, getAuctionState } from "../utils/auctionStatus";
 
-const CountdownDisplay = ({ endsAt }) => {
-  const Time = useAuctionTimer({ endsAt });
-  const ended = new Date(endsAt) < new Date();
-  const urgent = !ended && parseInt(Time.hours) === 0;
-
-  if (ended) {
-    return <span className="font-semibold text-gray-400">Ended</span>;
-  }
-
-  return (
-    <span className={`font-semibold tabular-nums ${urgent ? "text-[#C40D2E]" : ""}`}>
-      {urgent && (
-        <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#C40D2E] animate-pulse mr-1 mb-0.5" />
-      )}
-      {Time.hours}:{Time.minutes}:{Time.seconds}
-    </span>
-  );
+const BADGES = {
+  live: "bg-[#C40D2E] text-white",
+  upcoming: "bg-amber-100 text-amber-800",
+  ended: "bg-gray-200 text-gray-600",
 };
 
 const Auction_Card = ({ auction }) => {
   const navigate = useNavigate();
   const authUser = useSelector((s) => s.user?.user);
+  const now = useNow(1000); // seconds tick for the countdown
+  const { state, msLeft, msUntilStart } = getAuctionState(auction, now);
+  const urgent = state === "live" && msLeft !== null && msLeft < 60 * 60 * 1000;
+  const watch = auction.watch ?? {};
 
-  const handleJoin = () => {
+  const handleOpen = () => {
     if (!authUser) {
       showAuthGate("Sign in to join live auctions and place bids.");
       return;
@@ -37,60 +27,78 @@ const Auction_Card = ({ auction }) => {
   };
 
   return (
-    <div className="h-[432px] w-full md:w-[300px] flex flex-col justify-between bg-white rounded-sm shadow-sm overflow-hidden">
-      <div className="w-full h-[192px]">
+    <article className="group flex h-full w-full flex-col overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-black/5 transition-shadow hover:shadow-md">
+      {/* Image: the whole watch, never cropped */}
+      <div className="relative aspect-square w-full bg-[#f5f5f5]">
         <img
-          className="w-full h-full inset-0 object-cover object-center"
+          className={`h-full w-full object-contain p-6 transition-transform duration-300 group-hover:scale-105 ${
+            state === "ended" ? "opacity-70 grayscale-[30%]" : ""
+          }`}
           loading="lazy"
-          src={auction.watch.main_img}
-          alt=""
+          src={watch.main_img}
+          alt={watch.title ?? "Auctioned watch"}
         />
+        <span
+          className={`absolute left-3 top-3 flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider ${BADGES[state]}`}>
+          {state === "live" && <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" />}
+          {state === "live" ? "Live" : state === "upcoming" ? "Upcoming" : "Ended"}
+        </span>
       </div>
-      <div className="w-full flex flex-col items-center justify-between p-4">
-        <div className="w-full h-[28px] mb-1.5 flex items-center justify-between gap-2">
-          <h3 className="text-[18px] font-bold">{auction.watch.title}</h3>
-          <span
-            className={`h-full flex-none flex items-center justify-center px-2 py-1 ${
-              auction.verified
-                ? "bg-[#DCFCE7] text-[#166534]"
-                : "bg-[#fcdcdc] text-[#651616]"
-            } rounded-sm font-medium tracking-wide`}>
-            {auction.verified ? "Verified" : "Unverified"}
-          </span>
-        </div>
-        <div className="w-full h-[148px] flex flex-col items-center justify-around">
-          <div className="w-full h-[20px] flex justify-between">
-            <span className="text-[#6B7280]">Current Bid</span>
-            <span className="font-semibold">
-              {formatCurrency(auction.current_bid)}
-            </span>
+
+      <div className="flex flex-1 flex-col p-4">
+        {watch.brand && (
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C40D2E]">{watch.brand}</p>
+        )}
+        <h3 className="mt-0.5 truncate text-lg font-bold text-gray-900" title={watch.title}>
+          {watch.title ?? `Auction #${auction.id}`}
+        </h3>
+
+        <dl className="mt-3 space-y-2 text-sm">
+          <div className="flex justify-between">
+            <dt className="text-gray-500">{state === "ended" ? "Final bid" : "Current bid"}</dt>
+            <dd className="font-semibold text-gray-900">{formatCurrency(auction.current_bid)}</dd>
           </div>
-          <div className="w-full h-[20px] flex justify-between items-center">
-            <span className="text-[#6B7280]">Time Left</span>
-            <CountdownDisplay endsAt={auction.ends_at} />
+          <div className="flex justify-between">
+            <dt className="text-gray-500">Bids</dt>
+            <dd className="font-semibold text-gray-900">{auction.number_of_bids ?? 0}</dd>
           </div>
-          <div className="w-full h-[20px] flex justify-between">
-            <span className="text-[#6B7280]">Bids</span>
-            <span className="font-semibold">{auction.number_of_bids}</span>
+          <div className="flex justify-between">
+            <dt className="text-gray-500">
+              {state === "live" ? "Time left" : state === "upcoming" ? "Starts in" : "Status"}
+            </dt>
+            <dd className={`font-semibold tabular-nums ${urgent ? "text-[#C40D2E]" : "text-gray-900"}`}>
+              {state === "ended"
+                ? "Auction ended"
+                : state === "live"
+                  ? msLeft !== null ? formatDuration(msLeft, true) : "Live now"
+                  : msUntilStart ? formatDuration(msUntilStart) : "Soon"}
+            </dd>
           </div>
-          {auction.stream_status !== "scheduled" ? (
+        </dl>
+
+        <div className="mt-auto pt-4">
+          {state === "upcoming" ? (
             <button
-              className="w-[206px] h-[40px] mx-auto rounded-xs bg-[#C40D2E] text-white text-[16px] font-medium cursor-pointer"
               type="button"
-              onClick={handleJoin}>
-              Join Now
+              disabled
+              className="h-10 w-full cursor-not-allowed rounded-md bg-gray-100 text-sm font-semibold text-gray-500">
+              Coming soon
             </button>
           ) : (
             <button
-              className="w-[206px] h-[40px] mx-auto rounded-xs bg-[#C40D2E] text-white text-[16px] font-medium opacity-60 cursor-not-allowed"
               type="button"
-              disabled>
-              Coming Soon
+              onClick={handleOpen}
+              className={`h-10 w-full rounded-md text-sm font-semibold transition-colors ${
+                state === "live"
+                  ? "bg-[#C40D2E] text-white hover:bg-[#a30e0e]"
+                  : "border border-gray-300 text-gray-700 hover:border-[#C40D2E] hover:text-[#C40D2E]"
+              }`}>
+              {state === "live" ? "Join & place a bid" : "View results"}
             </button>
           )}
         </div>
       </div>
-    </div>
+    </article>
   );
 };
 

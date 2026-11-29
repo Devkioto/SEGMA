@@ -10,6 +10,7 @@ use App\Http\Resources\AuctionResource;
 use App\Models\Auction;
 use App\Models\SegmaNotification;
 use App\Models\Watch;
+use App\Services\AdminActivityLogger;
 use App\Services\ImageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -18,15 +19,37 @@ use Illuminate\Support\Str;
 
 class AuctionController extends Controller
 {
-    public function __construct(private ImageService $imageService)
-    {
+    public function __construct(
+        private ImageService $imageService,
+        private AdminActivityLogger $activityLogger
+    ) {
         //
+    }
+
+    /**
+     * Order auctions live first, then upcoming, then ended
+     * (highest bid first within each group).
+     */
+    private function orderByStatus($query)
+    {
+        $now = now();
+
+        return $query
+            ->orderByRaw(
+                "CASE
+                    WHEN stream_status = 'ended' OR ends_at <= ? THEN 2
+                    WHEN stream_status = 'scheduled' OR (start_at IS NOT NULL AND start_at > ?) THEN 1
+                    ELSE 0
+                 END",
+                [$now, $now]
+            )
+            ->orderBy('current_bid', 'desc');
     }
 
     public function index()
     {
-        // Fetch all auctions
-        $auctions = Auction::where('verified', 1)->with('watch')->get();
+        // Public list: only verified (visible) auctions
+        $auctions = $this->orderByStatus(Auction::where('verified', 1)->with('watch'))->get();
 
         return response()->json(AuctionResource::collection($auctions));
     }
@@ -71,21 +94,8 @@ class AuctionController extends Controller
     public function top_auctions(Request $request)
     {
 
-        // Homepage list: live auctions first, then upcoming, then ended;
-        // highest bid first within each group.
-        $now = now();
-        $auctions = Auction::where('verified', 1)
-            ->with('watch')
-            ->orderByRaw(
-                "CASE
-                    WHEN stream_status = 'ended' OR ends_at <= ? THEN 2
-                    WHEN start_at IS NOT NULL AND start_at > ? THEN 1
-                    ELSE 0
-                 END",
-                [$now, $now]
-            )
-            ->orderBy('current_bid', 'desc')
-            ->get();
+        // Homepage list: live auctions first, then upcoming, then ended
+        $auctions = $this->orderByStatus(Auction::where('verified', 1)->with('watch'))->get();
 
         return response()->json(AuctionResource::collection($auctions));
     }
@@ -181,13 +191,69 @@ class AuctionController extends Controller
         return response()->json(new AuctionResource($auction));
     }
 
-    public function destroy($id)
+    /**
+     * Admin: show or hide an auction on the public site (reversible).
+     * The public lists only verified auctions, so hiding = un-verifying.
+     */
+    public function setVisibility(Request $request, $id)
     {
-        // Delete an auction
-        $auction = Auction::findOrFail($id);
+        $validated = $request->validate(['visible' => 'required|boolean']);
+        $auction = Auction::with('watch')->findOrFail($id);
+
+        $auction->update(['verified' => $validated['visible']]);
+
+        $title = $auction->watch?->title ?? "Auction #{$auction->id}";
+        $this->activityLogger->record(
+            $request->user(),
+            $validated['visible'] ? 'auction.shown' : 'auction.hidden',
+            'auction',
+            (int) $auction->id,
+            $title,
+            ($validated['visible'] ? 'Showed' : 'Hid') . " auction \"{$title}\" on the site."
+        );
+
+        return response()->json(new AuctionResource($auction));
+    }
+
+    /**
+     * Admin: permanently delete an auction (its chat messages go with it via
+     * the foreign key). The watch itself is never deleted. Live auctions must
+     * be ended first.
+     */
+    public function destroy(Request $request, $id)
+    {
+        $auction = Auction::with('watch')->findOrFail($id);
+
+        $isLive = $auction->stream_status === 'live'
+            && ($auction->ends_at === null || $auction->ends_at > now());
+        if ($isLive) {
+            return response()->json([
+                'message' => 'This auction is live. End it before deleting it.',
+            ], 409);
+        }
+
+        $title = $auction->watch?->title ?? "Auction #{$auction->id}";
+        $backgroundImage = $auction->background_image;
+
         $auction->delete();
 
-        return response()->json(['message' => 'Auction deleted successfully.']);
+        if ($backgroundImage) {
+            $this->imageService->deleteOldImage($backgroundImage);
+        }
+
+        $this->activityLogger->record(
+            $request->user(),
+            'auction.deleted',
+            'auction',
+            (int) $id,
+            $title,
+            "Deleted auction \"{$title}\" (current bid \$" . number_format((float) $auction->current_bid, 2) . ')',
+            ['watch_id' => $auction->watch_id, 'stream_status' => $auction->stream_status]
+        );
+
+        Log::channel('auction')->info('Auction deleted', ['auction_id' => $id, 'watch_id' => $auction->watch_id]);
+
+        return response()->json(['message' => 'Auction deleted.']);
     }
 
     public function verify($id)

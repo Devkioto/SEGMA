@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   createAuction,
+  deleteAuction,
   endAuction,
+  setAuctionVisibility,
   startAuction,
   verifyAuction,
 } from "../../services/auctionApi";
@@ -71,6 +73,8 @@ function AuctionManagement() {
   const [submitting, setSubmitting] = useState(false);
   const [startingAuction, setStartingAuction] = useState(false);
   const [endingAuctionId, setEndingAuctionId] = useState(null);
+  const [busyAuctionId, setBusyAuctionId] = useState(null); // hide/show or delete in progress
+  const [confirmDeleteAuction, setConfirmDeleteAuction] = useState(null);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [streamSetup, setStreamSetup] = useState(null);
@@ -257,6 +261,51 @@ function AuctionManagement() {
       setStartingAuction(false);
     }
   };
+
+  // Hide / show on the public site (reversible: nothing is deleted)
+  const handleToggleVisibility = async (auction) => {
+    setErrorMessage("");
+    setSuccessMessage("");
+    setBusyAuctionId(auction.id);
+    try {
+      const response = await setAuctionVisibility(auction.id, !auction.verified);
+      const updated = response.data?.data ?? response.data;
+      setAuctions((current) => current.map((a) => (a.id === auction.id ? { ...a, ...updated } : a)));
+      setSuccessMessage(
+        updated.verified
+          ? `"${auction.watch?.title ?? "Auction"}" is visible on the site again.`
+          : `"${auction.watch?.title ?? "Auction"}" is hidden from the site. Nothing was deleted.`
+      );
+    } catch (error) {
+      setErrorMessage(getErrorMessage(error));
+    } finally {
+      setBusyAuctionId(null);
+    }
+  };
+
+  // Permanent delete (after the confirmation dialog). The watch is kept.
+  const handleDeleteAuction = async () => {
+    const auction = confirmDeleteAuction;
+    if (!auction) return;
+    setErrorMessage("");
+    setSuccessMessage("");
+    setBusyAuctionId(auction.id);
+    try {
+      await deleteAuction(auction.id);
+      setAuctions((current) => current.filter((a) => a.id !== auction.id));
+      setStreamSetup((current) => (current?.auctionId === auction.id ? null : current));
+      setSuccessMessage(`Auction for "${auction.watch?.title ?? "the watch"}" deleted. The watch itself was kept.`);
+      setConfirmDeleteAuction(null);
+    } catch (error) {
+      setErrorMessage(getErrorMessage(error));
+      setConfirmDeleteAuction(null);
+    } finally {
+      setBusyAuctionId(null);
+    }
+  };
+
+  const isAuctionLive = (auction) =>
+    auction.stream_status === "live" && (!auction.ends_at || new Date(auction.ends_at) > new Date());
 
   const handleEndAuction = async (auctionId) => {
     if (!window.confirm("End this auction now? Bidding will close and the website player will stop.")) {
@@ -572,9 +621,14 @@ function AuctionManagement() {
                   key={auction.id}
                   className="flex flex-col gap-3 rounded-lg border border-gray-200 p-4 sm:flex-row sm:items-center sm:justify-between"
                 >
-                  <div>
-                    <p className="font-medium text-gray-800">
+                  <div className="min-w-0">
+                    <p className="flex flex-wrap items-center gap-2 font-medium text-gray-800">
                       {auction.watch?.title ?? `Auction #${auction.id}`}
+                      {!auction.verified && (
+                        <span className="rounded-full bg-gray-200 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-gray-600">
+                          Hidden from site
+                        </span>
+                      )}
                     </p>
                     <p className="text-sm text-gray-500">
                       Current bid: {formatCurrency(auction.current_bid)} ·{" "}
@@ -583,18 +637,40 @@ function AuctionManagement() {
                         : auction.stream_status === "scheduled"
                           ? "Scheduled"
                           : "Ended"}
+                      {" · "}
+                      {auction.number_of_bids ?? 0} bids
                     </p>
                   </div>
-                  {auction.stream_status !== "ended" && (
+                  <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
-                      onClick={() => handleEndAuction(auction.id)}
-                      disabled={endingAuctionId === auction.id}
-                      className="rounded-lg border border-red-600 px-4 py-2 font-semibold text-red-700 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      onClick={() => handleToggleVisibility(auction)}
+                      disabled={busyAuctionId === auction.id}
+                      title={auction.verified ? "Remove from the public auction pages (reversible)" : "Show on the public auction pages"}
+                      className="rounded-lg border border-gray-300 px-4 py-2 font-semibold text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      {endingAuctionId === auction.id ? "Ending..." : "End auction"}
+                      {auction.verified ? "Hide from site" : "Show on site"}
                     </button>
-                  )}
+                    {auction.stream_status !== "ended" && (
+                      <button
+                        type="button"
+                        onClick={() => handleEndAuction(auction.id)}
+                        disabled={endingAuctionId === auction.id}
+                        className="rounded-lg border border-red-600 px-4 py-2 font-semibold text-red-700 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {endingAuctionId === auction.id ? "Ending..." : "End auction"}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteAuction(auction)}
+                      disabled={busyAuctionId === auction.id || isAuctionLive(auction)}
+                      title={isAuctionLive(auction) ? "End the auction before deleting it" : "Delete this auction permanently"}
+                      className="rounded-lg bg-red-600 px-4 py-2 font-semibold text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -609,6 +685,49 @@ function AuctionManagement() {
           )}
         </div>
         </>
+      )}
+
+      {/* Delete confirmation */}
+      {confirmDeleteAuction && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4"
+          onClick={() => busyAuctionId === null && setConfirmDeleteAuction(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-auction-title">
+          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <h3 id="delete-auction-title" className="text-lg font-bold text-gray-900">
+              Delete this auction?
+            </h3>
+            <p className="mt-1 font-medium text-gray-700">
+              {confirmDeleteAuction.watch?.title ?? `Auction #${confirmDeleteAuction.id}`}
+            </p>
+            <ul className="mt-4 space-y-1.5 text-sm text-gray-600">
+              <li>• The auction, its bid result ({formatCurrency(confirmDeleteAuction.current_bid)}, {confirmDeleteAuction.number_of_bids ?? 0} bids) and its chat are removed permanently.</li>
+              <li>• <strong>The watch itself is kept</strong> and can be put up for auction again.</li>
+              <li>• To take it off the site without losing anything, use <strong>Hide from site</strong> instead.</li>
+            </ul>
+            <div className="mt-6 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirmDeleteAuction(null)}
+                disabled={busyAuctionId !== null}
+                className="rounded-lg border border-gray-300 px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50">
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteAuction}
+                disabled={busyAuctionId !== null}
+                className="flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 font-semibold text-white hover:bg-red-700 disabled:opacity-60">
+                {busyAuctionId === confirmDeleteAuction.id && (
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                )}
+                Delete permanently
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </section>
   );

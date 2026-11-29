@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { formatCurrency } from "../utils/cartUtils";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { showAuthGate } from "../utils/authGate";
 import { useMediaQuery } from "../hooks/useMediaQuery";
+import { useNow, formatDuration, getAuctionState } from "../utils/auctionStatus";
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 40 },
@@ -15,42 +15,16 @@ const fadeInUp = {
   }),
 };
 
-/** Current time, refreshed every `intervalMs` (enough for minute-level countdowns). */
-function useNow(intervalMs = 30000) {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), intervalMs);
-    return () => clearInterval(id);
-  }, [intervalMs]);
-  return now;
-}
-
-/** "2d 05h 12m", "05h 12m" or "12m" */
-function formatDuration(ms) {
-  const totalMinutes = Math.max(0, Math.floor(ms / 60000));
-  const days = Math.floor(totalMinutes / 1440);
-  const hours = Math.floor((totalMinutes % 1440) / 60);
-  const minutes = totalMinutes % 60;
-  const pad = (n) => String(n).padStart(2, "0");
-  if (days > 0) return `${days}d ${pad(hours)}h ${pad(minutes)}m`;
-  if (hours > 0) return `${pad(hours)}h ${pad(minutes)}m`;
-  return `${minutes}m`;
-}
-
-/** live | upcoming | ended, from the auction's dates and stream status */
+/** live | upcoming | ended (+ a label), using the shared auction status helper */
 function auctionState(item, now) {
-  const endsAt = item.ends_at ? new Date(item.ends_at).getTime() : null;
-  const startAt = item.start_at ? new Date(item.start_at).getTime() : null;
-  if (item.stream_status === "ended" || (endsAt !== null && endsAt <= now)) {
-    return { state: "ended" };
+  const { state, msLeft, msUntilStart } = getAuctionState(item, now);
+  if (state === "upcoming") {
+    return { state, label: msUntilStart ? `Starts in ${formatDuration(msUntilStart)}` : "Starting soon" };
   }
-  if (startAt !== null && startAt > now) {
-    return { state: "upcoming", label: `Starts in ${formatDuration(startAt - now)}` };
+  if (state === "live") {
+    return { state, label: msLeft !== null ? `Time left ${formatDuration(msLeft)}` : "Live now" };
   }
-  return {
-    state: "live",
-    label: endsAt !== null ? `Time left ${formatDuration(endsAt - now)}` : "Live now",
-  };
+  return { state };
 }
 
 function WatchbitCard({ item, index, now }) {
