@@ -1,0 +1,81 @@
+<?php
+
+namespace App\Support;
+
+/**
+ * Every in-app notification type, as shown in the user's notification settings.
+ * "essential" types (money, orders, membership) cannot be turned off.
+ */
+final class NotificationTypes
+{
+    public const ALL = [
+        'post_comment' => [
+            'label' => 'Comments on my posts',
+            'description' => 'Someone comments on one of your community posts.',
+            'group' => 'Community',
+            'essential' => false,
+        ],
+        'comment_reply' => [
+            'label' => 'Replies to my comments',
+            'description' => 'Someone replies to a comment you wrote.',
+            'group' => 'Community',
+            'essential' => false,
+        ],
+        'post_like' => [
+            'label' => 'Likes on my posts',
+            'description' => 'Someone likes one of your community posts.',
+            'group' => 'Community',
+            'essential' => false,
+        ],
+        'outbid' => [
+            'label' => 'Outbid alerts',
+            'description' => 'Someone places a higher bid on an auction you were leading.',
+            'group' => 'Auctions',
+            'essential' => false,
+        ],
+        'auction_won' => [
+            'label' => 'Auctions I win',
+            'description' => 'You win an auction.',
+            'group' => 'Auctions',
+            'essential' => true,
+        ],
+        'order_updated' => [
+            'label' => 'Order updates',
+            'description' => 'Your order is shipped, delivered or cancelled.',
+            'group' => 'Orders & account',
+            'essential' => true,
+        ],
+        'pro_activated' => [
+            'label' => 'Membership & billing',
+            'description' => 'Changes to your SEGMA Pro membership.',
+            'group' => 'Orders & account',
+            'essential' => true,
+        ],
+    ];
+
+    /** Types that share another type's setting (none yet). */
+    private const ALIASES = [];
+
+    public static function settingKey(string $type): string
+    {
+        return self::ALIASES[$type] ?? $type;
+    }
+
+    public static function canDisable(string $type): bool
+    {
+        $key = self::settingKey($type);
+        return isset(self::ALL[$key]) && !self::ALL[$key]['essential'];
+    }
+
+    /** Keys a user may switch off. */
+    public static function optional(): array
+    {
+        return array_keys(array_filter(self::ALL, fn ($t) => !$t['essential']));
+    }
+
+    /** All types (including aliases) that a filter on $key should match. */
+    public static function typesFor(string $key): array
+    {
+        return array_merge([$key], array_keys(array_filter(self::ALIASES, fn ($target) => $target === $key)));
+    }
+}

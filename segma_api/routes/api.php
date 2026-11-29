@@ -134,8 +134,12 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
 
     // Notifications
     Route::get('/notifications', [NotificationController::class, 'index']);
-    Route::patch('/notifications/{id}/read', [NotificationController::class, 'markRead']);
+    Route::get('/notifications/history', [NotificationController::class, 'history']);
+    Route::get('/notifications/preferences', [NotificationController::class, 'preferences']);
+    Route::put('/notifications/preferences', [NotificationController::class, 'updatePreferences']);
     Route::patch('/notifications/read-all', [NotificationController::class, 'markAllRead']);
+    Route::patch('/notifications/{id}/read', [NotificationController::class, 'markRead']);
+    Route::delete('/notifications/{id}', [NotificationController::class, 'destroy']);
 
     // Pro membership
     Route::post('/pro/intent', [ProMembershipController::class, 'createIntent']);

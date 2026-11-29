@@ -6,26 +6,11 @@ import {
   readNotification,
   readAllNotifications,
 } from "../features/notifications/notificationSlice";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { notificationIcon, notificationRoute, timeAgo } from "../utils/notifications";
 
-// Map notification type → route to navigate to on click
-const notificationRoute = (notification) => {
-  const data = notification.data ?? {};
-  if (data.auction_id) return `/auctions/${data.auction_id}`;
-  if (data.order_id) return `/orders`;
-  if (data.post_id) return `/community`;
-  return null;
-};
-
-const timeAgo = (dateStr) => {
-  const diff = Date.now() - new Date(dateStr).getTime();
-  const mins = Math.floor(diff / 60000);
-  if (mins < 1) return "just now";
-  if (mins < 60) return `${mins}m ago`;
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
-  return `${Math.floor(hrs / 24)}d ago`;
-};
+// The bell shows only the latest few; everything else is on /notifications
+const BELL_LIMIT = 3;
 
 export default function NotificationBell() {
   const dispatch = useDispatch();
@@ -36,12 +21,14 @@ export default function NotificationBell() {
   const [open, setOpen] = useState(false);
   const panelRef = useRef(null);
 
-  // Fetch on first open
+  // Fetch on mount so the unread badge is right before the bell is opened
   useEffect(() => {
-    if (open && !hasFetched) {
+    if (!hasFetched) {
       dispatch(fetchNotifications());
     }
-  }, [open, hasFetched, dispatch]);
+  }, [hasFetched, dispatch]);
+
+  const latest = items.slice(0, BELL_LIMIT);
 
   // Close on outside click
   useEffect(() => {
@@ -133,12 +120,12 @@ export default function NotificationBell() {
 
             {/* List */}
             <ul className="max-h-[60vh] sm:max-h-80 overflow-y-auto divide-y divide-gray-50">
-              {items.length === 0 ? (
+              {latest.length === 0 ? (
                 <li className="py-10 text-center text-sm text-gray-400">
                   No notifications yet
                 </li>
               ) : (
-                items.map((n) => (
+                latest.map((n) => (
                   <li key={n.id}>
                     <button
                       onClick={() => handleItemClick(n)}
@@ -146,12 +133,13 @@ export default function NotificationBell() {
                         !n.read_at ? "bg-red-50/40" : ""
                       }`}
                     >
-                      {/* Unread dot */}
-                      <span
-                        className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
-                          !n.read_at ? "bg-[#C40D2E]" : "bg-transparent"
-                        }`}
-                      />
+                      {/* Type icon with unread dot */}
+                      <span className="relative mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gray-100 text-sm">
+                        {notificationIcon(n.type)}
+                        {!n.read_at && (
+                          <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#C40D2E]" />
+                        )}
+                      </span>
                       <span className="flex-1 min-w-0">
                         <span className="block text-sm font-medium text-gray-800 leading-snug">
                           {n.title}
@@ -168,6 +156,15 @@ export default function NotificationBell() {
                 ))
               )}
             </ul>
+
+            {/* Footer: full history + settings */}
+            <Link
+              to="/notifications"
+              onClick={() => setOpen(false)}
+              className="block border-t border-gray-100 px-4 py-3 text-center text-sm font-medium text-[#C40D2E] hover:bg-gray-50"
+            >
+              See all notifications
+            </Link>
           </motion.div>
         )}
       </AnimatePresence>

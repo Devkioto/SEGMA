@@ -51,7 +51,8 @@ const notificationSlice = createSlice({
   reducers: {
     // Called by the real-time Pusher listener to push a new notification
     addNotification(state, action) {
-      state.items.unshift(action.payload);
+      // The bell only shows the latest few; the full history lives on /notifications
+      state.items = [action.payload, ...state.items].slice(0, 10);
       state.unreadCount += 1;
     },
   },

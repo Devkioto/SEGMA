@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\NotificationService;
 use App\Events\NotificationSent;
 use App\Http\Resources\OrderResource;
 use App\Models\SegmaNotification;
@@ -99,14 +100,13 @@ class OrderController extends Controller
 
                 if (isset($statusLabels[$validated['fulfillment_status']])) {
                     $label = $statusLabels[$validated['fulfillment_status']];
-                    $notification = SegmaNotification::create([
-                        'user_id' => $order->user_id,
-                        'type'    => 'order_updated',
-                        'title'   => $label['title'],
-                        'message' => $label['msg'],
-                        'data'    => ['order_id' => $order->id, 'status' => $validated['fulfillment_status']],
-                    ]);
-                    broadcast(new NotificationSent($notification));
+                    app(NotificationService::class)->send(
+                        $order->user_id,
+                        'order_updated',
+                        $label['title'],
+                        $label['msg'],
+                        ['order_id' => $order->id, 'status' => $validated['fulfillment_status']]
+                    );
                 }
             }
         });

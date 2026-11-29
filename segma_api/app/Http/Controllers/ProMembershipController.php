@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\NotificationService;
 use App\Events\NotificationSent;
 use App\Http\Resources\UserResource;
 use App\Models\SegmaNotification;
@@ -93,14 +94,13 @@ class ProMembershipController extends Controller
         $user->update(['is_pro' => true]);
 
         // Send in-app notification
-        $notification = SegmaNotification::create([
-            'user_id' => $user->id,
-            'type'    => 'pro_activated',
-            'title'   => '⭐ Welcome to SEGMA Pro!',
-            'message' => 'Your Pro membership is now active. Enjoy exclusive benefits across the platform.',
-            'data'    => ['plan' => $intent->metadata['plan'] ?? 'monthly'],
-        ]);
-        broadcast(new NotificationSent($notification));
+        app(NotificationService::class)->send(
+            $user->id,
+            'pro_activated',
+            '⭐ Welcome to SEGMA Pro!',
+            'Your Pro membership is now active. Enjoy exclusive benefits across the platform.',
+            ['plan' => $intent->metadata['plan'] ?? 'monthly']
+        );
 
         Log::channel('payment')->info('Pro membership activated', [
             'user_id' => $user->id,

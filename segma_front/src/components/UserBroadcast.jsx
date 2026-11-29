@@ -12,15 +12,15 @@ import echo from "../utils/echo";
 import { addNotification } from "../features/notifications/notificationSlice";
 import { setUser } from "../features/user/userSlice";
 import { showToast } from "../utils/toast";
+import { notificationIcon } from "../utils/notifications";
 
-const TOAST_TYPES = {
-  outbid: { icon: "⚠️" },
-  auction_won: { icon: "🏆" },
-  shipped: { icon: "🚚" },
-  delivered: { icon: "✅" },
-  pro_activated: { icon: "⭐" },
-  comment_reply: { icon: "💬" },
-};
+// Pop-up toast per type. Types the user turned off never arrive (the server
+// does not create them). order_updated replaces the old "shipped"/"delivered"
+// keys, which never matched a real notification type.
+const TOAST_TYPES = Object.fromEntries(
+  ["outbid", "auction_won", "order_updated", "pro_activated", "comment_reply", "post_comment", "post_like"]
+    .map((type) => [type, { icon: notificationIcon(type) }])
+);
 
 export default function UserBroadcast() {
   const dispatch = useDispatch();

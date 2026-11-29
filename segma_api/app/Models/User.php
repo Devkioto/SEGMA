@@ -32,7 +32,8 @@ class User extends Authenticatable implements MustVerifyEmail
         'google_id',
         'facebook_id',
         'email_verified_at',
-        'is_pro'
+        'is_pro',
+        'notification_preferences',
     ];
 
     protected $appends = [
@@ -62,6 +63,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'birth_date' => 'date',
             'password' => 'hashed',
             'is_pro' => 'boolean',
+            'notification_preferences' => 'array',
         ];
     }
 

@@ -9,6 +9,7 @@ use App\Models\SegmaNotification;
 use App\Events\NotificationSent;
 use App\Services\AdminActivityLogger;
 use App\Services\ImageService;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -180,20 +181,35 @@ class PostController extends Controller
 
         $comment->load('user');
 
+        $authorName = Auth::user()->first_name ?? 'Someone';
+        $notifications = app(NotificationService::class);
+        $repliedToUserId = null;
+
         // Notify the parent comment author when someone replies to their comment
         if ($request->parent_id) {
             $parentComment = PostComment::find($request->parent_id);
             if ($parentComment && $parentComment->user_id !== Auth::id()) {
-                $replierName = Auth::user()->first_name ?? 'Someone';
-                $notification = SegmaNotification::create([
-                    'user_id' => $parentComment->user_id,
-                    'type'    => 'comment_reply',
-                    'title'   => '💬 New reply to your comment',
-                    'message' => "{$replierName} replied to your comment on \"{$post->title}\".",
-                    'data'    => ['post_id' => $post->id, 'comment_id' => $comment->id],
-                ]);
-                broadcast(new NotificationSent($notification));
+                $repliedToUserId = $parentComment->user_id;
+                $notifications->send(
+                    $parentComment->user_id,
+                    'comment_reply',
+                    '💬 New reply to your comment',
+                    "{$authorName} replied to your comment on \"{$post->title}\".",
+                    ['post_id' => $post->id, 'comment_id' => $comment->id]
+                );
             }
+        }
+
+        // Notify the post owner about a new comment (not their own, and not
+        // twice when the comment is a reply to the owner's own comment)
+        if ($post->user_id !== Auth::id() && $post->user_id !== $repliedToUserId) {
+            $notifications->send(
+                $post->user_id,
+                'post_comment',
+                '💬 New comment on your post',
+                "{$authorName} commented on \"{$post->title}\".",
+                ['post_id' => $post->id, 'comment_id' => $comment->id]
+            );
         }
 
         return response()->json($comment, 201);
@@ -275,6 +291,27 @@ class PostController extends Controller
             $post->increment('likes');
             return true;
         });
+
+        // Notify the post owner on a new like: once per person per post, so
+        // like/unlike/like again does not flood their notifications
+        if ($liked && $post->user_id !== $userId) {
+            $alreadyNotified = SegmaNotification::where('user_id', $post->user_id)
+                ->where('type', 'post_like')
+                ->where('data->post_id', $post->getKey())
+                ->where('data->liker_id', $userId)
+                ->exists();
+
+            if (!$alreadyNotified) {
+                $likerName = $request->user()->first_name ?? 'Someone';
+                app(NotificationService::class)->send(
+                    $post->user_id,
+                    'post_like',
+                    '❤️ New like on your post',
+                    "{$likerName} liked \"{$post->title}\".",
+                    ['post_id' => $post->getKey(), 'liker_id' => $userId]
+                );
+            }
+        }
 
         return response()->json([
             'liked' => $liked,

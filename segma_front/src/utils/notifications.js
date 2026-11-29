@@ -1,0 +1,37 @@
+// Shared helpers for the notification bell, the Notifications page and toasts.
+
+/** Icon per notification type */
+export const NOTIFICATION_ICONS = {
+  post_comment: "💬",
+  comment_reply: "↩️",
+  post_like: "❤️",
+  outbid: "⚠️",
+  auction_won: "🏆",
+  order_updated: "📦",
+  pro_activated: "⭐",
+};
+
+export const notificationIcon = (type) => NOTIFICATION_ICONS[type] ?? "🔔";
+
+/** Where clicking a notification should take the user */
+export const notificationRoute = (notification) => {
+  const data = notification?.data ?? {};
+  if (data.auction_id) return `/auctions/${data.auction_id}`;
+  if (data.order_id) return "/orders";
+  if (data.post_id) return "/community";
+  if (notification?.type === "pro_activated") return "/services";
+  return null;
+};
+
+/** "just now", "5m ago", "3h ago", "2d ago", then a date */
+export const timeAgo = (dateStr) => {
+  const diff = Date.now() - new Date(dateStr).getTime();
+  const mins = Math.floor(diff / 60000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.floor(hrs / 24);
+  if (days < 7) return `${days}d ago`;
+  return new Date(dateStr).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+};

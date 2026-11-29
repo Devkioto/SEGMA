@@ -18,6 +18,7 @@ import {
   faHeadset,
   faRightFromBracket,
   faChevronRight,
+  faBell,
 } from "@fortawesome/free-solid-svg-icons";
 import segma_logo from "/segma.svg";
 import { useUser } from "../hooks/useUser";
@@ -138,6 +139,7 @@ function SideMenu({ isOpen, onClose, menuRef }) {
     { label: "My Orders", to: "/orders", icon: faBagShopping },
     { label: "My Favourites", to: "/favorites", icon: faHeart },
     { label: "My Posts", to: "/post", icon: faPenToSquare },
+    { label: "Notifications", to: "/notifications", icon: faBell },
     {
       label: "Cart",
       to: "/mycart",

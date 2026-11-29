@@ -12,6 +12,7 @@ use App\Models\SegmaNotification;
 use App\Models\Watch;
 use App\Services\AdminActivityLogger;
 use App\Services\ImageService;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
@@ -310,15 +311,14 @@ class AuctionController extends Controller
 
             // Notify the previous leading bidder that they've been outbid
             if ($previousWinnerId && $previousWinnerId !== $request->user()->id) {
-                $notification = SegmaNotification::create([
-                    'user_id' => $previousWinnerId,
-                    'type'    => 'outbid',
-                    'title'   => '🔔 You\'ve been outbid!',
-                    'message' => 'Someone placed a higher bid of $' . number_format($validated['bid'], 2)
-                                 . ' on ' . ($auction->watch->title ?? 'the auction') . '.',
-                    'data'    => ['auction_id' => $auction->id, 'amount' => $validated['bid']],
-                ]);
-                broadcast(new NotificationSent($notification));
+                app(NotificationService::class)->send(
+                    $previousWinnerId,
+                    'outbid',
+                    '🔔 You\'ve been outbid!',
+                    'Someone placed a higher bid of $' . number_format($validated['bid'], 2)
+                        . ' on ' . ($auction->watch->title ?? 'the auction') . '.',
+                    ['auction_id' => $auction->id, 'amount' => $validated['bid']]
+                );
             }
 
             return $auction->load('winner');
@@ -357,16 +357,15 @@ class AuctionController extends Controller
 
             // Notify the winner
             if ($auction->winner_id) {
-                $notification = SegmaNotification::create([
-                    'user_id' => $auction->winner_id,
-                    'type'    => 'auction_won',
-                    'title'   => '🏆 You won the auction!',
-                    'message' => 'Congratulations! You won the auction for '
-                                 . ($auction->watch->title ?? 'a watch')
-                                 . ' with a bid of $' . number_format($auction->current_bid, 2) . '.',
-                    'data'    => ['auction_id' => $auction->id],
-                ]);
-                broadcast(new NotificationSent($notification));
+                app(NotificationService::class)->send(
+                    $auction->winner_id,
+                    'auction_won',
+                    '🏆 You won the auction!',
+                    'Congratulations! You won the auction for '
+                        . ($auction->watch->title ?? 'a watch')
+                        . ' with a bid of $' . number_format($auction->current_bid, 2) . '.',
+                    ['auction_id' => $auction->id]
+                );
             }
         }
 
