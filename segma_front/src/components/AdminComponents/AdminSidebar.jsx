@@ -10,6 +10,7 @@ import {
   faTags,
   faComments,
   faClipboardList,
+  faLink,
 } from "@fortawesome/free-solid-svg-icons";
 import { useNavigate } from "react-router-dom";
 import { useUser } from "../../hooks/useUser";
@@ -22,6 +23,7 @@ function AdminSidebar({ activeSection, setActiveSection, isOpen = false, onClose
   const menuItems = [
     { id: "overview", label: "Dashboard", icon: faTachometerAlt },
     { id: "watches", label: "Watches", icon: faPlus },
+    { id: "straps", label: "Straps", icon: faLink },
     { id: "auctions", label: "Auctions", icon: faGavel },
     { id: "orders", label: "Orders", icon: faShoppingCart },
     { id: "catalogueOptions", label: "Catalogue Options", icon: faTags },
