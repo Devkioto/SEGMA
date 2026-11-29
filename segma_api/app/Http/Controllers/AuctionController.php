@@ -71,7 +71,21 @@ class AuctionController extends Controller
     public function top_auctions(Request $request)
     {
 
-        $auctions = Auction::where('verified', 1)->with('watch')->orderBy('current_bid', 'desc')->get();
+        // Homepage list: live auctions first, then upcoming, then ended;
+        // highest bid first within each group.
+        $now = now();
+        $auctions = Auction::where('verified', 1)
+            ->with('watch')
+            ->orderByRaw(
+                "CASE
+                    WHEN stream_status = 'ended' OR ends_at <= ? THEN 2
+                    WHEN start_at IS NOT NULL AND start_at > ? THEN 1
+                    ELSE 0
+                 END",
+                [$now, $now]
+            )
+            ->orderBy('current_bid', 'desc')
+            ->get();
 
         return response()->json(AuctionResource::collection($auctions));
     }

@@ -172,7 +172,7 @@ function Watch({ WatchList, title, subtitle, revealImagesSequentially = false, m
               }}
               onLoad={markImageReady}
               onError={markImageReady}
-              className="w-auto h-auto transition duration-200 ease-in-out group-hover:scale-110 watch__img"
+              className="w-auto h-auto max-w-full object-contain transition duration-200 ease-in-out group-hover:scale-110 watch__img"
               alt={item.title}
             />
             <br />

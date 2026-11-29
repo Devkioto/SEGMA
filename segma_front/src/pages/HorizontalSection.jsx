@@ -123,7 +123,8 @@ function HorizontalSection({ dataWatch, dataAuction }) {
           >
             <Watchbit
               WatchList={dataAuction}
-              title="Exclusive Auctions"
+              title="Exclusive"
+              titleSuffix="Auctions"
               subtitle="Limited Edition Watches"
               mobileLimit={MOBILE_ITEM_LIMIT}
             />
