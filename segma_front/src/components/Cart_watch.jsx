@@ -64,9 +64,20 @@ const CartWatch = ({ watch }) => {
             {formatCurrency(watch.price * watch.quantity)}
           </p>
         </div>
-        <p className="text-sm text-gray-500">
-          Ref: {watch.technical_data.reference}
-        </p>
+        {watch.technical_data?.reference && (
+          <p className="text-sm text-gray-500">Ref: {watch.technical_data.reference}</p>
+        )}
+        {/* Strap chosen on the watch page */}
+        {watch.selected_strap && (
+          <p className="flex items-center gap-2 text-sm text-gray-600">
+            {watch.selected_strap.image && (
+              <img src={watch.selected_strap.image} alt="" className="h-8 w-6 object-contain" />
+            )}
+            <span>
+              Strap: <span className="font-medium text-gray-800">{watch.selected_strap.description || watch.selected_strap.name}</span>
+            </span>
+          </p>
+        )}
 
         {/* Quantity Controls */}
         <div className="flex items-center space-x-2 mt-2">

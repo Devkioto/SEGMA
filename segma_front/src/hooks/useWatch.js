@@ -21,7 +21,9 @@ export const useWatch = () => {
       const watchId = Number(id);
       const localWatch = findWatchInStore(store.getState(), watchId);
       logger.debug("Local watch found:", localWatch);
-      if (localWatch) {
+      // List copies (catalogue, homepage) don't include straps; the watch page
+      // needs the full watch, so only reuse a copy that already has them.
+      if (localWatch && Array.isArray(localWatch.straps)) {
         dispatch(selectWatch(watchId));
       } else {
         dispatch(fetchWatch(id));

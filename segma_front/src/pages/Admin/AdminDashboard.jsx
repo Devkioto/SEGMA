@@ -10,7 +10,9 @@ import {
   faTags,
   faComments,
   faClipboardList,
+  faLink,
 } from "@fortawesome/free-solid-svg-icons";
+import StrapManagement from "../../components/AdminComponents/StrapManagement";
 import Layout from "../../components/Layout";
 import AdminSidebar from "../../components/AdminComponents/AdminSidebar";
 import DashboardOverview from "../../components/AdminComponents/DashboardOverview";
@@ -37,6 +39,11 @@ function AdminDashboard() {
       label: "Watches",
       icon: faPlus,
       component: <WatchManagement />,
+    },
+    straps: {
+      label: "Straps",
+      icon: faLink,
+      component: <StrapManagement />,
     },
     auctions: {
       label: "Auctions",

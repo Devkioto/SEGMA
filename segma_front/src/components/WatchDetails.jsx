@@ -118,9 +118,46 @@ function WatchDetails() {
   const [activeImg, setActiveImg] = useState(null);
   const { isFavorite, toggleItem } = useDashboard();
 
+  // ── Strap selector ──
+  const straps = Array.isArray(watch?.straps) ? watch.straps : [];
+  const [selectedStrapId, setSelectedStrapId] = useState(null);
   useEffect(() => {
     setActiveImg(null);
+    setSelectedStrapId(null);
   }, [id]);
+  // Start on the default strap once the watch (with its straps) has loaded
+  useEffect(() => {
+    if (selectedStrapId === null && straps.length) {
+      setSelectedStrapId((straps.find((s) => s.is_default) ?? straps[0]).id);
+    }
+  }, [straps, selectedStrapId]);
+  const selectedStrap = straps.find((s) => s.id === selectedStrapId) ?? null;
+  // Photo of the watch on the chosen strap, if the admin uploaded one
+  const strapPhoto = selectedStrap?.worn_image ?? null;
+  // No photo for a non-default strap: show the watch and the strap side by side
+  const showStrapPairing = Boolean(selectedStrap && !strapPhoto && !selectedStrap.is_default && !activeImg);
+
+  const chooseStrap = (strapId) => {
+    setSelectedStrapId(strapId);
+    setActiveImg(null);
+  };
+
+  const handleAddToCart = () =>
+    addItem(
+      selectedStrap
+        ? {
+            ...watch,
+            strap_id: selectedStrap.id,
+            selected_strap: {
+              id: selectedStrap.id,
+              name: selectedStrap.name,
+              description: selectedStrap.description,
+              color_name: selectedStrap.color_name,
+              image: selectedStrap.image,
+            },
+          }
+        : watch
+    );
 
   const handleLike = () => {
     toggleItem(watch);
@@ -388,15 +425,24 @@ function WatchDetails() {
               {!mainImageLoaded && (
                 <div className="absolute inset-0 bg-gray-200 animate-pulse"></div>
               )}
-              {imageSrc && (
+              {imageSrc && !showStrapPairing && (
                 <img
-                  src={activeImg ?? imageSrc}
+                  key={activeImg ?? strapPhoto ?? imageSrc}
+                  src={activeImg ?? strapPhoto ?? imageSrc}
                   className={`w-[85%] h-[85%] object-contain ${!mainImageLoaded ? 'opacity-0' : 'opacity-100 transition-opacity duration-300'} cursor-zoom-in`}
                   loading="eager"
-                  alt={watch?.title || "Watch image"}
+                  alt={selectedStrap ? `${watch?.title} on ${selectedStrap.description || selectedStrap.name}` : watch?.title || "Watch image"}
                   onLoad={() => setMainImageLoaded(true)}
-                  onClick={() => handleImageClick(activeImg ?? imageSrc)}
+                  onClick={() => handleImageClick(activeImg ?? strapPhoto ?? imageSrc)}
                 />
+              )}
+              {/* No "on this strap" photo yet: the watch (without strap if available) next to the chosen strap */}
+              {showStrapPairing && (
+                <div className="flex h-[85%] w-[90%] items-center justify-center gap-6">
+                  <img src={watch?.head_img || imageSrc} alt={watch?.title} className="h-full w-1/2 object-contain" />
+                  <span className="h-1/2 w-px bg-gray-300" aria-hidden="true" />
+                  <img src={selectedStrap.image} alt={selectedStrap.description || selectedStrap.name} className="h-[80%] w-[35%] object-contain" />
+                </div>
               )}
             </div>
 
@@ -422,6 +468,42 @@ function WatchDetails() {
                     </button>
                   );
                 })}
+              </div>
+            )}
+
+            {/* Strap selector (only for watches with linked straps) */}
+            {straps.length > 0 && (
+              <div className="mt-2 rounded-2xl bg-white/70 p-4 ring-1 ring-black/5">
+                <div className="flex items-baseline justify-between">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gray-500">Choose your strap</p>
+                  <p className="text-[11px] text-gray-400">{straps.findIndex((s) => s.id === selectedStrapId) + 1} / {straps.length}</p>
+                </div>
+                <div className="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  {straps.map((s) => {
+                    const selected = s.id === selectedStrapId;
+                    return (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => chooseStrap(s.id)}
+                        aria-pressed={selected}
+                        title={s.description || s.name}
+                        className={`flex w-16 flex-shrink-0 flex-col items-center rounded-xl border-2 bg-[#F2F2F2] p-1.5 transition-colors md:w-20 ${
+                          selected ? "border-[#C40D2E]" : "border-transparent hover:border-gray-300"
+                        }`}>
+                        <img src={s.image} alt="" className="h-16 w-full object-contain md:h-20" loading="lazy" />
+                        <span className="mt-1 w-full truncate text-center text-[10px] text-gray-600">{s.color_name || s.name}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {selectedStrap && (
+                  <div className="mt-3 border-t border-gray-100 pt-3 text-center">
+                    <p className="text-xs font-semibold uppercase tracking-[0.15em] text-gray-800">{selectedStrap.name}</p>
+                    {selectedStrap.description && <p className="mt-0.5 text-sm text-gray-600">{selectedStrap.description}</p>}
+                    {selectedStrap.reference && <p className="mt-0.5 text-xs tracking-wider text-gray-400">{selectedStrap.reference}</p>}
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -490,7 +572,7 @@ function WatchDetails() {
                 duration: 0.3,
                 delay: 0.4
               }}
-               onClick={()=> addItem(watch)}
+               onClick={handleAddToCart}
               className="btn__Add from-center mt-8 mb-6 rounded-[10px] w-full"
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}>

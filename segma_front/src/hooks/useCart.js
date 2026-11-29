@@ -2,6 +2,7 @@ import { useDispatch, useSelector, shallowEqual } from "react-redux";
 import {
   addToCart,
   removeFromCart,
+  setItemStrap,
   clearCart,
   updateQuantity,
   fetchCartItems,
@@ -49,6 +50,10 @@ export const useCart = () => {
       if (existingItem) {
         // Update the quantity of the existing item
         changeQuantity(existingItem.id, existingItem.quantity + 1);
+        // A different strap for the same watch replaces the line's strap (one line per watch)
+        if (item.strap_id && item.strap_id !== existingItem.strap_id) {
+          dispatch(setItemStrap({ id: existingItem.id, strap_id: item.strap_id, selected_strap: item.selected_strap }));
+        }
       } else {
         // Add new item with quantity 1
         dispatch(addToCart(item));

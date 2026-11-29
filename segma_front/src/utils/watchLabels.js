@@ -76,7 +76,28 @@ export const DIAL_COLORS = [
   { name: "Green", hex: "#16730F" },
 ];
 
+export const STRAP_MATERIALS = [
+  { value: "leather", label: "Leather" },
+  { value: "alligator", label: "Alligator leather" },
+  { value: "rubber", label: "Rubber" },
+  { value: "fabric", label: "Fabric (NATO)" },
+  { value: "steel", label: "Steel bracelet" },
+  { value: "gold", label: "Gold bracelet" },
+  { value: "titanium", label: "Titanium bracelet" },
+  { value: "ceramic", label: "Ceramic bracelet" },
+  { value: "other", label: "Other" },
+];
+
+export const STRAP_CLASPS = [
+  { value: "pin_buckle", label: "Pin buckle" },
+  { value: "folding_clasp", label: "Folding clasp" },
+  { value: "deployant", label: "Deployant buckle" },
+  { value: "other", label: "Other" },
+];
+
 const lookup = (list, value) => list.find((o) => o.value === value)?.label;
+export const strapMaterialLabel = (v) => lookup(STRAP_MATERIALS, v) ?? v;
+export const strapClaspLabel = (v) => lookup(STRAP_CLASPS, v) ?? v;
 
 export const conditionLabel = (v) => lookup(CONDITIONS, v) ?? null;
 export const boxPapersLabel = (v) => lookup(BOX_PAPERS, v) ?? null;

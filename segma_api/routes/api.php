@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BrandController;
+use App\Http\Controllers\StrapController;
 use App\Http\Controllers\CaseMaterialController;
 use App\Http\Controllers\CategorieController;
 use App\Http\Controllers\OrderController;
@@ -99,6 +100,10 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::post('admin/categories', [CategorieController::class, 'store']);
         Route::delete('admin/categories/{category}', [CategorieController::class, 'destroy']);
         Route::patch('admin/categories/{category}', [CategorieController::class, 'update']);
+        Route::get('admin/straps', [StrapController::class, 'index']);
+        Route::post('admin/straps', [StrapController::class, 'store']);
+        Route::put('admin/straps/{strap}', [StrapController::class, 'update']); // send as POST + _method=PUT for files
+        Route::delete('admin/straps/{strap}', [StrapController::class, 'destroy']);
         Route::post('admin/brands', [BrandController::class, 'store']);
         Route::delete('admin/brands/{brand}', [BrandController::class, 'destroy']);
         Route::post('admin/case-materials', [CaseMaterialController::class, 'store']);

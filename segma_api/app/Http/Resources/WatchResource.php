@@ -66,6 +66,25 @@ class WatchResource extends JsonResource
             'limited_edition' => $this->limited_edition,
             'retail_price' => $this->retail_price,
             'status' => $this->status ?? 'published',
+            // Watch without strap (transparent PNG) and compatible straps, default first
+            'head_img' => $this->head_img_url,
+            'straps' => $this->whenLoaded('straps', fn () => $this->straps->map(fn ($strap) => [
+                'id' => $strap->id,
+                'name' => $strap->name,
+                'description' => $strap->description,
+                'reference' => $strap->reference,
+                'material' => $strap->material,
+                'color_name' => $strap->color_name,
+                'color_hex' => $strap->color_hex,
+                'clasp' => $strap->clasp,
+                'image' => $strap->image_url,
+                'is_default' => (bool) $strap->pivot->is_default,
+                'worn_image' => $strap->pivot->worn_image
+                    ? app(\App\Services\ImageService::class)->getImagePath($strap->pivot->worn_image)
+                    : null,
+            ])->values()),
+            // Set by the cart check: the strap the customer chose for this line
+            'selected_strap' => $this->when(isset($this->selected_strap), fn () => $this->selected_strap),
 
         ];
     }

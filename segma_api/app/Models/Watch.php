@@ -42,6 +42,7 @@ class Watch extends Model
         'limited_edition',
         'retail_price',
         'status',
+        'head_img', // watch without strap (transparent PNG)
     ];
 
     protected $casts = [
@@ -58,6 +59,21 @@ class Watch extends Model
         return app(ImageService::class)->getImagePath($this->main_img);
     }
 
+
+    public function getHeadImgUrlAttribute(): ?string
+    {
+        return $this->head_img ? app(ImageService::class)->getImagePath($this->head_img) : null;
+    }
+
+    /** Compatible straps (default first, then in the chosen order). */
+    public function straps()
+    {
+        return $this->belongsToMany(Strap::class, 'watch_strap')
+            ->withPivot(['is_default', 'worn_image', 'sort_order'])
+            ->withTimestamps()
+            ->orderByDesc('watch_strap.is_default')
+            ->orderBy('watch_strap.sort_order');
+    }
 
     public function categories()
     {

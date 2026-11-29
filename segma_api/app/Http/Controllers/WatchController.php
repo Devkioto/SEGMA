@@ -120,6 +120,83 @@ class WatchController extends Controller
         ];
     }
 
+    /** Validation for the strap links and the "watch without strap" image. */
+    private function strapRules(): array
+    {
+        return [
+            'straps' => 'nullable|array',
+            'straps.*.id' => 'required|integer|distinct|exists:straps,id',
+            'straps.*.is_default' => 'nullable|boolean',
+            'straps.*.remove_worn' => 'nullable|boolean',
+            'strap_worn_images' => 'nullable|array',
+            'strap_worn_images.*' => 'file|image|max:8192',
+            'head_img' => 'nullable|file|image|max:8192',
+            'remove_head_img' => 'nullable|boolean',
+        ];
+    }
+
+    /** Keys handled by syncWatchStraps(), never mass-assigned onto the watch. */
+    private const STRAP_INPUT_KEYS = ['straps', 'strap_worn_images', 'head_img', 'remove_head_img'];
+
+    /**
+     * Save the "watch without strap" image and the compatible straps (with
+     * an optional photo of the watch on each strap). Only runs when the form
+     * says it sent the straps section (straps_present=1).
+     */
+    private function syncWatchStraps(Request $request, Watch $watch): void
+    {
+        // Watch without strap
+        if ($request->hasFile('head_img')) {
+            $old = $watch->head_img;
+            $watch->update(['head_img' => $this->imageService->uploadAndFitWebp($request->file('head_img'), 'watch/heads', 1400, 1400)]);
+            if ($old) $this->imageService->deleteOldImage($old);
+        } elseif ($request->boolean('remove_head_img') && $watch->head_img) {
+            $this->imageService->deleteOldImage($watch->head_img);
+            $watch->update(['head_img' => null]);
+        }
+
+        if (!$request->boolean('straps_present')) {
+            return;
+        }
+
+        $incoming = array_values($request->input('straps', []));
+        $existing = $watch->straps()->get()->keyBy('id');
+        $files = $request->file('strap_worn_images', []);
+
+        // Exactly one default when there are straps: the one ticked, else the first
+        $defaultId = collect($incoming)->first(fn ($s) => filter_var($s['is_default'] ?? false, FILTER_VALIDATE_BOOLEAN))['id'] ?? ($incoming[0]['id'] ?? null);
+
+        $sync = [];
+        foreach ($incoming as $index => $item) {
+            $strapId = (int) $item['id'];
+            $worn = $existing->get($strapId)?->pivot?->worn_image;
+
+            if (isset($files[$strapId])) {
+                $newWorn = $this->imageService->uploadAndFitWebp($files[$strapId], 'watch/straps', 1400, 1400);
+                if ($worn) $this->imageService->deleteOldImage($worn);
+                $worn = $newWorn;
+            } elseif (filter_var($item['remove_worn'] ?? false, FILTER_VALIDATE_BOOLEAN) && $worn) {
+                $this->imageService->deleteOldImage($worn);
+                $worn = null;
+            }
+
+            $sync[$strapId] = [
+                'is_default' => (int) $strapId === (int) $defaultId,
+                'worn_image' => $worn,
+                'sort_order' => $index,
+            ];
+        }
+
+        // Straps no longer linked: remove their "on this strap" photos
+        foreach ($existing as $strapId => $strap) {
+            if (!isset($sync[$strapId]) && $strap->pivot->worn_image) {
+                $this->imageService->deleteOldImage($strap->pivot->worn_image);
+            }
+        }
+
+        $watch->straps()->sync($sync);
+    }
+
     /** Admins may see draft watches (?include_drafts=1); everyone else only published ones. */
     private function canSeeDrafts(Request $request): bool
     {
@@ -244,7 +321,7 @@ class WatchController extends Controller
 
     public function show($id)
     {
-        $watch = Watch::with(['categories', 'case_materials', 'watch_images', 'watch_videos', 'auctions', 'technical_data'])->findOrFail($id);
+        $watch = Watch::with(['categories', 'case_materials', 'watch_images', 'watch_videos', 'auctions', 'technical_data', 'straps'])->findOrFail($id);
         // Draft watches are only visible to admins
         if ($watch->status === 'draft' && !$this->canSeeDrafts(request())) {
             abort(404);
@@ -278,6 +355,7 @@ class WatchController extends Controller
             'case_materials' => 'sometimes|array',
             'features' => 'sometimes|array',
             ...$this->listingRules(),
+            ...$this->strapRules(),
         ]);
 
         $watch = Watch::with(['technical_data', 'categories', 'case_materials', 'watch_images', 'watch_videos'])
@@ -295,8 +373,9 @@ class WatchController extends Controller
             }
         }
 
-        // Update watch attributes
-        $watch->update($validated);
+        // Update watch attributes (strap inputs and uploaded files are handled separately)
+        $watch->update(collect($validated)->except(self::STRAP_INPUT_KEYS)->all());
+        $this->syncWatchStraps($request, $watch);
 
         // Handle technical data update
         if ($request->has('technicalData')) {
@@ -373,13 +452,14 @@ class WatchController extends Controller
             'case_materials',
             'watch_images',
             'watch_videos',
-            'technical_data'
+            'technical_data',
+            'straps'
         ])));
     }
     //! delete
     public function destroy(Request $request, $id)
     {
-        $watch = Watch::with(['watch_images', 'watch_videos'])->findOrFail($id);
+        $watch = Watch::with(['watch_images', 'watch_videos', 'straps'])->findOrFail($id);
 
         try {
             // Delete main image
@@ -392,9 +472,20 @@ class WatchController extends Controller
                 $this->imageService->deleteOldImage($image->image_path);
             }
 
-            // Delete videos (use Storage::delete for videos) //! Attention her this may couse a problem in Future 
+            // Delete videos (stored on the public disk)
             foreach ($watch->watch_videos as $video) {
-                Storage::delete($video->video_path); // ✅ Directly delete video files
+                Storage::disk('public')->delete($video->video_path);
+            }
+
+            // Delete the "without strap" image and the "on this strap" photos
+            // (the strap links themselves are removed by the foreign key)
+            if ($watch->head_img) {
+                $this->imageService->deleteOldImage($watch->head_img);
+            }
+            foreach ($watch->straps as $strap) {
+                if ($strap->pivot->worn_image) {
+                    $this->imageService->deleteOldImage($strap->pivot->worn_image);
+                }
             }
 
             // Delete the watch record
@@ -449,6 +540,7 @@ class WatchController extends Controller
             // Optional: a watch may have no listed features (the form sends nothing then)
             'features' => 'nullable|array',
             ...$this->listingRules(),
+            ...$this->strapRules(),
         ]);
 
         DB::beginTransaction();
@@ -528,6 +620,9 @@ class WatchController extends Controller
                 $watch->watch_videos()->create(['video_path' => $path]);
             }
 
+            // Watch without strap + compatible straps
+            $this->syncWatchStraps($request, $watch);
+
             $this->activityLogger->record(
                 $request->user(),
                 'watch.created',
@@ -545,7 +640,8 @@ class WatchController extends Controller
                 'case_materials',
                 'watch_images',
                 'watch_videos',
-                'technical_data'
+                'technical_data',
+                'straps'
             ])), 201);
         } catch (\Exception $e) {
             DB::rollBack();

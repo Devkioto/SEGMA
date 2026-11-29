@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AddWatchInfo, updateWatch, updateWatchShowcase } from "../../services/watchApi";
+import { AddWatchInfo, getWatch, updateWatch, updateWatchShowcase } from "../../services/watchApi";
+import { getStraps } from "../../services/strapApi";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faX, faCloudArrowUp, faTrash, faFilm, faCheck } from "@fortawesome/free-solid-svg-icons";
 import { getCaseMaterials } from "../../services/CaseMaterialsApi";
@@ -195,6 +196,63 @@ function AddWatch({ onClose, onWatchAdded, onWatchUpdated, watchToEdit = null })
   const [previewMoreImages, setPreviewMoreImages] = useState([]);
   const submitStatus = useRef("published");
 
+  // ── Straps ──
+  // Library of all straps, and this watch's links: [{ id, is_default, existingWorn, wornFile, wornPreview, removeWorn }]
+  const [allStraps, setAllStraps] = useState([]);
+  const [strapLinks, setStrapLinks] = useState([]);
+  const [strapSearch, setStrapSearch] = useState("");
+  // When editing, the straps are loaded from the watch first; until then the form
+  // does not send the straps section, so existing links can never be wiped by accident.
+  const [strapsLoaded, setStrapsLoaded] = useState(!isEditing);
+  const [headImg, setHeadImg] = useState({ existing: watchToEdit?.head_img ?? null, file: null, preview: null, remove: false });
+
+  useEffect(() => {
+    getStraps().then((res) => setAllStraps(Array.isArray(res.data) ? res.data : [])).catch(() => setAllStraps([]));
+    if (!isEditing) return;
+    getWatch(watchToEdit.id)
+      .then((res) => {
+        const full = res.data?.data ?? res.data;
+        setStrapLinks(
+          (full?.straps ?? []).map((s) => ({ id: s.id, is_default: s.is_default, existingWorn: s.worn_image, wornFile: null, wornPreview: null, removeWorn: false }))
+        );
+        setHeadImg((h) => ({ ...h, existing: full?.head_img ?? null }));
+        setStrapsLoaded(true);
+      })
+      .catch(() => setStrapsLoaded(false));
+  }, [isEditing, watchToEdit?.id]);
+
+  const strapById = useMemo(() => Object.fromEntries(allStraps.map((s) => [s.id, s])), [allStraps]);
+  const linkedIds = new Set(strapLinks.map((l) => l.id));
+  const strapResults = allStraps.filter((s) => {
+    const q = strapSearch.trim().toLowerCase();
+    return !q || [s.name, s.description, s.color_name, s.reference, s.material].some((v) => v?.toLowerCase().includes(q));
+  });
+
+  const toggleStrap = (strapId) =>
+    setStrapLinks((links) => {
+      if (links.some((l) => l.id === strapId)) {
+        const next = links.filter((l) => l.id !== strapId);
+        // keep exactly one default
+        if (next.length && !next.some((l) => l.is_default)) next[0] = { ...next[0], is_default: true };
+        return next;
+      }
+      return [...links, { id: strapId, is_default: links.length === 0, existingWorn: null, wornFile: null, wornPreview: null, removeWorn: false }];
+    });
+  const setDefaultStrap = (strapId) => setStrapLinks((links) => links.map((l) => ({ ...l, is_default: l.id === strapId })));
+  const setWornPhoto = async (strapId, file) => {
+    if (!file || !file.type.startsWith("image/")) return;
+    const preview = await readAsDataUrl(file);
+    setStrapLinks((links) => links.map((l) => (l.id === strapId ? { ...l, wornFile: file, wornPreview: preview, removeWorn: false } : l)));
+  };
+  const removeWornPhoto = (strapId) =>
+    setStrapLinks((links) => links.map((l) => (l.id === strapId ? { ...l, wornFile: null, wornPreview: null, removeWorn: Boolean(l.existingWorn) } : l)));
+  const setHeadFile = async (file) => {
+    if (!file || !file.type.startsWith("image/")) return;
+    setHeadImg((h) => ({ ...h, file, preview: null, remove: false }));
+    const preview = await readAsDataUrl(file);
+    setHeadImg((h) => ({ ...h, preview }));
+  };
+
   useEffect(() => {
     Promise.all([
       getCategories(),
@@ -301,6 +359,22 @@ function AddWatch({ onClose, onWatchAdded, onWatchUpdated, watchToEdit = null })
     if (formData.main_img) fd.append("main_img", formData.main_img);
     formData.moreImgs.forEach((file) => fd.append("moreImgs[]", file));
     if (formData.video) fd.append("video", formData.video);
+
+    // Watch without strap
+    if (headImg.file) fd.append("head_img", headImg.file);
+    else if (headImg.remove) fd.append("remove_head_img", "1");
+
+    // Compatible straps (only once they were loaded, see strapsLoaded)
+    if (strapsLoaded) {
+      fd.append("straps_present", "1");
+      strapLinks.forEach((link, i) => {
+        fd.append(`straps[${i}][id]`, link.id);
+        fd.append(`straps[${i}][is_default]`, link.is_default ? "1" : "0");
+        if (link.removeWorn) fd.append(`straps[${i}][remove_worn]`, "1");
+        if (link.wornFile) fd.append(`strap_worn_images[${link.id}]`, link.wornFile);
+      });
+    }
+
     if (isEditing) {
       fd.append("_method", "PUT");
       fd.append("case_materials_present", "1");
@@ -354,6 +428,7 @@ function AddWatch({ onClose, onWatchAdded, onWatchUpdated, watchToEdit = null })
     ["condition", "Condition"],
     ["media", "Photos & video"],
     ["look", "Look"],
+    ["straps", "Straps"],
     ["specs", "Movement & specs"],
     ["features", "Features"],
     ["description", "Description"],
@@ -637,6 +712,110 @@ function AddWatch({ onClose, onWatchAdded, onWatchUpdated, watchToEdit = null })
                   </span>
                 </Field>
               </div>
+            </Section>
+
+            <Section id="straps" title="Straps" subtitle="Optional. The straps this watch can be worn with; customers pick one on the watch page.">
+              {!strapsLoaded ? (
+                <p className="text-sm text-gray-500">Loading this watch's straps…</p>
+              ) : (
+                <div className="space-y-5">
+                  {/* Watch without strap */}
+                  <div className="flex flex-wrap items-start gap-4">
+                    <DropZone accept="image/*" onFiles={([f]) => setHeadFile(f)} className="relative flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden bg-[#f7f7f7]">
+                      {headImg.preview || (headImg.existing && !headImg.remove) ? (
+                        <img src={headImg.preview ?? headImg.existing} alt="Watch without strap" className="h-full w-full object-contain p-2" />
+                      ) : (
+                        <span className="flex flex-col items-center text-gray-400">
+                          <FontAwesomeIcon icon={faCloudArrowUp} className="h-5 w-5" />
+                          <span className="mt-1 text-[10px]">Drop PNG</span>
+                        </span>
+                      )}
+                    </DropZone>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium text-gray-800">Watch without strap</p>
+                      <p className="text-xs text-gray-500">
+                        A PNG with a transparent background (prepare it in Photoroom or Photoshop). Shown next to a strap when there is no "on this strap" photo yet.
+                      </p>
+                      {(headImg.preview || (headImg.existing && !headImg.remove)) && (
+                        <button type="button" onClick={() => setHeadImg((h) => ({ ...h, file: null, preview: null, remove: Boolean(h.existing) }))} className="mt-2 text-xs font-medium text-[#C40D2E] hover:underline">
+                          Remove image
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Strap picker */}
+                  {allStraps.length === 0 ? (
+                    <p className="rounded-lg bg-gray-50 p-3 text-sm text-gray-600">
+                      Your strap library is empty. Add straps in <strong>Dashboard → Straps</strong>, then link them here.
+                    </p>
+                  ) : (
+                    <div>
+                      <div className="mb-2 flex items-center justify-between gap-3">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-gray-600">Compatible straps ({strapLinks.length})</p>
+                        <input value={strapSearch} onChange={(e) => setStrapSearch(e.target.value)} placeholder="Search straps…" className={`${inputClass} max-w-[200px] py-1.5`} />
+                      </div>
+                      <div className="grid max-h-64 grid-cols-3 gap-2 overflow-y-auto pr-1 sm:grid-cols-4 md:grid-cols-6">
+                        {strapResults.map((s) => {
+                          const active = linkedIds.has(s.id);
+                          return (
+                            <button key={s.id} type="button" onClick={() => toggleStrap(s.id)} aria-pressed={active} title={s.description || s.name}
+                              className={`relative overflow-hidden rounded-lg border-2 bg-[#f7f7f7] text-left transition-colors ${active ? "border-[#C40D2E]" : "border-transparent hover:border-gray-300"}`}>
+                              <img src={s.image} alt="" className="aspect-[3/4] w-full object-contain p-2" loading="lazy" />
+                              <span className="block truncate bg-white px-1.5 py-1 text-[10px] font-medium text-gray-700">{s.color_name || s.name}</span>
+                              {active && (
+                                <span className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#C40D2E] text-white">
+                                  <FontAwesomeIcon icon={faCheck} className="h-2.5 w-2.5" />
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Linked straps: default + "on this strap" photo */}
+                  {strapLinks.length > 0 && (
+                    <ul className="divide-y divide-gray-100 rounded-xl border border-gray-200">
+                      {strapLinks.map((link) => {
+                        const s = strapById[link.id];
+                        const worn = link.wornPreview ?? (link.removeWorn ? null : link.existingWorn);
+                        return (
+                          <li key={link.id} className="flex flex-wrap items-center gap-3 p-3">
+                            <img src={s?.image} alt="" className="h-14 w-10 shrink-0 object-contain" />
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-sm font-medium text-gray-900">{s?.name ?? `Strap #${link.id}`}</p>
+                              <p className="truncate text-xs text-gray-500">{s?.description || s?.color_name}</p>
+                              <label className="mt-1 inline-flex cursor-pointer items-center gap-1.5 text-xs text-gray-700">
+                                <input type="radio" name="default_strap" checked={link.is_default} onChange={() => setDefaultStrap(link.id)} style={{ accentColor: "#C40D2E" }} />
+                                Default strap
+                              </label>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <DropZone accept="image/*" onFiles={([f]) => setWornPhoto(link.id, f)} className="flex h-16 w-16 items-center justify-center overflow-hidden bg-[#f7f7f7]">
+                                {worn ? (
+                                  <img src={worn} alt="On this strap" className="h-full w-full object-contain p-1" />
+                                ) : (
+                                  <span className="px-1 text-center text-[9px] leading-tight text-gray-400">Photo on this strap</span>
+                                )}
+                              </DropZone>
+                              {worn && (
+                                <button type="button" onClick={() => removeWornPhoto(link.id)} className="text-gray-400 hover:text-[#C40D2E]" aria-label="Remove photo on this strap" title="Remove photo">
+                                  <FontAwesomeIcon icon={faTrash} className="h-3.5 w-3.5" />
+                                </button>
+                              )}
+                              <button type="button" onClick={() => toggleStrap(link.id)} className="ml-1 rounded-md px-2 py-1 text-xs font-medium text-gray-500 hover:bg-gray-100 hover:text-[#C40D2E]">
+                                Unlink
+                              </button>
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </div>
+              )}
             </Section>
 
             <Section id="specs" title="Movement & specs" subtitle="Optional, but collectors look for these.">

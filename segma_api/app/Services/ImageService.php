@@ -18,6 +18,31 @@ class ImageService
      * @return string The full URL of the image.
      */
 
+    /**
+     * Like uploadAndConvertToWebp, but keeps the image's proportions (fits
+     * inside maxWidth x maxHeight, never stretches or upscales) and keeps
+     * transparency. Used for straps and "watch without strap" PNGs.
+     */
+    public function uploadAndFitWebp(
+        UploadedFile $file,
+        string $folder,
+        int $maxWidth = 1200,
+        int $maxHeight = 1200,
+        int $quality = 90
+    ): string {
+        $filename = Str::uuid() . '.webp';
+        $path = storage_path('app/public/' . $folder);
+        File::ensureDirectoryExists($path);
+
+        $manager = new ImageManager(new Driver());
+        $manager->read($file)
+            ->scaleDown($maxWidth, $maxHeight)
+            ->toWebp($quality)
+            ->save($path . '/' . $filename);
+
+        return $folder . '/' . $filename;
+    }
+
     public function getImagePath(string $path): string
     {
         return asset('storage/' . $path);

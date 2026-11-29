@@ -78,6 +78,16 @@ const cartSlice = createSlice({
       }
       syncCartCookie(state.items);
     },
+    // Change the strap chosen for a watch already in the cart (one line per watch)
+    setItemStrap(state, action) {
+      const { id, strap_id, selected_strap } = action.payload;
+      const item = state.items.find((i) => i.id === id);
+      if (item) {
+        item.strap_id = strap_id ?? null;
+        item.selected_strap = selected_strap ?? null;
+      }
+      syncCartCookie(state.items);
+    },
     clearCart(state) {
       state.items = [];
       state.total = 0;
@@ -119,6 +129,6 @@ const cartSlice = createSlice({
   },
 });
 
-export const { addToCart, removeFromCart, updateQuantity, clearCart } =
+export const { addToCart, removeFromCart, updateQuantity, clearCart, setItemStrap } =
   cartSlice.actions;
 export default cartSlice.reducer;
