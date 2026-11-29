@@ -14,6 +14,7 @@ import "../components/Header.css";
 import segma_logo from "/segma.svg";
 import Header_Link from "./Header_Link";
 import SideMenu from "./SideMenu";
+import { useMediaQuery } from "../hooks/useMediaQuery";
 import Header_IconLink from "./Header_IconLink";
 import Badge from "./Badge";
 import NotificationBell from "./NotificationBell";
@@ -68,10 +69,28 @@ function Header() {
     ? watches.exclusive.slice(0, 4)
     : watches.all.slice(0, 4);
 
+  // Large screens: clicking a suggestion previews its watches in the right panel
+  // instead of leaving for the catalogue
+  const isLargeScreen = useMediaQuery("(min-width: 1024px)");
+  const [activeSuggestion, setActiveSuggestion] = useState(null);
+  const SUGGESTION_PREVIEW_LIMIT = 6;
+  const suggestionTerm = activeSuggestion?.toLowerCase() ?? "";
+  const suggestionMatches = activeSuggestion
+    ? watches.all.filter((w) =>
+        [w.brand, w.title].some(
+          (v) => typeof v === "string" && v.toLowerCase().includes(suggestionTerm)
+        )
+      )
+    : [];
+  const suggestionPreview = suggestionMatches.slice(0, SUGGESTION_PREVIEW_LIMIT);
+  // Known brand → Catalogue brand filter; otherwise a text search
+  const suggestionIsBrand = watches.all.some((w) => w.brand?.toLowerCase() === suggestionTerm);
+
   // Open / close search overlay
   const openSearch = () => {
     setIsSearchOpen(true);
     setSearchQuery("");
+    setActiveSuggestion(null);
     document.body.style.overflow = "hidden";
     setTimeout(() => searchInputRef.current?.focus(), 80);
   };
@@ -88,16 +107,17 @@ function Header() {
     return () => window.removeEventListener("keydown", onKey);
   }, [isSearchOpen]);
 
-  // Fetch watches when query starts
+  // Fetch all watches when the search opens (Featured needs them on pages that
+  // did not load any), when a query starts, or when a suggestion is previewed
   useEffect(() => {
-    if (!hasQuery || watches.all.length || searchWatchesRequested.current) return;
+    if ((!isSearchOpen && !hasQuery && !activeSuggestion) || watches.all.length || searchWatchesRequested.current) return;
     searchWatchesRequested.current = true;
     setIsLoadingSuggestions(true);
     allWatchesFetched()
       .unwrap()
       .catch(() => { searchWatchesRequested.current = false; })
       .finally(() => setIsLoadingSuggestions(false));
-  }, [hasQuery, allWatchesFetched, watches.all.length]);
+  }, [isSearchOpen, hasQuery, activeSuggestion, allWatchesFetched, watches.all.length]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -112,8 +132,20 @@ function Header() {
   };
 
   const handleSuggestionClick = (term) => {
+    if (isLargeScreen) {
+      // Preview in the right panel; clicking the active one again goes back to Featured
+      setActiveSuggestion((current) => (current === term ? null : term));
+      return;
+    }
     closeSearch();
     navigate(`/catalogue?search=${encodeURIComponent(term)}`);
+  };
+
+  const handleSuggestionShowMore = () => {
+    if (!activeSuggestion) return;
+    const param = suggestionIsBrand ? "brand" : "search";
+    closeSearch();
+    navigate(`/catalogue?${param}=${encodeURIComponent(activeSuggestion)}`);
   };
 
   const toggleSidebar = () => {
@@ -302,20 +334,93 @@ function Header() {
                       Suggestions
                     </p>
                     <ul className="space-y-1">
-                      {SUGGESTIONS.map((term) => (
-                        <li key={term}>
-                          <button
-                            onClick={() => handleSuggestionClick(term)}
-                            className="w-full text-left py-2 text-sm text-gray-600 hover:text-[#C40D2E] transition-colors"
-                          >
-                            {term}
-                          </button>
-                        </li>
-                      ))}
+                      {SUGGESTIONS.map((term) => {
+                        const active = isLargeScreen && activeSuggestion === term;
+                        return (
+                          <li key={term}>
+                            <button
+                              onClick={() => handleSuggestionClick(term)}
+                              aria-pressed={isLargeScreen ? active : undefined}
+                              className={`w-full text-left py-2 text-sm transition-colors flex items-center gap-2 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C40D2E]/30 ${
+                                active ? "text-[#C40D2E] font-semibold" : "text-gray-600 hover:text-[#C40D2E]"
+                              }`}
+                            >
+                              <span className={`h-px bg-[#C40D2E] transition-all ${active ? "w-4" : "w-0"}`} />
+                              {term}
+                            </button>
+                          </li>
+                        );
+                      })}
                     </ul>
                   </div>
 
-                  {/* Right — Featured watches */}
+                  {/* Right — suggestion preview (large screens) or Featured watches */}
+                  {isLargeScreen && activeSuggestion ? (
+                    <div className="flex-1 px-10 py-8 flex flex-col">
+                      <div className="flex items-baseline justify-between mb-6">
+                        <p className="text-[11px] font-semibold tracking-[3px] uppercase text-gray-800">
+                          {activeSuggestion}
+                          {suggestionMatches.length > 0 && (
+                            <span className="ml-2 text-gray-400">({suggestionMatches.length})</span>
+                          )}
+                        </p>
+                        <button
+                          onClick={() => setActiveSuggestion(null)}
+                          className="text-[11px] font-semibold tracking-[2px] uppercase text-gray-400 hover:text-[#C40D2E] transition-colors"
+                        >
+                          ← Featured
+                        </button>
+                      </div>
+
+                      {watches.all.length === 0 ? (
+                        <p className="text-sm text-gray-400">Loading…</p>
+                      ) : suggestionPreview.length === 0 ? (
+                        <p className="text-sm text-gray-400">No {activeSuggestion} watches yet.</p>
+                      ) : (
+                        // Same grid and card size as "Featured": 4 per row
+                        <div className="grid grid-cols-4 gap-4">
+                          {suggestionPreview.map((watch) => (
+                            <button
+                              key={watch.id}
+                              onClick={() => handleWatchClick(watch)}
+                              className="text-left group"
+                            >
+                              <div className="aspect-square bg-gray-50 rounded-lg overflow-hidden mb-3">
+                                {watch.main_img ? (
+                                  <img
+                                    src={watch.main_img}
+                                    alt={watch.title}
+                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                  />
+                                ) : (
+                                  <div className="w-full h-full bg-gray-100" />
+                                )}
+                              </div>
+                              <p className="text-xs font-semibold text-gray-800 leading-snug line-clamp-2 group-hover:text-[#C40D2E] transition-colors">
+                                {watch.title}
+                              </p>
+                              {watch.brand && (
+                                <p className="text-[11px] text-gray-400 mt-0.5">{watch.brand}</p>
+                              )}
+                              <p className="text-xs text-[#C40D2E] font-medium mt-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                Details →
+                              </p>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* Bottom centre: open the full list in the catalogue */}
+                      <div className="mt-auto pt-8 flex justify-center">
+                        <button
+                          onClick={handleSuggestionShowMore}
+                          className="inline-flex items-center gap-2 rounded-full border border-gray-300 px-6 py-2.5 text-xs font-semibold tracking-[2px] uppercase text-gray-700 hover:border-[#C40D2E] hover:text-[#C40D2E] transition-colors"
+                        >
+                          Show more <FontAwesomeIcon icon={faArrowRight} className="w-2.5 h-2.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
                   <div className="flex-1 px-6 md:px-10 py-8">
                     <p className="text-[11px] font-semibold tracking-[3px] uppercase text-gray-400 mb-6">
                       Featured
@@ -355,6 +460,7 @@ function Header() {
                       </div>
                     )}
                   </div>
+                  )}
                 </div>
               ) : (
                 /* ── Results ── */
