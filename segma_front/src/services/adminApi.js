@@ -12,10 +12,17 @@ export const updateOrderFulfillment = (orderId, fulfillmentStatus) =>
   api.patch(`/api/admin/orders/${orderId}/fulfillment`, {
     fulfillment_status: fulfillmentStatus,
   });
-export const createAdminCategory = (name) =>
-  api.post("/api/admin/categories", { name });
+// Categories are watch collections; brandId links a collection to its brand.
+export const createAdminCategory = (name, brandId = null) =>
+  api.post("/api/admin/categories", { name, brand_id: brandId });
+export const updateAdminCategoryBrand = (categoryId, brandId) =>
+  api.patch(`/api/admin/categories/${categoryId}`, { brand_id: brandId });
 export const deleteAdminCategory = (categoryId) =>
   api.delete(`/api/admin/categories/${categoryId}`);
+export const createAdminBrand = (name) =>
+  api.post("/api/admin/brands", { name });
+export const deleteAdminBrand = (brandId) =>
+  api.delete(`/api/admin/brands/${brandId}`);
 export const createAdminCaseMaterial = (material) =>
   api.post("/api/admin/case-materials", material, {
     headers: { "Content-Type": undefined },

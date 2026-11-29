@@ -102,6 +102,12 @@ class WatchController extends Controller
         return WatchResource::collection($query->paginate($limit));
     }
 
+    /** Brand name of a collection (category), or null if it has none. */
+    private function brandOfCollection($categoryId): ?string
+    {
+        return Category::with('brand:id,name')->find($categoryId)?->brand?->name;
+    }
+
     private function applyListFilters(Builder $query, array $filters): void
     {
         if (!empty($filters['search'])) {
@@ -281,9 +287,12 @@ class WatchController extends Controller
             );
         }
 
-        // Handle category update
+        // Handle category (collection) update; the watch takes the collection's brand
         if ($request->has('catalogue')) {
             $watch->categories()->sync([$request->input('catalogue')]);
+            if ($brand = $this->brandOfCollection($request->input('catalogue'))) {
+                $watch->update(['brand' => $brand]);
+            }
         }
 
         // Handle additional images
@@ -429,6 +438,8 @@ class WatchController extends Controller
                 'dial_color' => $request->input('dial_color'),
                 'gender' => $request->input('gender'),
                 'main_img' => $attributes['main_img'],
+                // Brand comes from the chosen collection (e.g. Seamaster → Omega)
+                'brand' => $this->brandOfCollection($request->input('catalogue')),
             ]);
 
             // Handle technical data

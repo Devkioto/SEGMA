@@ -5,6 +5,7 @@ import { useWatch } from "../hooks/useWatch";
 import { formatCurrency } from "../utils/cartUtils";
 import { getCaseMaterials } from "../services/CaseMaterialsApi";
 import { getCategories } from "../services/CategorieApi";
+import { getBrands } from "../services/BrandApi";
 import ChatBox from "../components/ChatBox";
 import Header from "../components/Header";
 import PageMeta from "../components/PageMeta";
@@ -22,6 +23,7 @@ function Catalogue() {
 
   const [filters, setFilters] = useState({
     priceRange: [0, 50000],
+    brand: searchParams.get("brand") ?? "", // e.g. /catalogue?brand=Omega
     case_materials: "",
     color: "",
     gender: "",
@@ -32,6 +34,31 @@ function Catalogue() {
 
   const [materials, setMaterials] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [brands, setBrands] = useState([]);
+
+  // Collections shown in the filter: the selected brand's, or all of them
+  const selectedBrand = brands.find((b) => b.name === filters.brand);
+  const visibleCollections = selectedBrand
+    ? categories.filter((c) => c.brand_id === selectedBrand.id)
+    : categories;
+
+  // Keep the Brand filter in sync with ?brand= (e.g. side-menu brand links)
+  const brandParam = searchParams.get("brand") ?? "";
+  useEffect(() => {
+    setFilters((prev) => (prev.brand === brandParam ? prev : { ...prev, brand: brandParam, catalogue: "" }));
+  }, [brandParam]);
+
+  // Picking a brand toggles it and clears a collection that belongs to another brand
+  const handleBrandChange = (brandName) => {
+    setFilters((prev) => {
+      const brand = prev.brand === brandName ? "" : brandName;
+      const brandObj = brands.find((b) => b.name === brand);
+      const keepCollection =
+        !brand ||
+        categories.some((c) => String(c.id) === String(prev.catalogue) && c.brand_id === brandObj?.id);
+      return { ...prev, brand, catalogue: keepCollection ? prev.catalogue : "" };
+    });
+  };
 
   const dialColors = [
     { name: "White", hex: "#FFFFFF" },
@@ -86,8 +113,12 @@ function Catalogue() {
     allWatchesFetched();
     const fetchFilterData = async () => {
       try {
-        const resMaterials = await getCaseMaterials();
-        const resCategories = await getCategories();
+        const [resMaterials, resCategories, resBrands] = await Promise.all([
+          getCaseMaterials(),
+          getCategories(),
+          getBrands().catch(() => ({ data: [] })),
+        ]);
+        setBrands(Array.isArray(resBrands.data) ? resBrands.data : []);
         setMaterials(
           resMaterials.data.map((material) => {
             return {
@@ -128,6 +159,9 @@ function Catalogue() {
               parseInt(material.id) === parseInt(filters.case_materials)
           )
         : true;
+      const brandMatch = filters.brand
+        ? watch.brand?.toLowerCase() === filters.brand.toLowerCase()
+        : true;
       const catalogueMatch = filters.catalogue
         ? watch.categories?.some(
             (category) => category.id === Number(filters.catalogue)
@@ -148,6 +182,7 @@ function Catalogue() {
         genderMatch &&
         colorMatch &&
         caseMatch &&
+        brandMatch &&
         catalogueMatch &&
         dialColorMatch &&
         sizeMatch &&
@@ -310,12 +345,37 @@ function Catalogue() {
             </motion.div>
           </motion.div>
 
-          {/* Catalogue Filter with Animation */}
+          {/* Brand Filter */}
+          {brands.length > 0 && (
+            <motion.div className="mb-4" variants={itemVariants}>
+              <label className="block text-sm font-bold pb-2">Brand</label>
+              <motion.div className="grid grid-cols-2 gap-2">
+                {brands.map((brand) => (
+                  <motion.button
+                    key={brand.id}
+                    type="button"
+                    onClick={() => handleBrandChange(brand.name)}
+                    aria-pressed={filters.brand === brand.name}
+                    className={`px-1 py-1 text-sm ${
+                      filters.brand === brand.name ? "bg-[#C40D2E] text-white" : "bg-white"
+                    }`}
+                    variants={buttonVariants}
+                    whileHover="hover"
+                    whileTap="tap">
+                    {brand.name}
+                  </motion.button>
+                ))}
+              </motion.div>
+            </motion.div>
+          )}
+
+          {/* Collection Filter (only the selected brand's collections) */}
           <motion.div className="mb-4" variants={itemVariants}>
-            <label className="block text-sm font-bold pb-2">Catalogue</label>
+            <label className="block text-sm font-bold pb-2">
+              {filters.brand ? `${filters.brand} collections` : "Collection"}
+            </label>
             <motion.div className="grid grid-cols-2 gap-2">
-              {/* attempt change */}
-              {categories.map((catalogue) => (
+              {visibleCollections.map((catalogue) => (
                 <motion.button
                   key={catalogue.id}
                   type="button"
@@ -330,11 +390,12 @@ function Catalogue() {
                   variants={buttonVariants}
                   whileHover="hover"
                   whileTap="tap">
-                  {catalogue.name
-                    .replace(/([A-Z])/g, " $1")
-                    .replace(/^./, (str) => str.toUpperCase())}
+                  {catalogue.name}
                 </motion.button>
               ))}
+              {visibleCollections.length === 0 && (
+                <p className="col-span-2 text-xs text-gray-500">No collections for this brand yet.</p>
+              )}
             </motion.div>
           </motion.div>
 

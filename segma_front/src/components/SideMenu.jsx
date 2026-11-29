@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -24,6 +24,7 @@ import { useUser } from "../hooks/useUser";
 import { useCart } from "../hooks/useCart";
 import { useAuction } from "../hooks/useAuction";
 import { logout } from "../services/authApi";
+import { getBrands } from "../services/BrandApi";
 
 const EXPLORE = [
   { label: "Home", to: "/", icon: faHouse },
@@ -89,6 +90,22 @@ function SideMenu({ isOpen, onClose, menuRef }) {
   const { auctions } = useAuction();
   const { pathname } = useLocation();
   const navigate = useNavigate();
+
+  // Real brands from the API (fallback: a static list)
+  const [brands, setBrands] = useState(BRANDS);
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    let active = true;
+    getBrands()
+      .then((res) => {
+        const names = (Array.isArray(res.data) ? res.data : []).map((b) => b.name);
+        if (active && names.length) setBrands(names);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isOpen]);
 
   const liveCount = (auctions ?? []).filter((a) => a.stream_status === "live").length;
   const cartCount = items?.length ?? 0;
@@ -260,12 +277,12 @@ function SideMenu({ isOpen, onClose, menuRef }) {
 
               {/* Popular brands */}
               <motion.div variants={itemVariants}>
-                <SectionTitle>Popular brands</SectionTitle>
+                <SectionTitle>Brands</SectionTitle>
                 <div className="flex flex-wrap gap-2 px-3">
-                  {BRANDS.map((brand) => (
+                  {brands.map((brand) => (
                     <Link
                       key={brand}
-                      to={`/catalogue?search=${encodeURIComponent(brand)}`}
+                      to={`/catalogue?brand=${encodeURIComponent(brand)}`}
                       onClick={onClose}
                       className="rounded-full border border-gray-200 px-3 py-1 text-xs text-gray-600 hover:border-[#C40D2E] hover:text-[#C40D2E] transition-colors">
                       {brand}

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BrandController;
 use App\Http\Controllers\CaseMaterialController;
 use App\Http\Controllers\CategorieController;
 use App\Http\Controllers\OrderController;
@@ -67,6 +68,7 @@ Route::get('/ask/status', [AIController::class, 'status']);
 Route::post('/ask', [AIController::class, 'ask'])->middleware('throttle:30,1');
 Route::post('/cart/verify', [CartController::class, 'verify']);
 Route::get('categories', [CategorieController::class, 'index']);
+Route::get('brands', [BrandController::class, 'index']);
 Route::get('case_materials', [CaseMaterialController::class, 'index']);
 Route::get('auctions', [AuctionController::class, 'index']);
 Route::get('auctions/top', [AuctionController::class, 'top_auctions']);
@@ -96,6 +98,9 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::patch('admin/orders/{order}/fulfillment', [OrderController::class, 'updateFulfillment']);
         Route::post('admin/categories', [CategorieController::class, 'store']);
         Route::delete('admin/categories/{category}', [CategorieController::class, 'destroy']);
+        Route::patch('admin/categories/{category}', [CategorieController::class, 'update']);
+        Route::post('admin/brands', [BrandController::class, 'store']);
+        Route::delete('admin/brands/{brand}', [BrandController::class, 'destroy']);
         Route::post('admin/case-materials', [CaseMaterialController::class, 'store']);
         Route::delete('admin/case-materials/{caseMaterial}', [CaseMaterialController::class, 'destroy']);
         Route::get('admin/posts', [PostController::class, 'adminIndex']);

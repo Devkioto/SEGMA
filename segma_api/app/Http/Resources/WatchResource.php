@@ -19,6 +19,7 @@ class WatchResource extends JsonResource
             'id' => $this->id,
             'title' => $this->title,
             'subtitle' => $this->subTitle,
+            'brand' => $this->brand,
             'price' => $this->price,
             'review' => $this->review,
             'color' => $this->color,

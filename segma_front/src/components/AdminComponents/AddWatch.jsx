@@ -4,6 +4,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faX } from "@fortawesome/free-solid-svg-icons";
 import { getCaseMaterials } from "../../services/CaseMaterialsApi";
 import { getCategories } from "../../services/CategorieApi";
+import { getBrands } from "../../services/BrandApi";
 import { motion } from "framer-motion";
 
 const createInitialFormData = (watch = null) => ({
@@ -42,17 +43,20 @@ const createInitialFormData = (watch = null) => ({
 function AddWatch({ onClose, onWatchAdded, onWatchUpdated, watchToEdit = null }) {
   const isEditing = Boolean(watchToEdit);
   const [categories, setCategories] = useState([]);
+  const [brands, setBrands] = useState([]);
   const [caseMaterials, setCaseMaterials] = useState([]);
   const [isSaving, setIsSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [categoriesRes, caseMaterialsRes] = await Promise.all([
+        const [categoriesRes, caseMaterialsRes, brandsRes] = await Promise.all([
           getCategories(),
           getCaseMaterials(),
+          getBrands().catch(() => ({ data: [] })),
         ]);
         setCategories(categoriesRes.data);
+        setBrands(Array.isArray(brandsRes.data) ? brandsRes.data : []);
         setCaseMaterials(caseMaterialsRes.data);
       } catch (error) {
         console.error("Failed to fetch categories or case materials", error);
@@ -62,6 +66,34 @@ function AddWatch({ onClose, onWatchAdded, onWatchUpdated, watchToEdit = null })
   }, []);
 
   const [formData, setFormData] = useState(() => createInitialFormData(watchToEdit));
+
+  // Brand picker: UI-only, narrows the collection list
+  const [selectedBrandId, setSelectedBrandId] = useState("");
+  const [brandTouched, setBrandTouched] = useState(false);
+
+  // When editing, preselect the brand of the watch's current collection
+  useEffect(() => {
+    if (brandTouched || !formData.catalogue) return;
+    const current = categories.find((c) => String(c.id) === String(formData.catalogue));
+    if (current?.brand_id) setSelectedBrandId(String(current.brand_id));
+  }, [categories, formData.catalogue, brandTouched]);
+
+  const collectionOptions = selectedBrandId
+    ? categories.filter((c) => String(c.brand_id) === selectedBrandId)
+    : categories;
+
+  const handleBrandSelect = (e) => {
+    const brandId = e.target.value;
+    setBrandTouched(true);
+    setSelectedBrandId(brandId);
+    // Clear the collection if it belongs to another brand
+    setFormData((prev) => {
+      const current = categories.find((c) => String(c.id) === String(prev.catalogue));
+      return brandId && current && String(current.brand_id) !== brandId
+        ? { ...prev, catalogue: "" }
+        : prev;
+    });
+  };
 
   const [previewImage, setPreviewImage] = useState(watchToEdit?.main_img ?? null);
   const [previewMoreImages, setPreviewMoreImages] = useState([]);
@@ -401,10 +433,28 @@ function AddWatch({ onClose, onWatchAdded, onWatchUpdated, watchToEdit = null })
           </div>
         </div>
 
-        {/* Catalogue Dropdown */}
+        {/* Brand (narrows the collection list; the watch takes its collection's brand) */}
         <div>
           <label className="block text-sm font-semibold text-gray-700 mb-2">
-            Catalogue
+            Brand
+          </label>
+          <select
+            value={selectedBrandId}
+            onChange={handleBrandSelect}
+            className="input border p-2 rounded w-full">
+            <option value="">All brands</option>
+            {brands.map((brand) => (
+              <option key={brand.id} value={brand.id}>
+                {brand.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Collection Dropdown */}
+        <div>
+          <label className="block text-sm font-semibold text-gray-700 mb-2">
+            Collection
           </label>
           <select
             name="catalogue"
@@ -412,14 +462,19 @@ function AddWatch({ onClose, onWatchAdded, onWatchUpdated, watchToEdit = null })
             onChange={handleChange}
             className="input border p-2 rounded w-full"
             required>
-            {/* ["constellation", "seamaster", "speedmaster", "De ville", "Astronomia regulator", "Jacob&co", "Rolex"] */}
-            <option value="">Select Catalogue</option>
-            {categories.map((option) => (
+            <option value="">Select collection</option>
+            {collectionOptions.map((option) => (
               <option key={option.id} value={option.id}>
                 {option.name}
+                {!selectedBrandId && option.brand ? ` (${option.brand})` : ""}
               </option>
             ))}
           </select>
+          {selectedBrandId && collectionOptions.length === 0 && (
+            <p className="mt-1 text-xs text-gray-500">
+              This brand has no collections yet. Add one in Catalogue options.
+            </p>
+          )}
         </div>
 
         {/* Size */}
