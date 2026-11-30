@@ -32,7 +32,8 @@ class UserController extends Controller
         ]);
         $limit = (int)($filters['limit'] ?? 50);
         $users = User::query()
-            ->select('id', 'first_name', 'last_name', 'email', 'profile_img', 'google_id', 'facebook_id', 'is_pro', 'created_at')
+            ->select('id', 'first_name', 'last_name', 'email', 'profile_img', 'google_id', 'facebook_id', 'is_pro', 'bidding_limit', 'created_at')
+            ->with('latestIdentityVerification')
             ->when($filters['search'] ?? null, function ($query, $search) {
                 $query->where(function ($searchQuery) use ($search) {
                     $searchQuery
@@ -47,6 +48,11 @@ class UserController extends Controller
             ->latest()
             ->paginate($limit)
             ->withQueryString();
+        $users->getCollection()->transform(function (User $u) {
+            $u->setAttribute('identity_status', $u->latestIdentityVerification?->status ?? 'none');
+            $u->unsetRelation('latestIdentityVerification');
+            return $u;
+        });
         return response()->json($users);
     }
 
@@ -131,8 +137,47 @@ class UserController extends Controller
         ]);
     }
 
+    /**
+     * Admin: the most this user may bid on one auction (null = cannot bid yet).
+     */
+    public function setBiddingLimit(Request $request, User $user, NotificationService $notifications, AdminActivityLogger $activityLogger)
+    {
+        $validated = $request->validate(['bidding_limit' => 'present|nullable|numeric|min:0|max:9999999999']);
+        $limit = $validated['bidding_limit'] === null ? null : round((float) $validated['bidding_limit'], 2);
+
+        $user->forceFill(['bidding_limit' => $limit])->save();
+
+        $notifications->send(
+            $user->id,
+            'identity_update',
+            'Bidding limit updated',
+            $limit ? 'You can now bid up to $' . number_format($limit, 2) . ' per auction.' : 'Your bidding limit was removed. Contact SEGMA for details.',
+            ['bidding_limit' => $limit]
+        );
+
+        $name = trim($user->first_name . ' ' . $user->last_name) ?: $user->email;
+        $activityLogger->record(
+            $request->user(),
+            'user.bidding_limit',
+            'user',
+            (int) $user->id,
+            $name,
+            $limit ? "Set the bidding limit of {$name} to $" . number_format($limit, 2) . '.' : "Removed the bidding limit of {$name}."
+        );
+
+        return response()->json([
+            'message' => 'Bidding limit saved.',
+            'user' => ['id' => $user->id, 'bidding_limit' => $limit],
+        ]);
+    }
+
     public function destroy(User $user)
     {
+        // Identity documents are private files: remove them with the account
+        foreach ($user->identityVerifications as $verification) {
+            $verification->deleteFiles();
+        }
+
 
         if ($user->profile_img) {
             $this->imageService->deleteOldImage($user->profile_img);

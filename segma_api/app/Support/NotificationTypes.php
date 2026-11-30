@@ -52,6 +52,25 @@ final class NotificationTypes
             'essential' => true,
             'admin_only' => true, // hidden from other users' settings
         ],
+        'bid_cancelled' => [
+            'label' => 'Cancelled bids',
+            'description' => 'SEGMA cancelled one of your bids.',
+            'group' => 'Auctions',
+            'essential' => true,
+        ],
+        'identity_update' => [
+            'label' => 'Identity verification',
+            'description' => 'Your ID check was approved or needs to be sent again.',
+            'group' => 'Orders & account',
+            'essential' => true,
+        ],
+        'identity_submitted' => [
+            'label' => 'New identity checks (admin)',
+            'description' => 'A user sent their ID card or passport for review.',
+            'group' => 'Orders & account',
+            'essential' => true,
+            'admin_only' => true,
+        ],
         'pro_activated' => [
             'label' => 'Membership & billing',
             'description' => 'Changes to your SEGMA Pro membership.',

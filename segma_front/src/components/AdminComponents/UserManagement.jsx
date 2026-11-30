@@ -246,8 +246,9 @@ function UserManagement() {
             user={selectedUser}
             onClose={() => setSelectedUser(null)}
             onUserChange={(updated) => {
-              setUsers((list) => list.map((u) => (u.id === updated.id ? { ...u, is_pro: updated.is_pro } : u)));
-              setSelectedUser((current) => (current ? { ...current, is_pro: updated.is_pro } : current));
+              const patch = { is_pro: updated.is_pro, bidding_limit: updated.bidding_limit ?? null };
+              setUsers((list) => list.map((u) => (u.id === updated.id ? { ...u, ...patch } : u)));
+              setSelectedUser((current) => (current ? { ...current, ...patch } : current));
             }}
           />
         )}

@@ -37,6 +37,7 @@ const ProfileFavorites = React.lazy(() => import("./components/ProfileComponents
 const ProfileServices = React.lazy(() => import("./components/ProfileComponents/ProfileServices"));
 const ProfilePosts = React.lazy(() => import("./components/ProfileComponents/ProfilePosts"));
 const ProfileNotifications = React.lazy(() => import("./components/ProfileComponents/ProfileNotifications"));
+const ProfileIdentity = React.lazy(() => import("./components/ProfileComponents/ProfileIdentity"));
 const PaymentPage = React.lazy(() => import("./components/PaymentComponents/PaymentPage"));
 
 function App() {
@@ -143,6 +144,14 @@ function App() {
                 element={
                   <ProtectedRoute>
                     <ProfileNotifications />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/verification"
+                element={
+                  <ProtectedRoute>
+                    <ProfileIdentity />
                   </ProtectedRoute>
                 }
               />

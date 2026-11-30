@@ -28,6 +28,7 @@ class AuctionResource extends JsonResource
             'starting_bid' => $this->starting_bid,
             'min_bid_increment' => $this->min_bid_increment,
             'number_of_bids' => $this->number_of_bids,
+            'max_raise' => $this->resource->maxRaise(),
             'background_image_url' => $this->background_image_url,
             'start_at'=> $this->start_at,
             'ends_at' => $this->ends_at,

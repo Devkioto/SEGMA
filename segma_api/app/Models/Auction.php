@@ -50,4 +50,20 @@ class Auction extends Model
     {
         return $this->hasMany(Message::class);
     }
+
+    public function bids()
+    {
+        return $this->hasMany(Bid::class);
+    }
+
+    /**
+     * The most one single bid may raise the price: 20 minimum increments or half
+     * the current price, whichever is bigger. Stops absurd jumps like +$1,000,000
+     * (and typing an extra zero by mistake).
+     */
+    public function maxRaise(): float
+    {
+        $increment = max((float) $this->min_bid_increment, 1.0);
+        return round(max($increment * 20, (float) $this->current_bid * 0.5), 2);
+    }
 }

@@ -24,6 +24,9 @@ class UserResource extends JsonResource
             'email' => $this->email,
             'avatar' => $this->profile_img_url,
             'is_pro' => $this->is_pro,
+            'bidding_limit' => $this->bidding_limit !== null ? (float) $this->bidding_limit : null,
+            'identity_status' => $this->resource->identityStatus(),
+            'identity_verified' => $this->resource->isIdentityVerified(),
             'is_admin' => \App\Models\Admin::where('email', $this->email)->exists(),
             'posts' => $this->posts,
         ];

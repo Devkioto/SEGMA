@@ -33,5 +33,9 @@ export const setAuctionVisibility = (auctionId, visible) =>
   api.patch(`/api/admin/auctions/${auctionId}/visibility`, { visible });
 export const deleteAuction = (auctionId) =>
   api.delete(`/api/admin/auctions/${auctionId}`);
+// Admin: every bid of an auction, and cancelling a fake one (reason required)
+export const getAuctionBids = (auctionId) => api.get(`/api/admin/auctions/${auctionId}/bids`);
+export const cancelAuctionBid = (auctionId, bidId, reason) =>
+  api.post(`/api/admin/auctions/${auctionId}/bids/${bidId}/cancel`, { reason });
 export const endAuction = (auctionId) =>
   api.post(`/api/auctions/${auctionId}/end`);

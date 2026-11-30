@@ -21,6 +21,7 @@ use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\HealthController;
+use App\Http\Controllers\IdentityVerificationController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\NotificationController;
@@ -81,6 +82,8 @@ Route::post('/stripe/webhook', [PaymentController::class, 'handleWebhook']);
 
 Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::post('auctions/{id}/bid', [AuctionController::class, 'bid']);
+    Route::get('identity-verification', [IdentityVerificationController::class, 'mine']);
+    Route::post('identity-verification', [IdentityVerificationController::class, 'store'])->middleware('throttle:5,60');
     Route::get('auctions/{id}', [AuctionController::class, 'show']);
     Route::get('/auctions/{auction}/messages', [MessageController::class, 'index']);
     Route::post('/messages', [MessageController::class, 'store']);
@@ -121,6 +124,14 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::patch('admin/auctions/{id}', [AuctionController::class, 'adminUpdate']); // send as POST + _method=PATCH for files
         Route::patch('admin/auctions/{id}/visibility', [AuctionController::class, 'setVisibility']);
         Route::delete('admin/auctions/{id}', [AuctionController::class, 'destroy']);
+        Route::get('admin/auctions/{id}/bids', [AuctionController::class, 'adminBids']);
+        Route::post('admin/auctions/{id}/bids/{bid}/cancel', [AuctionController::class, 'cancelBid']);
+        Route::patch('admin/users/{user}/bidding-limit', [UserController::class, 'setBiddingLimit']);
+        Route::get('admin/identity-verifications', [IdentityVerificationController::class, 'adminIndex']);
+        Route::get('admin/identity-verifications/{verification}', [IdentityVerificationController::class, 'adminShow']);
+        Route::get('admin/identity-verifications/{verification}/document/{file}', [IdentityVerificationController::class, 'document'])
+            ->whereIn('file', ['front', 'back', 'selfie']);
+        Route::patch('admin/identity-verifications/{verification}', [IdentityVerificationController::class, 'review']);
     });
     Route::post('/posts', [PostController::class, 'store']);
     Route::post('/posts/{post}/like', [PostController::class, 'like']);

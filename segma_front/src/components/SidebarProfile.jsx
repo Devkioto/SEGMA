@@ -55,6 +55,7 @@ function SidebarProfile({ isOpen = false, onClose = () => {} }) {
           <NavItem icon="headphones" label="Services" to="/services" onClick={handleNavClick} />
           <NavItem icon="post" label="My Posts" to="/Post" onClick={handleNavClick} />
           <NavItem icon="bell" label="Notifications" to="/notifications" onClick={handleNavClick} />
+          <NavItem icon="user" label="Identity Verification" to="/verification" onClick={handleNavClick} />
           {user?.is_admin && (
             <NavItem icon="admin" label="Admin Dashboard" to="/dashboard" onClick={handleNavClick} />
           )}

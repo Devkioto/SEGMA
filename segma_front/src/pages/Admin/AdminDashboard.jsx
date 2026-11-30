@@ -11,6 +11,7 @@ import {
   faComments,
   faClipboardList,
   faLink,
+  faIdCard,
 } from "@fortawesome/free-solid-svg-icons";
 import StrapManagement from "../../components/AdminComponents/StrapManagement";
 import Layout from "../../components/Layout";
@@ -23,6 +24,7 @@ import OrderManagement from "../../components/AdminComponents/OrderManagement";
 import CatalogueOptionsManagement from "../../components/AdminComponents/CatalogueOptionsManagement";
 import CommunityModeration from "../../components/AdminComponents/CommunityModeration";
 import AdminActivityLog from "../../components/AdminComponents/AdminActivityLog";
+import IdentityVerifications from "../../components/AdminComponents/IdentityVerifications";
 import "./AdminDashboard.css";
 
 function AdminDashboard() {
@@ -74,6 +76,11 @@ function AdminDashboard() {
       label: "Users",
       icon: faUsers,
       component: <UserManagement />,
+    },
+    verifications: {
+      label: "Verifications",
+      icon: faIdCard,
+      component: <IdentityVerifications />,
     },
   };
 

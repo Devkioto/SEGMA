@@ -11,6 +11,9 @@ export const NOTIFICATION_ICONS = {
   order_updated: "📦",
   pro_activated: "⭐",
   pro_revoked: "⭐",
+  bid_cancelled: "🚫",
+  identity_update: "🪪",
+  identity_submitted: "🪪", // admin: a user sent their ID
 };
 
 export const notificationIcon = (type) => NOTIFICATION_ICONS[type] ?? "🔔";
@@ -19,7 +22,8 @@ export const notificationIcon = (type) => NOTIFICATION_ICONS[type] ?? "🔔";
 export const notificationRoute = (notification) => {
   const data = notification?.data ?? {};
   // Admin auction results open the dashboard (Auctions → Manage shows the winner)
-  if (notification?.type === "auction_result") return "/dashboard";
+  if (notification?.type === "auction_result" || notification?.type === "identity_submitted") return "/dashboard";
+  if (notification?.type === "identity_update") return "/verification";
   if (data.auction_id) return `/auctions/${data.auction_id}`;
   if (data.order_id) return "/orders";
   if (data.post_id) return "/community";

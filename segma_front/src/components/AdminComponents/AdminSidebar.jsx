@@ -11,6 +11,7 @@ import {
   faComments,
   faClipboardList,
   faLink,
+  faIdCard,
 } from "@fortawesome/free-solid-svg-icons";
 import { useNavigate } from "react-router-dom";
 import { useUser } from "../../hooks/useUser";
@@ -30,6 +31,7 @@ function AdminSidebar({ activeSection, setActiveSection, isOpen = false, onClose
     { id: "community", label: "Community", icon: faComments },
     { id: "activity", label: "Activity Log", icon: faClipboardList },
     { id: "users", label: "Users", icon: faUsers },
+    { id: "verifications", label: "Verifications", icon: faIdCard },
   ];
 
   const handleLogout = () => {

@@ -5,6 +5,10 @@ export const getUser = () => api.get("/api/user");
 export const setUserPro = (userId, isPro) =>
   api.patch(`/api/admin/users/${userId}/pro`, { is_pro: isPro });
 
+// Admin: the most a user may bid on one auction (null = cannot bid yet)
+export const setUserBiddingLimit = (userId, biddingLimit) =>
+  api.patch(`/api/admin/users/${userId}/bidding-limit`, { bidding_limit: biddingLimit });
+
 export const getUsers = (params = {}) => {
   const query = new URLSearchParams(
     Object.entries(params).filter(([, value]) => value !== "" && value != null)

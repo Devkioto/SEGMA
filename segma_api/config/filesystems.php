@@ -30,6 +30,17 @@ return [
 
     'disks' => [
 
+        // Identity documents (ID card / passport / selfie). Files are encrypted
+        // and never served publicly; only admins can view them through the API.
+        'identity' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/identity'),
+            'serve' => false,
+            'visibility' => 'private',
+            'throw' => true,
+            'report' => false,
+        ],
+
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),

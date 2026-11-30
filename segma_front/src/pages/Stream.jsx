@@ -4,7 +4,7 @@ import Layout from "../components/Layout";
 import PageMeta from "../components/PageMeta";
 import Stream_Info from "../components/Stream_Info";
 import Stream_Message from "../components/Stream_Message";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { useAuction } from "../hooks/useAuction";
 import { formatCurrency } from "../utils/cartUtils";
 import { useAuctionTimer } from "../hooks/useAuctionTimer";
@@ -40,12 +40,29 @@ const Stream = () => {
   const isHighestBidder =
     auction?.winner?.id === authUser?.id || auction?.winner_id === authUser?.id;
 
+  // Who may bid: PRO + verified identity + a bidding limit set by SEGMA
+  const biddingLimit = authUser?.bidding_limit != null ? Number(authUser.bidding_limit) : null;
+  const bidBlock = !authUser
+    ? "login"
+    : !authUser.is_pro
+      ? "pro"
+      : !authUser.identity_verified
+        ? authUser.identity_status === "pending" ? "identity_pending" : "identity"
+        : !biddingLimit
+          ? "limit"
+          : null;
+  // The biggest raise allowed now: the auction's max raise and what is left under the user's limit
+  const auctionMaxRaise = Number(auction?.max_raise ?? increment * 20);
+  const roomUnderLimit = biddingLimit != null ? Math.max(0, biddingLimit - currentBid) : auctionMaxRaise;
+  const maxRaise = Math.max(0, Math.min(auctionMaxRaise, roomUnderLimit));
+  const aboveLimit = biddingLimit != null && roomUnderLimit < increment;
+
   const raiseSuggestions = [
     { label: "Min", value: increment },
     { label: `+${formatCurrency(increment * 2)}`, value: increment * 2 },
     { label: `+${formatCurrency(increment * 5)}`, value: increment * 5 },
     { label: `+${formatCurrency(increment * 10)}`, value: increment * 10 },
-  ];
+  ].filter((s) => s.value <= maxRaise);
 
   useEffect(() => {
     setBid(String(increment));
@@ -102,7 +119,7 @@ const Stream = () => {
 
   const handleBid = async () => {
     const raise = parseFloat(bid);
-    if (!raise || raise < increment || bidding) return;
+    if (!raise || raise < increment || raise > maxRaise || bidding) return;
     const totalBid = Number((currentBid + raise).toFixed(2));
     setBidding(true);
     const placed = await placeBid(totalBid, auction.id);
@@ -223,15 +240,46 @@ const Stream = () => {
 
             {isAuctionLive ? (
               <div className="w-full flex flex-col gap-2">
-                {!authUser?.is_pro ? (
+                {bidBlock ? (
                   <div className="w-full rounded-md bg-[#f5f5f5] border border-gray-200 px-4 py-3 text-center">
-                    <p className="text-sm font-semibold text-gray-800">
-                      <span className="text-yellow-500 font-bold mr-1">PRO</span>members only
-                    </p>
+                    {bidBlock === "login" || bidBlock === "pro" ? (
+                      <>
+                        <p className="text-sm font-semibold text-gray-800">
+                          <span className="text-yellow-500 font-bold mr-1">PRO</span>members only
+                        </p>
+                        <p className="text-xs text-gray-500 mt-0.5">
+                          {bidBlock === "login"
+                            ? "Sign in with a PRO account to place bids."
+                            : "Bidding is for PRO members. Contact SEGMA to get a PRO membership."}
+                        </p>
+                      </>
+                    ) : bidBlock === "identity" ? (
+                      <>
+                        <p className="text-sm font-semibold text-gray-800">Verify your identity to bid</p>
+                        <p className="text-xs text-gray-500 mt-0.5">Send your ID card or passport. It only takes a few minutes.</p>
+                        <Link
+                          to="/verification"
+                          className="mt-2 inline-block rounded-md bg-[#C40D2E] px-4 py-1.5 text-xs font-semibold text-white hover:bg-red-700">
+                          Verify my identity
+                        </Link>
+                      </>
+                    ) : bidBlock === "identity_pending" ? (
+                      <>
+                        <p className="text-sm font-semibold text-gray-800">Identity under review</p>
+                        <p className="text-xs text-gray-500 mt-0.5">You can bid as soon as SEGMA has checked your documents.</p>
+                      </>
+                    ) : (
+                      <>
+                        <p className="text-sm font-semibold text-gray-800">Bidding limit not set yet</p>
+                        <p className="text-xs text-gray-500 mt-0.5">SEGMA will set your limit shortly. Contact us if you are waiting.</p>
+                      </>
+                    )}
+                  </div>
+                ) : aboveLimit && !isHighestBidder ? (
+                  <div className="w-full rounded-md bg-[#f5f5f5] border border-gray-200 px-4 py-3 text-center">
+                    <p className="text-sm font-semibold text-gray-800">Above your bidding limit</p>
                     <p className="text-xs text-gray-500 mt-0.5">
-                      {!authUser
-                        ? "Sign in with a PRO account to place bids."
-                        : "Bidding is for PRO members. Contact SEGMA to get a PRO membership."}
+                      Your limit is {formatCurrency(biddingLimit)}. Contact SEGMA to raise it.
                     </p>
                   </div>
                 ) : isHighestBidder ? (
@@ -268,6 +316,7 @@ const Stream = () => {
                           className="w-full h-[42px] pl-9 pr-3 bg-white text-md text-gray-800 rounded-md border-2 border-gray-200 focus:outline-none focus:border-[#C40D2E] transition-colors tabular-nums"
                           type="number"
                           min={increment}
+                          max={maxRaise}
                           step="0.01"
                           value={bid}
                           onChange={(e) => setBid(e.target.value)}
@@ -277,7 +326,7 @@ const Stream = () => {
                       <button
                         className="h-[42px] flex-none rounded-md px-5 py-2 bg-[#C40D2E] text-[15px] text-white font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-opacity flex items-center gap-2"
                         type="button"
-                        disabled={!bid || Number(bid) < increment || bidding}
+                        disabled={!bid || Number(bid) < increment || Number(bid) > maxRaise || bidding}
                         onClick={handleBid}
                       >
                         {bidding ? (
@@ -287,9 +336,13 @@ const Stream = () => {
                         )}
                       </button>
                     </div>
+                    <p className={`text-[11px] ${Number(bid) > maxRaise ? "text-[#C40D2E]" : "text-gray-400"}`}>
+                      {Number(bid) > maxRaise
+                        ? `The most you can raise right now is ${formatCurrency(maxRaise)}.`
+                        : <>Raise by {formatCurrency(Number(bid) || 0)} → New bid: {formatCurrency(currentBid + (Number(bid) || 0))}</>}
+                    </p>
                     <p className="text-[11px] text-gray-400">
-                      Raise by {formatCurrency(Number(bid) || 0)} → New bid:{" "}
-                      {formatCurrency(currentBid + (Number(bid) || 0))}
+                      Your limit: {formatCurrency(biddingLimit)} · Bids are binding: if you win, you must pay.
                     </p>
                   </>
                 )}

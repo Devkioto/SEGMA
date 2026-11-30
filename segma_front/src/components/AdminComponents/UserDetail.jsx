@@ -3,7 +3,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faX, faTrash, faStar, faCalendar, faEnvelope } from "@fortawesome/free-solid-svg-icons";
 import { getUserPosts, deletePost } from "../../services/postApi";
-import { setUserPro } from "../../services/userApi";
+import { setUserPro, setUserBiddingLimit } from "../../services/userApi";
+import { formatCurrency } from "../../utils/cartUtils";
 import { showToast } from "../../utils/toast";
 import "./UserDetail.css";
 
@@ -14,6 +15,40 @@ function UserDetail({ user, onClose, onUserChange }) {
 
   useEffect(() => setIsPro(Boolean(user?.is_pro)), [user?.id, user?.is_pro]);
 
+  // Bidding limit (the most this user may bid on one auction)
+  const [limitInput, setLimitInput] = useState(user?.bidding_limit != null ? String(user.bidding_limit) : "");
+  const [savedLimit, setSavedLimit] = useState(user?.bidding_limit ?? null);
+  const [savingLimit, setSavingLimit] = useState(false);
+  useEffect(() => {
+    setSavedLimit(user?.bidding_limit ?? null);
+    setLimitInput(user?.bidding_limit != null ? String(user.bidding_limit) : "");
+  }, [user?.id, user?.bidding_limit]);
+
+  const handleSaveLimit = async (value) => {
+    setSavingLimit(true);
+    try {
+      const next = value === "" || value == null ? null : Number(value);
+      const res = await setUserBiddingLimit(user.id, next);
+      const saved = res.data?.user?.bidding_limit ?? null;
+      setSavedLimit(saved);
+      setLimitInput(saved != null ? String(saved) : "");
+      onUserChange?.({ ...user, is_pro: isPro, bidding_limit: saved });
+      showToast({ icon: "💰", title: saved ? `Limit set to ${formatCurrency(saved)}` : "Bidding limit removed", message: user.email });
+    } catch (error) {
+      showToast({ icon: "⚠️", title: "Could not save the limit", message: error.response?.data?.message || error.message });
+    } finally {
+      setSavingLimit(false);
+    }
+  };
+
+  const identityStatus = user?.identity_status ?? "none";
+  const identityLabel = {
+    approved: ["Verified", "text-green-700"],
+    pending: ["Waiting for review (Verifications)", "text-amber-700"],
+    rejected: ["Rejected — waiting for new documents", "text-[#C40D2E]"],
+    none: ["Not sent yet", "text-gray-500"],
+  }[identityStatus] ?? ["Unknown", "text-gray-500"];
+
   const handleTogglePro = async () => {
     const next = !isPro;
     setSavingPro(true);
@@ -21,7 +56,7 @@ function UserDetail({ user, onClose, onUserChange }) {
       const res = await setUserPro(user.id, next);
       const updated = Boolean(res.data?.user?.is_pro ?? next);
       setIsPro(updated);
-      onUserChange?.({ ...user, is_pro: updated });
+      onUserChange?.({ ...user, is_pro: updated, bidding_limit: savedLimit });
       showToast({
         icon: "⭐",
         title: res.data?.message ?? (updated ? "PRO membership given." : "PRO membership removed."),
@@ -198,6 +233,45 @@ function UserDetail({ user, onClose, onUserChange }) {
                         {isPro ? "Remove PRO" : "Give PRO"}
                       </button>
                     )}
+                  </div>
+                </div>
+                {/* Identity + bidding limit: both needed (with PRO) to bid */}
+                <div className="rounded-xl bg-white/80 ring-1 ring-black/5 px-4 py-3 space-y-3">
+                  <p className="text-sm">
+                    <span className="font-semibold text-gray-800">Identity: </span>
+                    <span className={identityLabel[1]}>{identityLabel[0]}</span>
+                  </p>
+                  <div className="flex flex-wrap items-end gap-2">
+                    <label className="block">
+                      <span className="block text-xs font-semibold text-gray-600 mb-1">
+                        Bidding limit {savedLimit ? `(now ${formatCurrency(savedLimit)})` : "(not set: cannot bid)"}
+                      </span>
+                      <input
+                        type="number"
+                        min="0"
+                        step="100"
+                        value={limitInput}
+                        onChange={(e) => setLimitInput(e.target.value)}
+                        placeholder="e.g. 20000"
+                        className="h-9 w-40 rounded-lg border border-gray-200 px-3 text-sm focus:border-[#C40D2E] focus:outline-none"
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => handleSaveLimit(limitInput)}
+                      disabled={savingLimit || limitInput === "" || Number(limitInput) === Number(savedLimit)}
+                      className="h-9 px-4 rounded-lg bg-[#C40D2E] text-white text-sm font-semibold hover:bg-red-700 disabled:opacity-50">
+                      Save limit
+                    </button>
+                    {savedLimit ? (
+                      <button
+                        type="button"
+                        onClick={() => handleSaveLimit(null)}
+                        disabled={savingLimit}
+                        className="h-9 px-3 rounded-lg bg-gray-100 text-gray-700 text-sm font-semibold hover:bg-gray-200 disabled:opacity-50">
+                        Remove
+                      </button>
+                    ) : null}
                   </div>
                 </div>
                 {user?.phone && (

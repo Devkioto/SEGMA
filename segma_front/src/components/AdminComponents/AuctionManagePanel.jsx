@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { getAdminAuction, updateAdminAuction } from "../../services/auctionApi";
+import { cancelAuctionBid, getAdminAuction, getAuctionBids, updateAdminAuction } from "../../services/auctionApi";
 import { formatCurrency } from "../../utils/cartUtils";
 
 const errorText = (error) =>
@@ -53,6 +53,134 @@ function CopyField({ label, value, secret = false, hint }) {
 }
 
 /**
+ * Every bid of the auction (who, how much, when, from which IP), newest first.
+ * A fake bid can be cancelled with a reason: the price and the leader go back
+ * to the highest remaining bid; if the auction ended, the next bidder wins.
+ */
+function BidHistory({ auctionId, refreshKey, onChanged }) {
+  const [bids, setBids] = useState([]);
+  const [unrecorded, setUnrecorded] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [cancelId, setCancelId] = useState(null);
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    getAuctionBids(auctionId)
+      .then((res) => {
+        if (!active) return;
+        setBids(res.data?.data ?? []);
+        setUnrecorded(res.data?.unrecorded_bids ?? 0);
+      })
+      .catch((e) => active && setErr(errorText(e)))
+      .finally(() => active && setLoading(false));
+    return () => {
+      active = false;
+    };
+  }, [auctionId, refreshKey]);
+
+  const confirmCancel = async () => {
+    setBusy(true);
+    setErr("");
+    try {
+      const res = await cancelAuctionBid(auctionId, cancelId, reason.trim());
+      setCancelId(null);
+      setReason("");
+      onChanged?.(res.data);
+    } catch (e) {
+      setErr(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const leaderId = bids.find((b) => b.status === "active")?.id;
+
+  return (
+    <section className="rounded-xl border border-gray-200 p-4">
+      <div className="mb-3 flex items-baseline justify-between gap-3">
+        <h4 className="text-sm font-semibold uppercase tracking-[0.15em] text-gray-900">Bid history</h4>
+        <span className="text-xs text-gray-500">{bids.length} recorded{unrecorded ? ` · ${unrecorded} older bid(s) not recorded` : ""}</span>
+      </div>
+      {err && <p className="mb-2 rounded-lg bg-red-50 p-2 text-xs text-red-700">{err}</p>}
+      {loading ? (
+        <div className="flex justify-center py-6"><div className="h-6 w-6 animate-spin rounded-full border-2 border-[#C40D2E] border-t-transparent" /></div>
+      ) : bids.length === 0 ? (
+        <p className="text-sm text-gray-500">No recorded bids yet.</p>
+      ) : (
+        <ul className="max-h-80 divide-y divide-gray-100 overflow-y-auto">
+          {bids.map((b) => (
+            <li key={b.id} className={`py-2.5 ${b.status === "cancelled" ? "opacity-60" : ""}`}>
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="min-w-0 flex-1">
+                  <p className="flex flex-wrap items-center gap-2 text-sm">
+                    <strong className={`tabular-nums ${b.status === "cancelled" ? "line-through text-gray-500" : "text-gray-900"}`}>
+                      {formatCurrency(b.amount)}
+                    </strong>
+                    {b.id === leaderId && <span className="rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-bold text-green-700">LEADING</span>}
+                    {b.status === "cancelled" && <span className="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-bold text-[#C40D2E]">CANCELLED</span>}
+                    <span className="truncate text-gray-700">{b.user?.name ?? "Deleted user"}</span>
+                    {b.user?.identity_status !== "approved" && (
+                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">ID not verified</span>
+                    )}
+                  </p>
+                  <p className="text-[11px] text-gray-500">
+                    {fmt(b.created_at)} · {b.user?.email} · IP {b.ip ?? "—"} · +{formatCurrency(b.amount - b.previous_amount)}
+                  </p>
+                  {b.status === "cancelled" && (
+                    <p className="text-[11px] text-gray-500">
+                      Cancelled {fmt(b.cancelled_at)}{b.cancelled_by ? ` by ${b.cancelled_by}` : ""}: {b.cancel_reason}
+                    </p>
+                  )}
+                </div>
+                {b.status === "active" && cancelId !== b.id && (
+                  <button
+                    type="button"
+                    onClick={() => { setCancelId(b.id); setReason(""); setErr(""); }}
+                    className="rounded-lg border border-gray-300 px-3 py-1 text-xs font-semibold text-gray-700 hover:border-[#C40D2E] hover:text-[#C40D2E]">
+                    Cancel bid
+                  </button>
+                )}
+              </div>
+              {cancelId === b.id && (
+                <div className="mt-2 rounded-lg bg-red-50 p-3">
+                  <p className="mb-2 text-xs text-red-800">
+                    Cancel this bid of {formatCurrency(b.amount)}? The price goes back to the previous real bid
+                    {b.id === leaderId ? " and the previous bidder becomes the leader" : ""}. The bidder is notified.
+                  </p>
+                  <input
+                    value={reason}
+                    onChange={(e) => setReason(e.target.value)}
+                    maxLength={500}
+                    placeholder="Reason (required), e.g. fake bid, buyer could not pay"
+                    className="mb-2 w-full rounded-lg border border-red-200 bg-white px-3 py-2 text-sm focus:border-[#C40D2E] focus:outline-none"
+                  />
+                  <div className="flex justify-end gap-2">
+                    <button type="button" onClick={() => setCancelId(null)} disabled={busy} className="rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 ring-1 ring-gray-200">
+                      Keep
+                    </button>
+                    <button
+                      type="button"
+                      onClick={confirmCancel}
+                      disabled={busy || reason.trim().length < 3}
+                      className="rounded-lg bg-[#C40D2E] px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50">
+                      {busy ? "Cancelling…" : "Cancel this bid"}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/**
  * Admin panel for one auction: details, OBS settings (always retrievable,
  * not only right after creation) and safe editing (extend end time, etc.).
  */
@@ -64,6 +192,7 @@ export default function AuctionManagePanel({ auctionId, onClose, onUpdated }) {
   const [notice, setNotice] = useState("");
   const [form, setForm] = useState({ ends_at: "", start_at: "", starting_bid: "", min_bid_increment: "" });
   const [background, setBackground] = useState(null);
+  const [bidsKey, setBidsKey] = useState(0);
 
   const fill = (a) => {
     setAuction(a);
@@ -249,6 +378,24 @@ export default function AuctionManagePanel({ auctionId, onClose, onUpdated }) {
                               <dd className="font-medium text-gray-900">{value ?? value === 0 ? value : "—"}</dd>
                             </div>
                           ))}
+                          <div>
+                            <dt className="text-[11px] uppercase tracking-wider text-gray-500">Bidding limit</dt>
+                            <dd className="font-medium text-gray-900">{w.bidding_limit ? formatCurrency(w.bidding_limit) : "—"}</dd>
+                          </div>
+                          <div className="col-span-2 sm:col-span-3 rounded-lg bg-white/70 p-3 ring-1 ring-black/5">
+                            <dt className="text-[11px] uppercase tracking-wider text-gray-500">Verified identity (from ID document)</dt>
+                            {w.identity ? (
+                              <dd className="mt-1 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
+                                <span><span className="text-gray-500">Legal name:</span> <strong>{w.identity.legal_name}</strong></span>
+                                <span><span className="text-gray-500">Born:</span> {w.identity.date_of_birth} · {w.identity.nationality}</span>
+                                <span><span className="text-gray-500">Phone:</span> {w.identity.phone}</span>
+                                <span><span className="text-gray-500">Document:</span> {w.identity.document_type?.replace("_", " ")} (see Verifications)</span>
+                                <span className="sm:col-span-2"><span className="text-gray-500">Address:</span> {w.identity.address}</span>
+                              </dd>
+                            ) : (
+                              <dd className="mt-1 text-sm font-medium text-amber-700">Not verified (bid placed before verification was required)</dd>
+                            )}
+                          </div>
                           <div className="col-span-2 sm:col-span-3">
                             <dt className="text-[11px] uppercase tracking-wider text-gray-500">Last shipping address</dt>
                             <dd className="font-medium text-gray-900">{w.last_shipping_address || "— (no orders yet)"}</dd>
@@ -259,6 +406,17 @@ export default function AuctionManagePanel({ auctionId, onClose, onUpdated }) {
                   })()
                 )}
               </section>
+
+              <BidHistory
+                auctionId={auctionId}
+                refreshKey={`${bidsKey}-${auction.number_of_bids}`}
+                onChanged={(updated) => {
+                  fill(updated);
+                  setBidsKey((k) => k + 1);
+                  setNotice("Bid cancelled. The bidder was notified.");
+                  onUpdated?.(updated);
+                }}
+              />
 
               {/* OBS / stream settings */}
               <section className="space-y-3 rounded-xl border border-gray-200 p-4">

@@ -9,7 +9,9 @@ use App\Events\LiveAuctionStarted;
 use App\Events\NotificationSent;
 use App\Http\Resources\AuctionResource;
 use App\Models\Auction;
+use App\Models\Bid;
 use App\Models\SegmaNotification;
+use App\Models\User;
 use App\Models\Watch;
 use App\Services\AdminActivityLogger;
 use App\Services\AuctionFinalizer;
@@ -249,7 +251,142 @@ class AuctionController extends Controller
             'auctions_won' => Auction::where('winner_id', $u->id)->where('stream_status', 'ended')->count(),
             'orders_count' => \App\Models\Order::where('user_id', $u->id)->count(),
             'last_shipping_address' => \App\Models\Order::where('user_id', $u->id)->whereNotNull('shipping_address')->latest()->value('shipping_address'),
+            'bidding_limit' => $u->bidding_limit !== null ? (float) $u->bidding_limit : null,
+            // Verified legal identity (what the user proved with their ID / passport)
+            'identity' => $this->verifiedIdentity($u),
         ];
+    }
+
+    private function verifiedIdentity(User $u): ?array
+    {
+        $v = $u->identityVerifications()->where('status', 'approved')->first();
+        if (!$v) {
+            return null;
+        }
+        return [
+            'verification_id' => $v->id,
+            'legal_name' => trim($v->legal_first_name . ' ' . $v->legal_last_name),
+            'date_of_birth' => $v->date_of_birth?->toDateString(),
+            'nationality' => $v->nationality,
+            'phone' => $v->phone,
+            'address' => trim(implode(', ', array_filter([$v->address_line, trim(($v->postal_code ?? '') . ' ' . $v->city), $v->country]))),
+            'document_type' => $v->document_type,
+            'verified_at' => $v->reviewed_at?->toIso8601String(),
+        ];
+    }
+
+    /** Admin: every bid of an auction (newest first), with who, how much, when and from where. */
+    public function adminBids($id)
+    {
+        $auction = Auction::findOrFail($id);
+        $bids = $auction->bids()
+            ->with(['user:id,first_name,last_name,email,profile_img,google_id,facebook_id', 'user.latestIdentityVerification'])
+            ->latest('id')
+            ->limit(500)
+            ->get();
+        $cancellers = User::whereIn('id', $bids->pluck('cancelled_by')->filter()->unique())
+            ->get(['id', 'first_name', 'last_name'])->keyBy('id');
+
+        return response()->json([
+            'data' => $bids->map(fn (Bid $b) => [
+                'id' => $b->id,
+                'amount' => (float) $b->amount,
+                'previous_amount' => (float) $b->previous_amount,
+                'status' => $b->status,
+                'created_at' => $b->created_at?->toIso8601String(),
+                'ip' => $b->ip,
+                'user' => $b->user ? [
+                    'id' => $b->user->id,
+                    'name' => trim($b->user->first_name . ' ' . $b->user->last_name),
+                    'email' => $b->user->email,
+                    'avatar' => $b->user->profile_img_url,
+                    'identity_status' => $b->user->latestIdentityVerification?->status ?? 'none',
+                ] : null,
+                'cancelled_at' => $b->cancelled_at?->toIso8601String(),
+                'cancel_reason' => $b->cancel_reason,
+                'cancelled_by' => $b->cancelled_by && isset($cancellers[$b->cancelled_by])
+                    ? trim($cancellers[$b->cancelled_by]->first_name . ' ' . $cancellers[$b->cancelled_by]->last_name)
+                    : null,
+            ])->values(),
+            // Bids placed before the history existed are counted but not listed
+            'unrecorded_bids' => max(0, (int) $auction->number_of_bids - $bids->where('status', 'active')->count()),
+        ]);
+    }
+
+    /**
+     * Admin: cancel a fake / mistaken bid. The price and leading bidder go back
+     * to the highest remaining bid (or the starting bid). If the auction already
+     * ended, the next bidder becomes the winner and is notified.
+     */
+    public function cancelBid(Request $request, $id, $bidId)
+    {
+        $validated = $request->validate(['reason' => 'required|string|min:3|max:500']);
+
+        $result = DB::transaction(function () use ($id, $bidId, $validated, $request) {
+            $auction = Auction::lockForUpdate()->findOrFail($id);
+            $bid = $auction->bids()->lockForUpdate()->findOrFail($bidId);
+            if ($bid->status !== 'active') {
+                return response()->json(['message' => 'This bid is already cancelled.'], 422);
+            }
+
+            $bid->update([
+                'status' => 'cancelled',
+                'cancelled_by' => $request->user()->id,
+                'cancelled_at' => now(),
+                'cancel_reason' => $validated['reason'],
+            ]);
+
+            $previousWinnerId = $auction->winner_id;
+            $leader = $auction->bids()->active()->orderByDesc('amount')->orderByDesc('id')->first();
+            $auction->update([
+                'current_bid' => $leader ? $leader->amount : ($auction->starting_bid ?? 0),
+                'winner_id' => $leader?->user_id,
+                'number_of_bids' => max(0, (int) $auction->number_of_bids - 1),
+            ]);
+
+            return [$auction, $bid, $previousWinnerId, $leader];
+        });
+
+        if ($result instanceof \Illuminate\Http\JsonResponse) {
+            return $result;
+        }
+        [$auction, $bid, $previousWinnerId, $leader] = $result;
+        $auction->load('watch');
+        $title = $auction->watch?->title ?? "Auction #{$auction->id}";
+        $notifications = app(NotificationService::class);
+
+        $notifications->send(
+            $bid->user_id,
+            'bid_cancelled',
+            'Your bid was cancelled',
+            'Your bid of $' . number_format((float) $bid->amount, 2) . " on {$title} was cancelled by SEGMA. Reason: {$validated['reason']}",
+            ['auction_id' => $auction->id, 'bid_id' => $bid->id, 'amount' => (float) $bid->amount]
+        );
+
+        if ($auction->stream_status === 'ended' && $leader && $leader->user_id !== $previousWinnerId) {
+            $notifications->send(
+                $leader->user_id,
+                'auction_won',
+                '🏆 You won the auction!',
+                "The previous winning bid on {$title} was cancelled. Your bid of $" . number_format((float) $leader->amount, 2) . ' is now the winning bid.',
+                ['auction_id' => $auction->id, 'amount' => (float) $leader->amount]
+            );
+        }
+
+        $this->activityLogger->record(
+            $request->user(),
+            'auction.bid_cancelled',
+            'auction',
+            (int) $auction->id,
+            $title,
+            'Cancelled a bid of $' . number_format((float) $bid->amount, 2) . " on \"{$title}\". Reason: {$validated['reason']}",
+            ['bid_id' => $bid->id, 'bidder_id' => $bid->user_id, 'new_winner_id' => $leader?->user_id]
+        );
+
+        $fresh = $auction->fresh(['watch', 'winner']);
+        broadcast(new AuctionUpdated($fresh));
+
+        return response()->json($this->adminPayload($fresh));
     }
 
     /** Admin: full details of one auction, including the OBS settings. */
@@ -435,12 +572,10 @@ class AuctionController extends Controller
 
     public function bid($id, Request $request)
     {
-        // Only PRO members may bid (an admin grants PRO from Dashboard -> Users)
-        if (!$request->user()->is_pro) {
-            return response()->json([
-                'message' => 'Only PRO members can place bids. Contact SEGMA to get a PRO membership.',
-                'code' => 'pro_required',
-            ], 403);
+        // Who may bid: PRO member + verified identity + a bidding limit set by an admin
+        $bidder = $request->user();
+        if ($refusal = $this->biddingRefusal($bidder)) {
+            return response()->json($refusal, 403);
         }
 
         $result = DB::transaction(function () use ($id, $request) {
@@ -466,16 +601,47 @@ class AuctionController extends Controller
                 (float) $auction->current_bid + (float) $auction->min_bid_increment,
                 2
             );
+            $maxBid = round((float) $auction->current_bid + $auction->maxRaise(), 2);
             $validated = $request->validate([
                 'bid' => ['required', 'numeric', 'decimal:0,2', 'min:' . $minBid],
             ]);
 
+            if ((float) $validated['bid'] > $maxBid) {
+                return response()->json([
+                    'message' => 'That raise is too big. The highest bid you can place right now is $'
+                        . number_format($maxBid, 2) . '.',
+                    'code' => 'raise_too_big',
+                    'max_bid' => $maxBid,
+                ], 422);
+            }
+
+            $limit = (float) $request->user()->bidding_limit;
+            if ((float) $validated['bid'] > $limit) {
+                return response()->json([
+                    'message' => 'This bid is above your bidding limit of $' . number_format($limit, 2)
+                        . '. Contact SEGMA to raise your limit.',
+                    'code' => 'over_limit',
+                    'bidding_limit' => $limit,
+                ], 422);
+            }
+
             $previousWinnerId = $auction->winner_id;
+            $previousAmount = $auction->current_bid;
 
             $auction->update([
                 'current_bid' => $validated['bid'],
                 'number_of_bids' => $auction->number_of_bids + 1,
                 'winner_id' => $request->user()->id,
+            ]);
+
+            // Keep every bid (history + who/where), so a fake bid can be cancelled
+            Bid::create([
+                'auction_id' => $auction->id,
+                'user_id' => $request->user()->id,
+                'amount' => $validated['bid'],
+                'previous_amount' => $previousAmount,
+                'ip' => $request->ip(),
+                'user_agent' => mb_substr((string) $request->userAgent(), 0, 255),
             ]);
 
             // Notify the previous leading bidder that they've been outbid
@@ -509,6 +675,33 @@ class AuctionController extends Controller
         broadcast(new BidPlaced($auction))->toOthers();
 
         return response()->json(new AuctionResource($auction));
+    }
+
+    /**
+     * Why this user may not bid yet (null = allowed). The "code" lets the
+     * auction page show the right next step.
+     */
+    private function biddingRefusal(User $user): ?array
+    {
+        if (!$user->is_pro) {
+            return [
+                'message' => 'Only PRO members can place bids. Contact SEGMA to get a PRO membership.',
+                'code' => 'pro_required',
+            ];
+        }
+        if (!$user->isIdentityVerified()) {
+            return [
+                'message' => 'Verify your identity (ID card or passport) before bidding. Go to My SEGMA → Identity verification.',
+                'code' => 'identity_required',
+            ];
+        }
+        if ($user->bidding_limit === null || (float) $user->bidding_limit <= 0) {
+            return [
+                'message' => 'Your bidding limit has not been set yet. SEGMA will set it after reviewing your account.',
+                'code' => 'limit_required',
+            ];
+        }
+        return null;
     }
 
     public function end($id)

@@ -18,7 +18,7 @@ import { notificationIcon } from "../utils/notifications";
 // does not create them). order_updated replaces the old "shipped"/"delivered"
 // keys, which never matched a real notification type.
 const TOAST_TYPES = Object.fromEntries(
-  ["outbid", "auction_won", "auction_result", "order_updated", "pro_activated", "pro_revoked", "comment_reply", "post_comment", "post_like"]
+  ["outbid", "auction_won", "auction_result", "order_updated", "pro_activated", "pro_revoked", "bid_cancelled", "identity_update", "identity_submitted", "comment_reply", "post_comment", "post_like"]
     .map((type) => [type, { icon: notificationIcon(type) }])
 );
 
@@ -41,6 +41,21 @@ export default function UserBroadcast() {
       if (payload.type === "pro_activated" || payload.type === "pro_revoked") {
         const current = userRef.current;
         if (current) dispatch(setUser({ ...current, is_pro: payload.type === "pro_activated" }));
+      }
+      // Identity approved / rejected, or a new bidding limit
+      if (payload.type === "identity_update") {
+        const current = userRef.current;
+        const data = payload.data ?? {};
+        if (current) {
+          const next = { ...current };
+          if (data.status) {
+            next.identity_status = data.status;
+            next.identity_verified = data.status === "approved" || (current.identity_verified && data.status !== "rejected");
+          }
+          if ("bidding_limit" in data) next.bidding_limit = data.bidding_limit;
+          if ("is_pro" in data) next.is_pro = data.is_pro;
+          dispatch(setUser(next));
+        }
       }
       const toastCfg = TOAST_TYPES[payload.type];
       if (toastCfg) {

@@ -63,6 +63,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'birth_date' => 'date',
             'password' => 'hashed',
             'is_pro' => 'boolean',
+            'bidding_limit' => 'decimal:2',
             'notification_preferences' => 'array',
         ];
     }
@@ -86,6 +87,33 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->profile_img
             ? asset('storage/' . $this->profile_img)
             : null;
+    }
+
+    /** All identity checks this user submitted (latest first). */
+    public function identityVerifications()
+    {
+        return $this->hasMany(IdentityVerification::class)->latest('id');
+    }
+
+    /** The user's most recent identity check, if any. */
+    public function latestIdentityVerification()
+    {
+        return $this->hasOne(IdentityVerification::class)->latestOfMany();
+    }
+
+    public function identityStatus(): string
+    {
+        return $this->latestIdentityVerification?->status ?? 'none';
+    }
+
+    public function isIdentityVerified(): bool
+    {
+        return $this->identityVerifications()->where('status', 'approved')->exists();
+    }
+
+    public function bids()
+    {
+        return $this->hasMany(Bid::class);
     }
 
     public function orders()
