@@ -5,7 +5,7 @@
  * `user.{id}` Pusher channel and dispatches real-time notifications
  * into Redux so the NotificationBell updates instantly.
  */
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useDispatch } from "react-redux";
 import { useSelector } from "react-redux";
 import echo from "../utils/echo";
@@ -18,13 +18,15 @@ import { notificationIcon } from "../utils/notifications";
 // does not create them). order_updated replaces the old "shipped"/"delivered"
 // keys, which never matched a real notification type.
 const TOAST_TYPES = Object.fromEntries(
-  ["outbid", "auction_won", "auction_result", "order_updated", "pro_activated", "comment_reply", "post_comment", "post_like"]
+  ["outbid", "auction_won", "auction_result", "order_updated", "pro_activated", "pro_revoked", "comment_reply", "post_comment", "post_like"]
     .map((type) => [type, { icon: notificationIcon(type) }])
 );
 
 export default function UserBroadcast() {
   const dispatch = useDispatch();
   const user = useSelector((s) => s.user.user);
+  const userRef = useRef(user);
+  userRef.current = user;
 
   useEffect(() => {
     if (!user?.id) return undefined;
@@ -35,6 +37,11 @@ export default function UserBroadcast() {
     // Real-time notification
     channel.listen(".NotificationSent", (payload) => {
       dispatch(addNotification(payload));
+      // An admin gave or removed PRO: update the account right away (bidding, chat)
+      if (payload.type === "pro_activated" || payload.type === "pro_revoked") {
+        const current = userRef.current;
+        if (current) dispatch(setUser({ ...current, is_pro: payload.type === "pro_activated" }));
+      }
       const toastCfg = TOAST_TYPES[payload.type];
       if (toastCfg) {
         showToast({
@@ -49,19 +56,6 @@ export default function UserBroadcast() {
       echo.leave(channelName);
     };
   }, [user?.id, dispatch]);
-
-  // If the backend confirmed pro membership via the notification flow,
-  // keep the local Redux user in sync.
-  const proNotification = useSelector((s) =>
-    s.notifications.items.find(
-      (n) => n.type === "pro_activated" && !n.read_at
-    )
-  );
-  useEffect(() => {
-    if (proNotification && user && !user.is_pro) {
-      dispatch(setUser({ ...user, is_pro: true }));
-    }
-  }, [proNotification, user, dispatch]);
 
   return null;
 }

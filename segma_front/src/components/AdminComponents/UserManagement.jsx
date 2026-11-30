@@ -245,6 +245,10 @@ function UserManagement() {
           <UserDetail
             user={selectedUser}
             onClose={() => setSelectedUser(null)}
+            onUserChange={(updated) => {
+              setUsers((list) => list.map((u) => (u.id === updated.id ? { ...u, is_pro: updated.is_pro } : u)));
+              setSelectedUser((current) => (current ? { ...current, is_pro: updated.is_pro } : current));
+            }}
           />
         )}
       </AnimatePresence>

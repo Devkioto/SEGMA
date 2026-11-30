@@ -435,6 +435,14 @@ class AuctionController extends Controller
 
     public function bid($id, Request $request)
     {
+        // Only PRO members may bid (an admin grants PRO from Dashboard -> Users)
+        if (!$request->user()->is_pro) {
+            return response()->json([
+                'message' => 'Only PRO members can place bids. Contact SEGMA to get a PRO membership.',
+                'code' => 'pro_required',
+            ], 403);
+        }
+
         $result = DB::transaction(function () use ($id, $request) {
             $auction = Auction::lockForUpdate()->findOrFail($id);
 

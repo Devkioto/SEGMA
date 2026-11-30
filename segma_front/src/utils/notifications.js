@@ -10,6 +10,7 @@ export const NOTIFICATION_ICONS = {
   auction_result: "🏆", // admin: an auction ended (who won)
   order_updated: "📦",
   pro_activated: "⭐",
+  pro_revoked: "⭐",
 };
 
 export const notificationIcon = (type) => NOTIFICATION_ICONS[type] ?? "🔔";
@@ -22,7 +23,7 @@ export const notificationRoute = (notification) => {
   if (data.auction_id) return `/auctions/${data.auction_id}`;
   if (data.order_id) return "/orders";
   if (data.post_id) return "/community";
-  if (notification?.type === "pro_activated") return "/services";
+  if (notification?.type === "pro_activated" || notification?.type === "pro_revoked") return "/services";
   return null;
 };
 

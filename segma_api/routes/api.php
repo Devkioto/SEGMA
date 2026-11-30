@@ -92,6 +92,7 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::delete('/watches/{id}', [WatchController::class, 'destroy']);
         Route::get('/users', [UserController::class, 'index']);
         Route::delete('/users/{user}', [UserController::class, 'destroy']);
+        Route::patch('admin/users/{user}/pro', [UserController::class, 'setPro']);
         Route::get('admin/dashboard', [AdminDashboardController::class, 'stats']);
         Route::get('admin/activity', [AdminActivityController::class, 'index']);
         Route::get('admin/auctions', [AuctionController::class, 'adminIndex']);

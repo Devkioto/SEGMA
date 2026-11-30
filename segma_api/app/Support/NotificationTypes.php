@@ -60,8 +60,10 @@ final class NotificationTypes
         ],
     ];
 
-    /** Types that share another type's setting (none yet). */
-    private const ALIASES = [];
+    /** Types that share another type's setting. */
+    private const ALIASES = [
+        'pro_revoked' => 'pro_activated', // both are "Membership & billing"
+    ];
 
     public static function settingKey(string $type): string
     {

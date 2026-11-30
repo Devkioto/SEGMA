@@ -223,7 +223,18 @@ const Stream = () => {
 
             {isAuctionLive ? (
               <div className="w-full flex flex-col gap-2">
-                {isHighestBidder ? (
+                {!authUser?.is_pro ? (
+                  <div className="w-full rounded-md bg-[#f5f5f5] border border-gray-200 px-4 py-3 text-center">
+                    <p className="text-sm font-semibold text-gray-800">
+                      <span className="text-yellow-500 font-bold mr-1">PRO</span>members only
+                    </p>
+                    <p className="text-xs text-gray-500 mt-0.5">
+                      {!authUser
+                        ? "Sign in with a PRO account to place bids."
+                        : "Bidding is for PRO members. Contact SEGMA to get a PRO membership."}
+                    </p>
+                  </div>
+                ) : isHighestBidder ? (
                   <div className="w-full rounded-md bg-green-50 border border-green-200 px-4 py-3 text-center">
                     <p className="text-sm font-semibold text-green-700">You're the highest bidder</p>
                     <p className="text-xs text-green-600 mt-0.5">
@@ -504,8 +515,8 @@ const Stream = () => {
                     </div>
                     <p className="text-[11px] text-gray-400 text-center">
                       {!authUser
-                        ? "Sign in and upgrade to PRO to chat."
-                        : "Upgrade to PRO to participate in live chat."}
+                        ? "Sign in with a PRO account to chat."
+                        : "Contact SEGMA to get a PRO membership and join the live chat."}
                     </p>
                   </div>
                 )}

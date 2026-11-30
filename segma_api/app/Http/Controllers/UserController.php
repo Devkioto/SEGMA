@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreUserRequest;
 use App\Mail\WelcomeMail;
 use App\Models\User;
+use App\Services\AdminActivityLogger;
 use App\Services\ImageService;
+use App\Services\NotificationService;
 use Illuminate\Contracts\Cache\Store;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -83,6 +85,50 @@ class UserController extends Controller
         $user->update($attributes);
 
         return response()->json(['message' => 'User updated successfully!', 'user' => $user], 200);
+    }
+
+    /**
+     * Admin: give or remove a user's PRO membership (only PRO members can bid).
+     * The user is notified in real time and the change is logged.
+     */
+    public function setPro(Request $request, User $user, NotificationService $notifications, AdminActivityLogger $activityLogger)
+    {
+        $validated = $request->validate(['is_pro' => 'required|boolean']);
+        $isPro = (bool) $validated['is_pro'];
+
+        if ((bool) $user->is_pro === $isPro) {
+            return response()->json([
+                'message' => $isPro ? 'This user is already PRO.' : 'This user is not PRO.',
+                'user' => $user->only('id', 'first_name', 'last_name', 'email', 'is_pro'),
+            ]);
+        }
+
+        $user->update(['is_pro' => $isPro]);
+
+        $notifications->send(
+            $user->id,
+            $isPro ? 'pro_activated' : 'pro_revoked',
+            $isPro ? '⭐ Welcome to SEGMA Pro!' : 'SEGMA Pro membership ended',
+            $isPro
+                ? 'Your PRO membership is now active. You can now bid in live auctions and chat.'
+                : 'Your PRO membership was removed. Contact SEGMA if you think this is a mistake.',
+            ['granted_by_admin' => true, 'is_pro' => $isPro]
+        );
+
+        $name = trim($user->first_name . ' ' . $user->last_name) ?: $user->email;
+        $activityLogger->record(
+            $request->user(),
+            $isPro ? 'user.pro_granted' : 'user.pro_revoked',
+            'user',
+            (int) $user->id,
+            $name,
+            ($isPro ? 'Gave PRO membership to ' : 'Removed PRO membership from ') . "{$name}."
+        );
+
+        return response()->json([
+            'message' => $isPro ? 'PRO membership given.' : 'PRO membership removed.',
+            'user' => $user->only('id', 'first_name', 'last_name', 'email', 'is_pro'),
+        ]);
     }
 
     public function destroy(User $user)

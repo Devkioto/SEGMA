@@ -3,9 +3,42 @@ import { motion, AnimatePresence } from "framer-motion";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faX, faTrash, faStar, faCalendar, faEnvelope } from "@fortawesome/free-solid-svg-icons";
 import { getUserPosts, deletePost } from "../../services/postApi";
+import { setUserPro } from "../../services/userApi";
+import { showToast } from "../../utils/toast";
 import "./UserDetail.css";
 
-function UserDetail({ user, onClose }) {
+function UserDetail({ user, onClose, onUserChange }) {
+  const [isPro, setIsPro] = useState(Boolean(user?.is_pro));
+  const [confirmPro, setConfirmPro] = useState(false);
+  const [savingPro, setSavingPro] = useState(false);
+
+  useEffect(() => setIsPro(Boolean(user?.is_pro)), [user?.id, user?.is_pro]);
+
+  const handleTogglePro = async () => {
+    const next = !isPro;
+    setSavingPro(true);
+    try {
+      const res = await setUserPro(user.id, next);
+      const updated = Boolean(res.data?.user?.is_pro ?? next);
+      setIsPro(updated);
+      onUserChange?.({ ...user, is_pro: updated });
+      showToast({
+        icon: "⭐",
+        title: res.data?.message ?? (updated ? "PRO membership given." : "PRO membership removed."),
+        message: `${user.first_name ?? ""} ${user.last_name ?? ""}`.trim() || user.email,
+      });
+      setConfirmPro(false);
+    } catch (error) {
+      showToast({
+        icon: "⚠️",
+        title: "Could not change PRO membership",
+        message: error.response?.data?.message || error.message,
+      });
+    } finally {
+      setSavingPro(false);
+    }
+  };
+
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [deletingPostId, setDeletingPostId] = useState(null);
@@ -100,7 +133,7 @@ function UserDetail({ user, onClose }) {
                 <h2 className="text-3xl font-bold text-gray-800">
                   {user?.first_name} {user?.last_name}
                 </h2>
-                {user?.is_pro && (
+                {isPro && (
                   <span className="bg-yellow-500 text-white px-3 py-1 rounded-full text-sm font-bold flex items-center gap-1">
                     <FontAwesomeIcon icon={faStar} /> PRO
                   </span>
@@ -121,6 +154,52 @@ function UserDetail({ user, onClose }) {
                     {formatDate(user?.created_at)}
                   </span>
                 </p>
+                {/* PRO membership: only PRO members can bid and chat in auctions */}
+                <div className="pt-3">
+                  <div className="flex flex-wrap items-center gap-3 rounded-xl bg-white/80 ring-1 ring-black/5 px-4 py-3">
+                    <div className="flex-1 min-w-[180px]">
+                      <p className="text-sm font-semibold text-gray-800">
+                        PRO membership:{" "}
+                        <span className={isPro ? "text-yellow-600" : "text-gray-500"}>
+                          {isPro ? "Active" : "Not PRO"}
+                        </span>
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {isPro ? "Can bid and chat in live auctions." : "Cannot bid or chat in live auctions."}
+                      </p>
+                    </div>
+                    {confirmPro ? (
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs text-gray-600">
+                          {isPro ? "Remove PRO?" : "Give PRO?"}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={handleTogglePro}
+                          disabled={savingPro}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-bold text-white disabled:opacity-60 flex items-center gap-1.5 ${isPro ? "bg-[#C40D2E] hover:bg-red-700" : "bg-yellow-500 hover:bg-yellow-600"}`}>
+                          {savingPro && <span className="w-3 h-3 border-2 border-white/40 border-t-white rounded-full animate-spin" />}
+                          Yes
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmPro(false)}
+                          disabled={savingPro}
+                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200">
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmPro(true)}
+                        className={`px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 transition-colors ${isPro ? "bg-gray-100 text-gray-700 hover:bg-gray-200" : "bg-yellow-500 text-white hover:bg-yellow-600"}`}>
+                        <FontAwesomeIcon icon={faStar} />
+                        {isPro ? "Remove PRO" : "Give PRO"}
+                      </button>
+                    )}
+                  </div>
+                </div>
                 {user?.phone && (
                   <p>
                     <span className="font-semibold">Phone:</span> {user?.phone}
