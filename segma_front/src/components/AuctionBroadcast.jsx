@@ -30,6 +30,11 @@ const AuctionBroadcast = ({ auctionId }) => {
       if (e.auction) setAuction(e.auction);
     });
 
+    // Admin changed the auction (e.g. extended the end time): refresh the countdown
+    channel.listen("AuctionUpdated", (e) => {
+      if (e.auction) setAuction(e.auction);
+    });
+
     return () => {
       echo.leave(channelName); // Correct method is `leave`, not `leaveChannel`
     };

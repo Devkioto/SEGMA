@@ -116,6 +116,8 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::post('auctions/{id}/start', [AuctionController::class, 'setAuctionStreamLive']);
         Route::post('auctions/{id}/end', [AuctionController::class, 'end']);
         Route::put('auctions/{id}', [AuctionController::class, 'update']);
+        Route::get('admin/auctions/{id}', [AuctionController::class, 'adminShow']);
+        Route::patch('admin/auctions/{id}', [AuctionController::class, 'adminUpdate']); // send as POST + _method=PATCH for files
         Route::patch('admin/auctions/{id}/visibility', [AuctionController::class, 'setVisibility']);
         Route::delete('admin/auctions/{id}', [AuctionController::class, 'destroy']);
     });

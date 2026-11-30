@@ -1,0 +1,280 @@
+import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
+import { getAdminAuction, updateAdminAuction } from "../../services/auctionApi";
+import { formatCurrency } from "../../utils/cartUtils";
+
+const errorText = (error) =>
+  Object.values(error.response?.data?.errors ?? {}).flat()[0] || error.response?.data?.message || error.message || "Something went wrong.";
+
+/** ISO date -> value for <input type="datetime-local"> (local time) */
+const toLocalInput = (iso) => {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+};
+const fmt = (iso) => (iso ? new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : "—");
+
+/** Read-only value with a Copy button (optionally hidden like a password) */
+function CopyField({ label, value, secret = false, hint }) {
+  const [shown, setShown] = useState(!secret);
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(value ?? "");
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      /* clipboard blocked: the value can still be selected by hand */
+    }
+  };
+  return (
+    <div>
+      <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-gray-500">{label}</p>
+      <div className="flex items-stretch gap-2">
+        <input
+          readOnly
+          type={shown ? "text" : "password"}
+          value={value ?? ""}
+          onFocus={(e) => e.target.select()}
+          className="min-w-0 flex-1 rounded-lg border border-gray-300 bg-gray-50 px-3 py-2 font-mono text-xs text-gray-800"
+        />
+        {secret && (
+          <button type="button" onClick={() => setShown((s) => !s)} className="rounded-lg border border-gray-300 px-3 text-xs font-medium text-gray-600 hover:bg-gray-50">
+            {shown ? "Hide" : "Show"}
+          </button>
+        )}
+        <button type="button" onClick={copy} disabled={!value} className="rounded-lg bg-gray-900 px-3 text-xs font-semibold text-white hover:bg-black disabled:opacity-40">
+          {copied ? "Copied ✓" : "Copy"}
+        </button>
+      </div>
+      {hint && <p className="mt-1 text-[11px] text-gray-500">{hint}</p>}
+    </div>
+  );
+}
+
+/**
+ * Admin panel for one auction: details, OBS settings (always retrievable,
+ * not only right after creation) and safe editing (extend end time, etc.).
+ */
+export default function AuctionManagePanel({ auctionId, onClose, onUpdated }) {
+  const [auction, setAuction] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [form, setForm] = useState({ ends_at: "", start_at: "", starting_bid: "", min_bid_increment: "" });
+  const [background, setBackground] = useState(null);
+
+  const fill = (a) => {
+    setAuction(a);
+    setForm({
+      ends_at: toLocalInput(a.ends_at),
+      start_at: toLocalInput(a.start_at),
+      starting_bid: a.starting_bid ?? "",
+      min_bid_increment: a.min_bid_increment ?? "",
+    });
+  };
+
+  useEffect(() => {
+    let active = true;
+    getAdminAuction(auctionId)
+      .then((res) => active && fill(res.data))
+      .catch((e) => active && setError(errorText(e)))
+      .finally(() => active && setLoading(false));
+    return () => {
+      active = false;
+    };
+  }, [auctionId]);
+
+  useEffect(() => {
+    const onKey = (e) => e.key === "Escape" && !saving && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose, saving]);
+
+  const apply = async (data, successText) => {
+    setSaving(true);
+    setError("");
+    setNotice("");
+    try {
+      const res = await updateAdminAuction(auctionId, data);
+      fill(res.data);
+      setBackground(null);
+      setNotice(successText);
+      onUpdated?.(res.data);
+    } catch (e) {
+      setError(errorText(e));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const extend = (minutes, label) => apply({ extend_minutes: minutes }, `Extended by ${label}.`);
+
+  const saveEdits = (e) => {
+    e.preventDefault();
+    const changed = {};
+    if (form.ends_at && form.ends_at !== toLocalInput(auction.ends_at)) changed.ends_at = new Date(form.ends_at).toISOString();
+    if (auction.stream_status === "scheduled" && form.start_at && form.start_at !== toLocalInput(auction.start_at)) changed.start_at = new Date(form.start_at).toISOString();
+    if (String(form.starting_bid) !== String(auction.starting_bid)) changed.starting_bid = form.starting_bid;
+    if (String(form.min_bid_increment) !== String(auction.min_bid_increment)) changed.min_bid_increment = form.min_bid_increment;
+    if (!Object.keys(changed).length && !background) {
+      setNotice("Nothing to save.");
+      return;
+    }
+    if (background) {
+      const fd = new FormData();
+      Object.entries(changed).forEach(([k, v]) => fd.append(k, v));
+      fd.append("background_image", background);
+      return apply(fd, "Auction updated.");
+    }
+    return apply(changed, "Auction updated.");
+  };
+
+  const status = auction?.is_ended ? "Ended" : auction?.is_live ? "Live" : "Scheduled";
+  const statusClass = auction?.is_ended ? "bg-gray-200 text-gray-700" : auction?.is_live ? "bg-[#C40D2E] text-white" : "bg-amber-100 text-amber-800";
+  const canEditTimes = auction && !auction.is_ended;
+  const hasBids = Number(auction?.number_of_bids) > 0;
+  const inputClass = "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-[#C40D2E] focus:outline-none focus:ring-2 focus:ring-[#C40D2E]/15 disabled:bg-gray-100 disabled:text-gray-400";
+
+  return (
+    <motion.div
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      onMouseDown={(e) => e.target === e.currentTarget && !saving && onClose()}>
+      <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Manage auction"
+        className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+        initial={{ scale: 0.97, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        exit={{ scale: 0.97, opacity: 0 }}>
+        {/* Header */}
+        <div className="flex items-start justify-between gap-4 border-b border-gray-100 px-6 py-4">
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C40D2E]">Auction #{auctionId}</p>
+            <h3 className="truncate text-lg font-semibold text-gray-900">{auction?.watch?.title ?? (loading ? "Loading…" : "Auction")}</h3>
+          </div>
+          <div className="flex items-center gap-2">
+            {auction && <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider ${statusClass}`}>{status}</span>}
+            {auction && !auction.verified && <span className="rounded-full bg-gray-200 px-2.5 py-1 text-[11px] font-semibold uppercase text-gray-600">Hidden</span>}
+            <button type="button" onClick={onClose} className="ml-1 flex h-9 w-9 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100" aria-label="Close">✕</button>
+          </div>
+        </div>
+
+        <div className="space-y-6 overflow-y-auto p-6">
+          {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+          {notice && <p role="status" className="rounded-lg bg-green-50 p-3 text-sm text-green-700">{notice}</p>}
+
+          {loading ? (
+            <div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-2 border-[#C40D2E] border-t-transparent" /></div>
+          ) : auction && (
+            <>
+              {/* Overview */}
+              <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {[
+                  ["Current bid", formatCurrency(Number(auction.current_bid))],
+                  ["Bids", auction.number_of_bids ?? 0],
+                  ["Starting bid", formatCurrency(Number(auction.starting_bid))],
+                  ["Min. increment", formatCurrency(Number(auction.min_bid_increment))],
+                  ["Starts", fmt(auction.start_at)],
+                  ["Ends", fmt(auction.ends_at)],
+                  ["Leading bidder", auction.winner ? [auction.winner.first_name, auction.winner.last_name].filter(Boolean).join(" ") || auction.winner.email : "—"],
+                  ["Chat messages", auction.messages_count ?? 0],
+                ].map(([label, value]) => (
+                  <div key={label} className="rounded-xl bg-gray-50 p-3">
+                    <p className="text-[11px] uppercase tracking-wider text-gray-500">{label}</p>
+                    <p className="mt-0.5 truncate text-sm font-semibold text-gray-900" title={String(value)}>{value}</p>
+                  </div>
+                ))}
+              </section>
+
+              {/* OBS / stream settings */}
+              <section className="space-y-3 rounded-xl border border-gray-200 p-4">
+                <div>
+                  <h4 className="text-sm font-semibold uppercase tracking-[0.15em] text-gray-900">OBS settings</h4>
+                  <p className="text-xs text-gray-500">In OBS: Settings → Stream → Service "Custom", then paste these. Keep them private.</p>
+                </div>
+                <CopyField label="Server" value={auction.rtmp_url} />
+                <CopyField
+                  label="Stream key"
+                  value={auction.obs_stream_key}
+                  secret
+                  hint={
+                    auction.publish_credentials_configured
+                      ? "Includes the publish login (?user=…&pass=…). Paste it as-is."
+                      : "The publish login is not configured on this server: add the ?user=obs&pass=… part yourself."
+                  }
+                />
+                {auction.stream_url && <CopyField label="Viewer stream (HLS)" value={auction.stream_url} hint="What the site plays; useful to test the stream." />}
+              </section>
+
+              {/* Edit */}
+              <form onSubmit={saveEdits} className="space-y-4 rounded-xl border border-gray-200 p-4">
+                <h4 className="text-sm font-semibold uppercase tracking-[0.15em] text-gray-900">Edit</h4>
+
+                {canEditTimes ? (
+                  <div>
+                    <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500">Extend the end time</p>
+                    <div className="flex flex-wrap gap-2">
+                      {[[15, "15 minutes"], [60, "1 hour"], [1440, "1 day"]].map(([min, label]) => (
+                        <button key={min} type="button" disabled={saving} onClick={() => extend(min, label)}
+                          className="rounded-full border border-gray-300 px-4 py-1.5 text-sm font-medium text-gray-700 hover:border-[#C40D2E] hover:text-[#C40D2E] disabled:opacity-50">
+                          + {label}
+                        </button>
+                      ))}
+                    </div>
+                    {auction.is_live && <p className="mt-1 text-[11px] text-gray-500">Viewers' countdown updates immediately.</p>}
+                  </div>
+                ) : (
+                  <p className="rounded-lg bg-gray-50 p-3 text-sm text-gray-600">This auction is over: its times can no longer be changed.</p>
+                )}
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label className="block">
+                    <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-gray-500">Start time</span>
+                    <input type="datetime-local" value={form.start_at} disabled={auction.stream_status !== "scheduled"}
+                      onChange={(e) => setForm((f) => ({ ...f, start_at: e.target.value }))} className={inputClass} />
+                    {auction.stream_status !== "scheduled" && <span className="mt-1 block text-[11px] text-gray-400">Only before the auction goes live.</span>}
+                  </label>
+                  <label className="block">
+                    <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-gray-500">End time</span>
+                    <input type="datetime-local" value={form.ends_at} disabled={!canEditTimes}
+                      onChange={(e) => setForm((f) => ({ ...f, ends_at: e.target.value }))} className={inputClass} />
+                  </label>
+                  <label className="block">
+                    <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-gray-500">Starting bid (USD)</span>
+                    <input type="number" min="0.01" step="0.01" value={form.starting_bid} disabled={hasBids}
+                      onChange={(e) => setForm((f) => ({ ...f, starting_bid: e.target.value }))} className={inputClass} />
+                    {hasBids && <span className="mt-1 block text-[11px] text-gray-400">Bids were placed; it can no longer change.</span>}
+                  </label>
+                  <label className="block">
+                    <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-gray-500">Minimum increment (USD)</span>
+                    <input type="number" min="0.01" step="0.01" value={form.min_bid_increment}
+                      onChange={(e) => setForm((f) => ({ ...f, min_bid_increment: e.target.value }))} className={inputClass} />
+                  </label>
+                  <label className="block sm:col-span-2">
+                    <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-gray-500">Background image (16:9, optional)</span>
+                    <input type="file" accept="image/*" onChange={(e) => setBackground(e.target.files?.[0] ?? null)}
+                      className="block w-full text-sm text-gray-600 file:mr-3 file:rounded-full file:border-0 file:bg-gray-100 file:px-4 file:py-1.5 file:text-sm file:font-medium hover:file:bg-gray-200" />
+                  </label>
+                </div>
+
+                <div className="flex justify-end">
+                  <button type="submit" disabled={saving}
+                    className="flex items-center gap-2 rounded-lg bg-[#C40D2E] px-5 py-2 text-sm font-semibold text-white hover:bg-[#a30e0e] disabled:opacity-60">
+                    {saving && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />}
+                    Save changes
+                  </button>
+                </div>
+              </form>
+            </>
+          )}
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}

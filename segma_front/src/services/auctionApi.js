@@ -18,6 +18,16 @@ export const startAuction = (auctionId, endsAt) =>
     `/api/auctions/${auctionId}/start`,
     endsAt ? { ends_at: endsAt } : {}
   );
+// Admin: full details of one auction incl. OBS settings (stream key, RTMP URL)
+export const getAdminAuction = (auctionId) => api.get(`/api/admin/auctions/${auctionId}`);
+// Admin: edit (ends_at / extend_minutes / start_at / starting_bid / min_bid_increment / background_image)
+export const updateAdminAuction = (auctionId, data) => {
+  if (data instanceof FormData) {
+    data.append("_method", "PATCH");
+    return api.post(`/api/admin/auctions/${auctionId}`, data, { headers: { "Content-Type": undefined } });
+  }
+  return api.patch(`/api/admin/auctions/${auctionId}`, data);
+};
 // Admin: show/hide on the public site (reversible), or delete permanently
 export const setAuctionVisibility = (auctionId, visible) =>
   api.patch(`/api/admin/auctions/${auctionId}/visibility`, { visible });

@@ -12,6 +12,8 @@ import { getWatches } from "../../services/watchApi";
 import { formatCurrency } from "../../utils/cartUtils";
 import { downloadAdminCsv } from "../../utils/adminCsv";
 import AdminPagination from "./AdminPagination";
+import AuctionManagePanel from "./AuctionManagePanel";
+import { AnimatePresence } from "framer-motion";
 
 const toLocalDateTimeInput = (date) => {
   const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
@@ -75,6 +77,7 @@ function AuctionManagement() {
   const [endingAuctionId, setEndingAuctionId] = useState(null);
   const [busyAuctionId, setBusyAuctionId] = useState(null); // hide/show or delete in progress
   const [confirmDeleteAuction, setConfirmDeleteAuction] = useState(null);
+  const [managedAuctionId, setManagedAuctionId] = useState(null); // "Manage" panel
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [streamSetup, setStreamSetup] = useState(null);
@@ -644,6 +647,14 @@ function AuctionManagement() {
                   <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
+                      onClick={() => setManagedAuctionId(auction.id)}
+                      title="Details, OBS settings and editing"
+                      className="rounded-lg bg-gray-900 px-4 py-2 font-semibold text-white transition-colors hover:bg-black"
+                    >
+                      Manage
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => handleToggleVisibility(auction)}
                       disabled={busyAuctionId === auction.id}
                       title={auction.verified ? "Remove from the public auction pages (reversible)" : "Show on the public auction pages"}
@@ -686,6 +697,21 @@ function AuctionManagement() {
         </div>
         </>
       )}
+
+      {/* Manage: details, OBS settings, editing */}
+      <AnimatePresence>
+        {managedAuctionId && (
+          <AuctionManagePanel
+            auctionId={managedAuctionId}
+            onClose={() => setManagedAuctionId(null)}
+            onUpdated={(updated) =>
+              setAuctions((current) =>
+                current.map((a) => (a.id === updated.id ? { ...a, ...updated } : a))
+              )
+            }
+          />
+        )}
+      </AnimatePresence>
 
       {/* Delete confirmation */}
       {confirmDeleteAuction && (

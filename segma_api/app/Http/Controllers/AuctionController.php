@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Events\BidPlaced;
 use App\Events\AuctionEnded;
+use App\Events\AuctionUpdated;
 use App\Events\LiveAuctionStarted;
 use App\Events\NotificationSent;
 use App\Http\Resources\AuctionResource;
@@ -190,6 +191,134 @@ class AuctionController extends Controller
         $auction->update($validatedData);
 
         return response()->json(new AuctionResource($auction));
+    }
+
+    /** Live = streaming and not past its end time. */
+    private function isLive(Auction $auction): bool
+    {
+        return $auction->stream_status === 'live'
+            && ($auction->ends_at === null || $auction->ends_at > now());
+    }
+
+    /** Admin view of an auction: public data + stream settings for OBS. */
+    private function adminPayload(Auction $auction): array
+    {
+        $auction->loadMissing(['watch', 'winner']);
+        $user = config('streaming.publish_user');
+        $pass = config('streaming.publish_pass');
+        $key = $auction->stream_key;
+
+        return array_merge((new AuctionResource($auction))->resolve(), [
+            'stream_key' => $key,
+            'rtmp_url' => config('streaming.rtmp_ingest_url'),
+            // What to paste into OBS "Stream Key" (includes the publish login when configured)
+            'obs_stream_key' => $key ? ($user && $pass ? "{$key}?user={$user}&pass={$pass}" : $key) : null,
+            'publish_credentials_configured' => (bool) ($user && $pass),
+            'messages_count' => $auction->messages()->count(),
+            'is_live' => $this->isLive($auction),
+            'is_ended' => $auction->stream_status === 'ended' || ($auction->ends_at && $auction->ends_at <= now()),
+        ]);
+    }
+
+    /** Admin: full details of one auction, including the OBS settings. */
+    public function adminShow($id)
+    {
+        return response()->json($this->adminPayload(Auction::findOrFail($id)));
+    }
+
+    /**
+     * Admin: safely edit an auction.
+     * - end time: change or extend (not once the auction is over)
+     * - start time: only before it goes live
+     * - starting bid: only while there are no bids (it also resets the current bid)
+     * - minimum increment, background image: any time
+     */
+    public function adminUpdate(Request $request, $id)
+    {
+        $auction = Auction::with('watch')->findOrFail($id);
+        $validated = $request->validate([
+            'ends_at' => 'sometimes|date',
+            'start_at' => 'sometimes|date',
+            'extend_minutes' => 'sometimes|integer|min:1|max:43200', // up to 30 days
+            'starting_bid' => 'sometimes|numeric|decimal:0,2|min:0.01',
+            'min_bid_increment' => 'sometimes|numeric|decimal:0,2|min:0.01',
+            'background_image' => 'nullable|image|max:4096|dimensions:min_ratio=16/9',
+        ]);
+
+        $ended = $auction->stream_status === 'ended' || ($auction->ends_at && $auction->ends_at <= now() && $auction->stream_status === 'live');
+        $errors = [];
+        $changes = [];
+
+        // End time (direct value or "extend by N minutes")
+        if (isset($validated['ends_at']) || isset($validated['extend_minutes'])) {
+            if ($ended) {
+                $errors['ends_at'] = 'This auction is over; its end time can no longer be changed.';
+            } else {
+                $newEnd = isset($validated['extend_minutes'])
+                    ? ($auction->ends_at && $auction->ends_at > now() ? $auction->ends_at->copy() : now())->addMinutes((int) $validated['extend_minutes'])
+                    : \Illuminate\Support\Carbon::parse($validated['ends_at']);
+                $start = isset($validated['start_at']) ? \Illuminate\Support\Carbon::parse($validated['start_at']) : $auction->start_at;
+                if ($newEnd <= now()) {
+                    $errors['ends_at'] = 'The end time must be in the future.';
+                } elseif ($start && $newEnd <= $start) {
+                    $errors['ends_at'] = 'The end time must be after the start time.';
+                } else {
+                    $changes['ends_at'] = $newEnd;
+                }
+            }
+        }
+
+        // Start time: only before going live
+        if (isset($validated['start_at'])) {
+            if ($auction->stream_status !== 'scheduled') {
+                $errors['start_at'] = 'The start time can only be changed before the auction goes live.';
+            } else {
+                $changes['start_at'] = \Illuminate\Support\Carbon::parse($validated['start_at']);
+            }
+        }
+
+        // Starting bid: only without bids (it also becomes the current bid)
+        if (isset($validated['starting_bid']) && (float) $validated['starting_bid'] !== (float) $auction->starting_bid) {
+            if ((int) $auction->number_of_bids > 0) {
+                $errors['starting_bid'] = 'Bids have been placed; the starting bid can no longer change.';
+            } else {
+                $changes['starting_bid'] = $validated['starting_bid'];
+                $changes['current_bid'] = $validated['starting_bid'];
+            }
+        }
+
+        if (isset($validated['min_bid_increment'])) {
+            $changes['min_bid_increment'] = $validated['min_bid_increment'];
+        }
+
+        if ($errors) {
+            throw \Illuminate\Validation\ValidationException::withMessages($errors);
+        }
+
+        if ($request->hasFile('background_image')) {
+            $old = $auction->background_image;
+            $changes['background_image'] = $this->imageService->uploadAndConvertToWebp($request->file('background_image'), 'auctions/background_images', 2700, 1500, 100);
+            if ($old) $this->imageService->deleteOldImage($old);
+        }
+
+        if ($changes) {
+            $before = $auction->only(array_keys($changes));
+            $auction->update($changes);
+            broadcast(new AuctionUpdated($auction->fresh('watch')));
+
+            $title = $auction->watch?->title ?? "Auction #{$auction->id}";
+            $this->activityLogger->record(
+                $request->user(),
+                'auction.updated',
+                'auction',
+                (int) $auction->id,
+                $title,
+                "Updated auction \"{$title}\" (" . implode(', ', array_diff(array_keys($changes), ['current_bid'])) . ').',
+                ['before' => collect($before)->map(fn ($v) => (string) $v)->all()]
+            );
+        }
+
+        return response()->json($this->adminPayload($auction->fresh()));
     }
 
     /**
