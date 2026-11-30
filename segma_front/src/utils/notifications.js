@@ -7,6 +7,7 @@ export const NOTIFICATION_ICONS = {
   post_like: "❤️",
   outbid: "⚠️",
   auction_won: "🏆",
+  auction_result: "🏆", // admin: an auction ended (who won)
   order_updated: "📦",
   pro_activated: "⭐",
 };
@@ -16,6 +17,8 @@ export const notificationIcon = (type) => NOTIFICATION_ICONS[type] ?? "🔔";
 /** Where clicking a notification should take the user */
 export const notificationRoute = (notification) => {
   const data = notification?.data ?? {};
+  // Admin auction results open the dashboard (Auctions → Manage shows the winner)
+  if (notification?.type === "auction_result") return "/dashboard";
   if (data.auction_id) return `/auctions/${data.auction_id}`;
   if (data.order_id) return "/orders";
   if (data.post_id) return "/community";

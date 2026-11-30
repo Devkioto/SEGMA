@@ -102,7 +102,7 @@ class NotificationController extends Controller
      */
     public function preferences(Request $request)
     {
-        return response()->json(['types' => $this->describePreferences($request->user()->notification_preferences ?? [])]);
+        return response()->json(['types' => $this->describePreferences($request->user()->notification_preferences ?? [], $request->user())]);
     }
 
     /**
@@ -126,12 +126,16 @@ class NotificationController extends Controller
 
         $request->user()->update(['notification_preferences' => $current]);
 
-        return response()->json(['types' => $this->describePreferences($current)]);
+        return response()->json(['types' => $this->describePreferences($current, $request->user())]);
     }
 
-    private function describePreferences(array $preferences): array
+    private function describePreferences(array $preferences, $user): array
     {
-        return collect(NotificationTypes::ALL)->map(fn ($meta, $key) => [
+        $isAdmin = \App\Models\Admin::where('email', $user->email)->exists();
+
+        return collect(NotificationTypes::ALL)
+            ->reject(fn ($meta) => ($meta['admin_only'] ?? false) && !$isAdmin) // admin-only types hidden from others
+            ->map(fn ($meta, $key) => [
             'key' => $key,
             'label' => $meta['label'],
             'description' => $meta['description'],

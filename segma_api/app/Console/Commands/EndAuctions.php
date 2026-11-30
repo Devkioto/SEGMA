@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Events\AuctionEnded;
+use App\Services\AuctionFinalizer;
 use App\Models\Auction;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
@@ -24,14 +24,14 @@ class EndAuctions extends Command
             return;
         }
 
+        // Same finish step as the admin "End auction" button: viewers, the
+        // winner and every admin are told the result.
+        $finalizer = app(AuctionFinalizer::class);
         $count = 0;
-        $this->withProgressBar($auctions, function ($auction) use (&$count) {
-           $auction->update([
-                'stream_status' => 'ended',
-            ]);
-
-           broadcast(new AuctionEnded($auction));
-           $count++;
+        $this->withProgressBar($auctions, function ($auction) use (&$count, $finalizer) {
+            if ($finalizer->finalize($auction)) {
+                $count++;
+            }
         });
 
         Log::channel('auction')->info("Ended {$count} auction(s)", [

@@ -12,6 +12,7 @@ use App\Models\Auction;
 use App\Models\SegmaNotification;
 use App\Models\Watch;
 use App\Services\AdminActivityLogger;
+use App\Services\AuctionFinalizer;
 use App\Services\ImageService;
 use App\Services\NotificationService;
 use Illuminate\Http\Request;
@@ -65,7 +66,8 @@ class AuctionController extends Controller
             'page' => 'sometimes|integer|min:1',
         ]);
 
-        $auctions = Auction::with('watch')
+        // winner loaded so the list can show "Won by …"
+        $auctions = Auction::with(['watch', 'winner'])
             ->when($filters['search'] ?? null, fn($query, $search) =>
                 $query->whereHas('watch', fn($watchQuery) =>
                     $watchQuery->where('title', 'like', "%{$search}%")
@@ -215,9 +217,39 @@ class AuctionController extends Controller
             'obs_stream_key' => $key ? ($user && $pass ? "{$key}?user={$user}&pass={$pass}" : $key) : null,
             'publish_credentials_configured' => (bool) ($user && $pass),
             'messages_count' => $auction->messages()->count(),
+            // Full details of the winner / leading bidder (admins only)
+            'winner_details' => $this->winnerDetails($auction),
             'is_live' => $this->isLive($auction),
             'is_ended' => $auction->stream_status === 'ended' || ($auction->ends_at && $auction->ends_at <= now()),
         ]);
+    }
+
+    /** Everything an admin needs to contact and serve the winner. */
+    private function winnerDetails(Auction $auction): ?array
+    {
+        $u = $auction->winner;
+        if (!$u) {
+            return null;
+        }
+
+        return [
+            'id' => $u->id,
+            'full_name' => trim(($u->title ? $u->title . ' ' : '') . $u->first_name . ' ' . $u->last_name),
+            'first_name' => $u->first_name,
+            'last_name' => $u->last_name,
+            'email' => $u->email,
+            'email_verified' => (bool) $u->email_verified_at,
+            'avatar' => $u->profile_img_url,
+            'country' => $u->country_region,
+            'language' => $u->language,
+            'birth_date' => $u->birth_date?->toDateString(),
+            'member_since' => $u->created_at?->toDateString(),
+            'is_pro' => (bool) $u->is_pro,
+            'login_method' => $u->google_id ? 'Google' : ($u->facebook_id ? 'Facebook' : 'Email & password'),
+            'auctions_won' => Auction::where('winner_id', $u->id)->where('stream_status', 'ended')->count(),
+            'orders_count' => \App\Models\Order::where('user_id', $u->id)->count(),
+            'last_shipping_address' => \App\Models\Order::where('user_id', $u->id)->whereNotNull('shipping_address')->latest()->value('shipping_address'),
+        ];
     }
 
     /** Admin: full details of one auction, including the OBS settings. */
@@ -475,28 +507,8 @@ class AuctionController extends Controller
     {
         $auction = Auction::findOrFail($id);
 
-        if ($auction->stream_status !== 'ended') {
-            $auction->update([
-                'stream_status' => 'ended',
-                'ends_at' => now(),
-            ]);
-
-            $auction->load(['watch', 'winner']);
-            broadcast(new AuctionEnded($auction));
-
-            // Notify the winner
-            if ($auction->winner_id) {
-                app(NotificationService::class)->send(
-                    $auction->winner_id,
-                    'auction_won',
-                    '🏆 You won the auction!',
-                    'Congratulations! You won the auction for '
-                        . ($auction->watch->title ?? 'a watch')
-                        . ' with a bid of $' . number_format($auction->current_bid, 2) . '.',
-                    ['auction_id' => $auction->id]
-                );
-            }
-        }
+        // Ends it now, tells viewers, notifies the winner and the admins
+        app(AuctionFinalizer::class)->finalize($auction, endNow: true);
 
         return response()->json(new AuctionResource($auction->load(['watch', 'winner'])));
     }

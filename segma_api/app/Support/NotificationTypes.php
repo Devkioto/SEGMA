@@ -45,6 +45,13 @@ final class NotificationTypes
             'group' => 'Orders & account',
             'essential' => true,
         ],
+        'auction_result' => [
+            'label' => 'Auction results (admin)',
+            'description' => 'An auction ended: who won and for how much.',
+            'group' => 'Auctions',
+            'essential' => true,
+            'admin_only' => true, // hidden from other users' settings
+        ],
         'pro_activated' => [
             'label' => 'Membership & billing',
             'description' => 'Changes to your SEGMA Pro membership.',

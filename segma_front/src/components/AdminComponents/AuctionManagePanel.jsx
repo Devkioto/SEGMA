@@ -182,7 +182,7 @@ export default function AuctionManagePanel({ auctionId, onClose, onUpdated }) {
                   ["Min. increment", formatCurrency(Number(auction.min_bid_increment))],
                   ["Starts", fmt(auction.start_at)],
                   ["Ends", fmt(auction.ends_at)],
-                  ["Leading bidder", auction.winner ? [auction.winner.first_name, auction.winner.last_name].filter(Boolean).join(" ") || auction.winner.email : "—"],
+                  [auction.is_ended ? "Winner" : "Leading bidder", auction.winner_details?.full_name || "—"],
                   ["Chat messages", auction.messages_count ?? 0],
                 ].map(([label, value]) => (
                   <div key={label} className="rounded-xl bg-gray-50 p-3">
@@ -190,6 +190,74 @@ export default function AuctionManagePanel({ auctionId, onClose, onUpdated }) {
                     <p className="mt-0.5 truncate text-sm font-semibold text-gray-900" title={String(value)}>{value}</p>
                   </div>
                 ))}
+              </section>
+
+              {/* Winner (ended) or leading bidder (live) */}
+              <section className={`rounded-xl border p-4 ${auction.is_ended && auction.winner_details ? "border-amber-200 bg-amber-50/60" : "border-gray-200"}`}>
+                <h4 className="text-sm font-semibold uppercase tracking-[0.15em] text-gray-900">
+                  {auction.is_ended ? (auction.winner_details ? "🏆 Winner" : "Result") : "Leading bidder"}
+                </h4>
+                {!auction.winner_details ? (
+                  <p className="mt-2 text-sm text-gray-500">
+                    {auction.is_ended ? "This auction ended with no bids: the watch was not sold." : "No bids yet."}
+                  </p>
+                ) : (
+                  (() => {
+                    const w = auction.winner_details;
+                    return (
+                      <div className="mt-3 space-y-4">
+                        <div className="flex items-center gap-3">
+                          {w.avatar ? (
+                            <img src={w.avatar} alt="" referrerPolicy="no-referrer" className="h-12 w-12 rounded-full object-cover ring-2 ring-white" />
+                          ) : (
+                            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#C40D2E] font-semibold uppercase text-white">{(w.first_name || "?").charAt(0)}</span>
+                          )}
+                          <div className="min-w-0">
+                            <p className="flex flex-wrap items-center gap-2 font-semibold text-gray-900">
+                              {w.full_name || "—"}
+                              {w.is_pro && <span className="rounded-full bg-gradient-to-r from-yellow-400 to-yellow-600 px-2 py-0.5 text-[10px] font-bold text-white">★ PRO</span>}
+                              {w.email_verified && <span className="rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-semibold text-green-700">Verified</span>}
+                            </p>
+                            <p className="text-xs text-gray-500">
+                              {auction.is_ended ? "Won" : "Leading"} at <strong className="text-gray-800">{formatCurrency(Number(auction.current_bid))}</strong> · user #{w.id}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          <div className="min-w-0 flex-1">
+                            <CopyField label="Email" value={w.email} />
+                          </div>
+                          <a href={`mailto:${w.email}?subject=${encodeURIComponent(`Your SEGMA auction: ${auction.watch?.title ?? ""}`)}`}
+                            className="mt-5 rounded-lg bg-[#C40D2E] px-4 py-2 text-xs font-semibold text-white hover:bg-[#a30e0e]">
+                            Email the {auction.is_ended ? "winner" : "bidder"}
+                          </a>
+                        </div>
+
+                        <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-3">
+                          {[
+                            ["Country", w.country],
+                            ["Language", w.language],
+                            ["Member since", w.member_since],
+                            ["Birth date", w.birth_date],
+                            ["Signs in with", w.login_method],
+                            ["Auctions won", w.auctions_won],
+                            ["Orders", w.orders_count],
+                          ].map(([label, value]) => (
+                            <div key={label}>
+                              <dt className="text-[11px] uppercase tracking-wider text-gray-500">{label}</dt>
+                              <dd className="font-medium text-gray-900">{value ?? value === 0 ? value : "—"}</dd>
+                            </div>
+                          ))}
+                          <div className="col-span-2 sm:col-span-3">
+                            <dt className="text-[11px] uppercase tracking-wider text-gray-500">Last shipping address</dt>
+                            <dd className="font-medium text-gray-900">{w.last_shipping_address || "— (no orders yet)"}</dd>
+                          </div>
+                        </dl>
+                      </div>
+                    );
+                  })()
+                )}
               </section>
 
               {/* OBS / stream settings */}

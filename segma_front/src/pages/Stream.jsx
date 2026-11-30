@@ -296,14 +296,14 @@ const Stream = () => {
                     className="w-9 h-9 rounded-full object-cover ring-2 ring-[#C40D2E]/20"
                     loading="lazy"
                     src={auction.winner.avatar || auction.winner.profile_img_url}
-                    alt={auction.winner.full_name}
+                    alt={(auction.winner.display_name ?? auction.winner.full_name)}
                   />
                   <div className="min-w-0">
                     <p className="text-[11px] text-gray-400 uppercase tracking-wider font-semibold leading-none mb-0.5">
                       Highest Bidder
                     </p>
                     <p className="text-sm font-bold text-gray-800 truncate">
-                      {auction.winner.full_name}
+                      {(auction.winner.display_name ?? auction.winner.full_name)}
                     </p>
                   </div>
                   <span className="ml-auto text-sm font-bold text-[#C40D2E] tabular-nums">

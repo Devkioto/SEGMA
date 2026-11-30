@@ -35,7 +35,13 @@ class AuctionResource extends JsonResource
             'stream_status' => $this->stream_status,
             'verified' => $this->verified ? true : false,
             'watch' => new WatchResource($this->whenLoaded('watch')),
-            'winner' => $this->winner_id ? new UserResource($this->whenLoaded('winner')) : null,
+            // Public: only a display name and photo of the leading bidder / winner
+            // (full details are for admins only, see AuctionController::adminPayload)
+            'winner' => $this->winner_id && $this->relationLoaded('winner') && $this->winner ? [
+                'id' => $this->winner->id,
+                'display_name' => trim($this->winner->first_name . ' ' . ($this->winner->last_name ? mb_substr($this->winner->last_name, 0, 1) . '.' : '')),
+                'avatar' => $this->winner->profile_img_url,
+            ] : null,
         ];
     }
 }

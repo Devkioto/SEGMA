@@ -643,6 +643,20 @@ function AuctionManagement() {
                       {" · "}
                       {auction.number_of_bids ?? 0} bids
                     </p>
+                    {/* Result of an ended auction */}
+                    {auction.stream_status === "ended" && (
+                      auction.winner ? (
+                        <button
+                          type="button"
+                          onClick={() => setManagedAuctionId(auction.id)}
+                          className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 ring-1 ring-amber-200 hover:bg-amber-100"
+                          title="See the winner's details">
+                          🏆 Won by {auction.winner.display_name} · {formatCurrency(Number(auction.current_bid))}
+                        </button>
+                      ) : (
+                        <p className="mt-1 text-xs font-medium text-gray-400">Not sold (no bids)</p>
+                      )
+                    )}
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <button

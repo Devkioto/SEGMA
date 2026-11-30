@@ -18,7 +18,7 @@ import { notificationIcon } from "../utils/notifications";
 // does not create them). order_updated replaces the old "shipped"/"delivered"
 // keys, which never matched a real notification type.
 const TOAST_TYPES = Object.fromEntries(
-  ["outbid", "auction_won", "order_updated", "pro_activated", "comment_reply", "post_comment", "post_like"]
+  ["outbid", "auction_won", "auction_result", "order_updated", "pro_activated", "comment_reply", "post_comment", "post_like"]
     .map((type) => [type, { icon: notificationIcon(type) }])
 );
 
