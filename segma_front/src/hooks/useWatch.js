@@ -23,9 +23,9 @@ export const useWatch = () => {
       logger.debug("Local watch found:", localWatch);
       // List copies (catalogue, homepage) don't include straps; the watch page
       // needs the full watch, so only reuse a copy that already has them.
-      if (localWatch && Array.isArray(localWatch.straps)) {
-        dispatch(selectWatch(watchId));
-      } else {
+      // Show the list copy right away (no loader), then fetch the full watch in the background.
+      if (localWatch) dispatch(selectWatch(watchId));
+      if (!localWatch || !Array.isArray(localWatch.straps)) {
         dispatch(fetchWatch(id));
       }
     },

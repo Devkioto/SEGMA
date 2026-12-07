@@ -118,6 +118,7 @@ function WatchDetails() {
   const zoomImageRef = useRef(null);
   const mainImageContainerRef = useRef(null);
   const mainImageRef = useRef(null);
+  const measuredForRef = useRef(null);
   const [hovered, setHovered] = useState(false);
   const [activeImg, setActiveImg] = useState(null);
   const { isFavorite, toggleItem } = useDashboard();
@@ -215,6 +216,9 @@ function WatchDetails() {
     }
 
     if (!watch || !mainImageContainerRef.current) return;
+    // The full watch arrives after the quick list copy: don't re-measure mid-flight
+    if (measuredForRef.current === id) return;
+    measuredForRef.current = id;
 
     // Jump to the top before measuring, otherwise the route's smooth scroll moves the target mid-flight
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });

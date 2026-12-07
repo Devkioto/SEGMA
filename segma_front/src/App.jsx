@@ -23,7 +23,8 @@ const NotFound = React.lazy(() => import("./pages/NotFound"));
 const AboutUs = React.lazy(() => import("./pages/AboutUs"));
 const Stream = React.lazy(() => import("./pages/Stream"));
 const Cart = React.lazy(() => import("./pages/Cart"));
-const WatchDetails = React.lazy(() => import("./components/WatchDetails"));
+const loadWatchDetails = () => import("./components/WatchDetails");
+const WatchDetails = React.lazy(loadWatchDetails);
 const AdminDashboard = React.lazy(() => import("./pages/Admin/AdminDashboard"));
 const Login = React.lazy(() => import("./components/Login"));
 const SignUpForm = React.lazy(() => import("./components/SignUpForm"));
@@ -45,6 +46,9 @@ function App() {
 
   useEffect(() => {
     setAppReady(true);
+    // Download the watch page early so clicking a watch never shows the loader
+    const t = setTimeout(loadWatchDetails, 1500);
+    return () => clearTimeout(t);
   }, []);
 
   return (
