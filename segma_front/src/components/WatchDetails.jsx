@@ -117,6 +117,7 @@ function WatchDetails() {
   const zoomContainerRef = useRef(null);
   const zoomImageRef = useRef(null);
   const mainImageContainerRef = useRef(null);
+  const mainImageRef = useRef(null);
   const [hovered, setHovered] = useState(false);
   const [activeImg, setActiveImg] = useState(null);
   const { isFavorite, toggleItem } = useDashboard();
@@ -215,12 +216,25 @@ function WatchDetails() {
 
     if (!watch || !mainImageContainerRef.current) return;
 
-    const rect = mainImageContainerRef.current.getBoundingClientRect();
+    // Jump to the top before measuring, otherwise the route's smooth scroll moves the target mid-flight
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+
+    // Land on the real image (85% of the box), not on the grey box around it
+    const box = mainImageContainerRef.current.getBoundingClientRect();
+    const img = mainImageRef.current?.getBoundingClientRect();
+    const target = img && img.width > 0
+      ? img
+      : {
+          top: box.top + box.height * 0.075,
+          left: box.left + box.width * 0.075,
+          width: box.width * 0.85,
+          height: box.height * 0.85,
+        };
     setTransitionTarget({
-      top: rect.top,
-      left: rect.left,
-      width: rect.width,
-      height: rect.height,
+      top: target.top,
+      left: target.left,
+      width: target.width,
+      height: target.height,
     });
   }, [id, state?.rect, state?.src, watch]);
 
@@ -351,34 +365,27 @@ function WatchDetails() {
           <motion.img
             key="animated-image"
             src={src}
+            alt=""
             initial={{
-              top: rect.top,
-              left: rect.left,
-              width: rect.width,
-              height: rect.height,
+              x: rect.left - transitionTarget.left,
+              y: rect.top - transitionTarget.top,
+              scaleX: rect.width / transitionTarget.width,
+              scaleY: rect.height / transitionTarget.height,
             }}
-            animate={{
+            animate={{ x: 0, y: 0, scaleX: 1, scaleY: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.15 } }}
+            transition={{ duration: 1.1, ease: [0.65, 0, 0.35, 1] }}
+            style={{
+              position: "fixed",
               top: transitionTarget.top,
               left: transitionTarget.left,
               width: transitionTarget.width,
               height: transitionTarget.height,
-              borderRadius: 16,
-            }}
-            exit={{
-              opacity: 0,
-              transition: { duration: 0.2 }
-            }}
-            transition={{
-              type: "spring",
-              stiffness: 160,
-              damping: 24,
-              mass: 0.8,
-            }}
-            style={{ 
-              position: "fixed",
+              transformOrigin: "0 0",
               zIndex: 1000,
               objectFit: "contain",
-              willChange: "top, left, width, height",
+              pointerEvents: "none",
+              willChange: "transform",
             }}
             onAnimationComplete={handleAnimationComplete}
           />
@@ -403,14 +410,12 @@ function WatchDetails() {
           <div className="relative max-w-7xl mx-auto px-4 md:px-8 py-6 md:py-12 grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-14">
           {/* Left Column - Image Gallery */}
           <div className="w-full flex flex-col gap-3">
-            <div
+            <motion.div
               ref={mainImageContainerRef}
               className="relative w-full aspect-square bg-[#F2F2F2] rounded-2xl flex items-center justify-center overflow-hidden"
-              style={{
-                visibility: showAnimatedImage ? "hidden" : "visible",
-                opacity: showAnimatedImage ? 0 : 1,
-                transition: "opacity 0.3s ease",
-              }}>
+              initial={{ opacity: state?.rect && state?.src ? 0 : 1 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.8, ease: "easeOut" }}>
               <div className="absolute top-3 left-3 z-10">
                 <BackButton
                   label="Back"
@@ -447,8 +452,10 @@ function WatchDetails() {
               )}
               {imageSrc && !showStrapPairing && !showAssembled && (
                 <img
+                  ref={mainImageRef}
                   key={activeImg ?? strapPhoto ?? imageSrc}
                   src={activeImg ?? strapPhoto ?? imageSrc}
+                  style={{ visibility: showAnimatedImage ? "hidden" : "visible" }}
                   className={`w-[85%] h-[85%] object-contain ${!mainImageLoaded ? 'opacity-0' : 'opacity-100 transition-opacity duration-300'} cursor-zoom-in`}
                   loading="eager"
                   alt={selectedStrap ? `${watch?.title} on ${selectedStrap.description || selectedStrap.name}` : watch?.title || "Watch image"}
@@ -480,7 +487,7 @@ function WatchDetails() {
                   </button>
                 </div>
               )}
-            </div>
+            </motion.div>
 
             {Array.isArray(moreImgs) && moreImgs.length > 0 && (
               <div className="flex gap-2 md:gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
