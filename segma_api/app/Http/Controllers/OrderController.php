@@ -81,6 +81,31 @@ class OrderController extends Controller
         $order = Order::findOrFail($orderId);
         $previousStatus = $order->fulfillment_status ?? 'unfulfilled';
 
+        $newStatus = $validated['fulfillment_status'];
+
+        // A cancelled order is final: it may already have been refunded
+        if ($previousStatus === 'cancelled' && $newStatus !== 'cancelled') {
+            return response()->json(['message' => 'A cancelled order cannot be reopened.'], 422);
+        }
+
+        // An unpaid order can't be processed or shipped (cancelling it is fine)
+        if ($order->status === 'pending_payment' && !in_array($newStatus, ['unfulfilled', 'cancelled'], true)) {
+            return response()->json(['message' => 'This order has not been paid yet.'], 422);
+        }
+
+        // Cancelling a paid order refunds the buyer first; if Stripe refuses, nothing changes
+        if ($newStatus === 'cancelled' && $previousStatus !== 'cancelled' && $order->status === 'paid') {
+            try {
+                app(CheckoutService::class)->refund($order);
+            } catch (\Throwable $e) {
+                Log::channel('payment')->error('Refund failed', ['order_id' => $order->id, 'error' => $e->getMessage()]);
+                return response()->json([
+                    'message' => 'The refund failed, so the order was not cancelled. ' . (config('app.debug') ? $e->getMessage() : 'Please try again or refund it from the Stripe dashboard.'),
+                ], 502);
+            }
+            $order->refresh();
+        }
+
         DB::transaction(function () use ($order, $validated, $previousStatus, $request) {
             $order->update($validated);
 
@@ -100,7 +125,9 @@ class OrderController extends Controller
                     'processing' => ['title' => '📦 Order Processing', 'msg' => "Your order #{$order->id} is now being processed."],
                     'shipped'    => ['title' => '🚚 Order Shipped!',    'msg' => "Great news! Your order #{$order->id} has been shipped and is on its way."],
                     'delivered'  => ['title' => '✅ Order Delivered',   'msg' => "Your order #{$order->id} has been delivered. Enjoy your new timepiece!"],
-                    'cancelled'  => ['title' => '❌ Order Cancelled',   'msg' => "Your order #{$order->id} has been cancelled. Contact support if you have questions."],
+                    'cancelled'  => ['title' => '❌ Order Cancelled',   'msg' => $order->status === 'refunded'
+                        ? "Your order #{$order->id} has been cancelled and your payment refunded. It can take 5–10 business days to appear on your card."
+                        : "Your order #{$order->id} has been cancelled. Contact support if you have questions."],
                 ];
 
                 if (isset($statusLabels[$validated['fulfillment_status']])) {
@@ -115,6 +142,10 @@ class OrderController extends Controller
                 }
             }
         });
+
+        if ($previousStatus !== $validated['fulfillment_status'] && $order->status !== 'pending_payment') {
+            app(CheckoutService::class)->emailCustomer($order->fresh(), $validated['fulfillment_status']);
+        }
 
         return response()->json([
             'order' => $order->fresh()->load([
@@ -194,7 +225,10 @@ class OrderController extends Controller
             },
             'user',
             'payment',
-        ])->where('user_id', Auth::id())->latest()->get();
+        ])->where('user_id', Auth::id())
+            // Checkouts that were never paid (card declined, tab closed) are not real orders for the buyer
+            ->where('status', '!=', 'pending_payment')
+            ->latest()->get();
 
         return response()->json(OrderResource::collection($orders), 200);
     }

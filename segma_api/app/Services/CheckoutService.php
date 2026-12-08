@@ -2,6 +2,9 @@
 
 namespace App\Services;
 
+use App\Mail\OrderStatusMail;
+use Illuminate\Support\Facades\Mail;
+
 use App\Models\Admin;
 use App\Models\Order;
 use App\Models\Payment;
@@ -190,6 +193,8 @@ class CheckoutService
                 ['order_id' => $order->id, 'status' => 'paid']
             );
 
+            $this->emailCustomer($order, 'confirmed');
+
             $buyer = $order->user ? trim("{$order->user->first_name} {$order->user->last_name}") : 'A customer';
             $adminIds = User::whereIn('email', Admin::pluck('email'))->pluck('id');
             foreach ($adminIds as $adminId) {
@@ -204,5 +209,51 @@ class CheckoutService
         }
 
         return $order;
+    }
+
+    /**
+     * Queues the order email for one step. Goes to the checkout email, else the account email.
+     * A mail problem is logged and never breaks the payment or the admin action.
+     */
+    public function emailCustomer(Order $order, string $step): void
+    {
+        if (!isset(OrderStatusMail::STEPS[$step])) {
+            return;
+        }
+        $to = $order->payment?->email ?: $order->user?->email;
+        if (!$to) {
+            return;
+        }
+        try {
+            Mail::to($to)->queue(new OrderStatusMail($order, $step));
+        } catch (\Throwable $e) {
+            Log::error('Order email failed', ['order_id' => $order->id, 'step' => $step, 'error' => $e->getMessage()]);
+        }
+    }
+
+    /**
+     * Refunds a paid order in full through Stripe, then marks it refunded and puts the watches back in stock.
+     * Throws if Stripe refuses, so nothing changes in the database unless the money went back.
+     */
+    public function refund(Order $order): void
+    {
+        $payment = $order->payment;
+        if (!$payment || !str_starts_with((string) $payment->stripe_id, 'pi_')) {
+            throw new \RuntimeException('No Stripe payment is linked to this order.');
+        }
+
+        \Stripe\Stripe::setApiKey(config('services.stripe.secret'));
+        \Stripe\Refund::create(
+            ['payment_intent' => $payment->stripe_id, 'metadata' => ['order_id' => $order->id]],
+            ['idempotency_key' => "refund-order-{$order->id}"]
+        );
+
+        DB::transaction(function () use ($order, $payment) {
+            $order->update(['status' => 'refunded']);
+            $payment->update(['status' => 'refunded']);
+            foreach (DB::table('order_items')->where('order_id', $order->id)->get() as $item) {
+                Watch::whereKey($item->watch_id)->increment('stock', (int) $item->quantity);
+            }
+        });
     }
 }

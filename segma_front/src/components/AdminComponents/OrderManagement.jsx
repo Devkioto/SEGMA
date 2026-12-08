@@ -28,6 +28,7 @@ function OrderManagement() {
   const [fulfillmentFilter, setFulfillmentFilter] = useState("");
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState(null);
+  const [confirmCancel, setConfirmCancel] = useState(null);
   const [errorMessage, setErrorMessage] = useState("");
 
   const loadOrders = useCallback(async (pageNumber) => {
@@ -67,7 +68,12 @@ function OrderManagement() {
       setOrders((current) =>
         current.map((order) =>
           order.id === orderId
-            ? { ...order, fulfillment_status: updatedOrder?.fulfillment_status ?? fulfillmentStatus }
+            ? {
+                ...order,
+                fulfillment_status: updatedOrder?.fulfillment_status ?? fulfillmentStatus,
+                status: updatedOrder?.status ?? order.status,
+                payment: updatedOrder?.payment ?? order.payment,
+              }
             : order
         )
       );
@@ -185,10 +191,16 @@ function OrderManagement() {
                     <span className="font-medium">Fulfillment</span>
                     <select
                       value={order.fulfillment_status ?? "unfulfilled"}
-                      onChange={(event) =>
-                        handleStatusChange(order.id, event.target.value)
-                      }
-                      disabled={updatingId === order.id}
+                      onChange={(event) => {
+                        const next = event.target.value;
+                        // Cancelling a paid order refunds the buyer, so ask first
+                        if (next === "cancelled" && order.status === "paid") {
+                          setConfirmCancel(order);
+                        } else {
+                          handleStatusChange(order.id, next);
+                        }
+                      }}
+                      disabled={updatingId === order.id || order.fulfillment_status === "cancelled"}
                       className="rounded border border-gray-300 p-2 disabled:opacity-60"
                     >
                       {fulfillmentStatuses.map((status) => (
@@ -225,11 +237,44 @@ function OrderManagement() {
                   Ship to: {order.shipping_address || "Not provided"}
                 </p>
                 <p className="font-semibold text-gray-900">
-                  Total: {formatCurrency(Number(order.total_price) || 0)}
+                  Total: {formatCurrency(Number(order.total ?? order.total_price) || 0)}
+                  <span className="ml-1 font-normal text-gray-500">incl. VAT</span>
                 </p>
               </div>
             </article>
           ))}
+        </div>
+      )}
+      {confirmCancel && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true">
+          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+            <h3 className="text-lg font-semibold text-gray-900">Cancel and refund order #{confirmCancel.id}?</h3>
+            <p className="mt-2 text-sm text-gray-600">
+              {formatCurrency(Number(confirmCancel.total ?? confirmCancel.total_price) || 0)} will be refunded to the
+              customer's card through Stripe and the watches go back in stock. The customer is notified by email.
+              This cannot be undone.
+            </p>
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setConfirmCancel(null)}
+                className="rounded border border-gray-300 px-4 py-2 text-sm text-gray-800"
+              >
+                Keep order
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const id = confirmCancel.id;
+                  setConfirmCancel(null);
+                  handleStatusChange(id, "cancelled");
+                }}
+                className="rounded bg-[#C40D2E] px-4 py-2 text-sm text-white"
+              >
+                Cancel and refund
+              </button>
+            </div>
+          </div>
         </div>
       )}
       <AdminPagination

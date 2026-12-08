@@ -98,7 +98,8 @@ function OrderStepper({ status }) {
 }
 
 function OrderCard({ order }) {
-  const paid = order.status === "paid" || order.payment?.status === "succeeded";
+  const refunded = order.status === "refunded" || order.payment?.status === "refunded";
+  const paid = !refunded && (order.status === "paid" || order.payment?.status === "succeeded");
   const step = !order.fulfillment_status || order.fulfillment_status === "unfulfilled" ? "pending" : order.fulfillment_status;
 
   return (
@@ -116,12 +117,14 @@ function OrderCard({ order }) {
         <div className="flex items-center gap-3">
           <span
             className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
-              paid
+              refunded
+                ? "bg-gray-200 text-gray-700"
+                : paid
                 ? "bg-green-100 text-green-700"
                 : "bg-yellow-100 text-yellow-700"
             }`}
           >
-            {paid ? "Paid" : "Unpaid"}
+            {refunded ? "Refunded" : paid ? "Paid" : "Unpaid"}
           </span>
           <span className="text-sm font-bold text-gray-800">
             {formatCurrency(Number(order.total) || 0)}
