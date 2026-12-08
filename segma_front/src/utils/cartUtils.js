@@ -1,4 +1,4 @@
-import { getCookie, syncToCookie } from "./cookieUtils";
+import { getStored, syncToStorage } from "./cookieUtils";
 import { logCookieData, logCartValidation } from "./debugCart";
 
 export const formatCurrency = (value, currency = "USD") => {
@@ -23,7 +23,7 @@ export const calculateTotal = (items) =>
   }, 0);
 
 export const syncCartCookie = (items) => {
-  syncToCookie("cart", items);
+  syncToStorage("cart", items);
   logCookieData("cart", items);
 };
 
@@ -32,7 +32,7 @@ export const syncCartCookie = (items) => {
  * Ensures all IDs are numeric and quantities are valid
  */
 export const getCartItemsFromCookie = () => {
-  const cookie = getCookie("cart");
+  const cookie = getStored("cart");
   try {
     if (!cookie) {
       syncCartCookie([]);

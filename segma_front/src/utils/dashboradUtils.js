@@ -1,13 +1,13 @@
-import { getCookie, syncToCookie } from "./cookieUtils";
+import { getStored, syncToStorage } from "./cookieUtils";
 
 
 
 export const syncFavoriteCookie = (items) => {
-  syncToCookie("favorite", items);
+  syncToStorage("favorite", items);
 };
 
 export const getFavoriteItemsFromCookie = () => {
-  const cookie = getCookie("favorite");
+  const cookie = getStored("favorite");
   try {
     if (!cookie) {
       syncFavoriteCookie([]);
