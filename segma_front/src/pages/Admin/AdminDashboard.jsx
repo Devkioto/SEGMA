@@ -1,21 +1,9 @@
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faPlus,
-  faUsers,
-  faTachometerAlt,
-  faGavel,
-  faShoppingCart,
-  faTags,
-  faComments,
-  faClipboardList,
-  faLink,
-  faIdCard,
-} from "@fortawesome/free-solid-svg-icons";
 import StrapManagement from "../../components/AdminComponents/StrapManagement";
 import Layout from "../../components/Layout";
-import AdminSidebar from "../../components/AdminComponents/AdminSidebar";
+import AdminSidebar, { ADMIN_MENU } from "../../components/AdminComponents/AdminSidebar";
 import DashboardOverview from "../../components/AdminComponents/DashboardOverview";
 import WatchManagement from "../../components/AdminComponents/WatchManagement";
 import UserManagement from "../../components/AdminComponents/UserManagement";
@@ -31,58 +19,19 @@ function AdminDashboard() {
   const [activeSection, setActiveSection] = useState("overview");
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const sections = {
-    overview: {
-      label: "Dashboard",
-      icon: faTachometerAlt,
-      component: <DashboardOverview />,
-    },
-    watches: {
-      label: "Watches",
-      icon: faPlus,
-      component: <WatchManagement />,
-    },
-    straps: {
-      label: "Straps",
-      icon: faLink,
-      component: <StrapManagement />,
-    },
-    auctions: {
-      label: "Auctions",
-      icon: faGavel,
-      component: <AuctionManagement />,
-    },
-    orders: {
-      label: "Orders",
-      icon: faShoppingCart,
-      component: <OrderManagement />,
-    },
-    catalogueOptions: {
-      label: "Catalogue Options",
-      icon: faTags,
-      component: <CatalogueOptionsManagement />,
-    },
-    community: {
-      label: "Community",
-      icon: faComments,
-      component: <CommunityModeration />,
-    },
-    activity: {
-      label: "Activity Log",
-      icon: faClipboardList,
-      component: <AdminActivityLog />,
-    },
-    users: {
-      label: "Users",
-      icon: faUsers,
-      component: <UserManagement />,
-    },
-    verifications: {
-      label: "Verifications",
-      icon: faIdCard,
-      component: <IdentityVerifications />,
-    },
+  const components = {
+    overview: <DashboardOverview />,
+    watches: <WatchManagement />,
+    straps: <StrapManagement />,
+    auctions: <AuctionManagement />,
+    orders: <OrderManagement />,
+    catalogueOptions: <CatalogueOptionsManagement />,
+    community: <CommunityModeration />,
+    activity: <AdminActivityLog />,
+    users: <UserManagement />,
+    verifications: <IdentityVerifications />,
   };
+  const current = ADMIN_MENU.flatMap((g) => g.items).find((i) => i.id === activeSection);
 
   return (
     <Layout hideFooter>
@@ -94,7 +43,7 @@ function AdminDashboard() {
         />
       )}
 
-      <div className="flex min-h-screen bg-gray-50 mt-14">
+      <div className="flex min-h-screen bg-[#f7f7f7] mt-11 md:mt-14">
         {/* Sidebar */}
         <AdminSidebar
           activeSection={activeSection}
@@ -111,17 +60,17 @@ function AdminDashboard() {
           transition={{ duration: 0.3 }}>
           <div className="max-w-7xl mx-auto">
             {/* Mobile toggle */}
-            <div className="md:hidden flex items-center gap-3 mb-6 pb-4 border-b border-gray-200">
+            <div className="md:hidden flex items-center gap-3 mb-6 pb-4 border-b border-neutral-200">
               <button
                 onClick={() => setSidebarOpen(true)}
-                className="p-2 rounded-lg bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 shadow-sm transition-colors"
+                className="flex h-10 w-10 items-center justify-center bg-neutral-900 text-white"
                 aria-label="Open menu"
               >
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
               </button>
-              <span className="text-sm font-semibold text-gray-700">Admin Panel</span>
+              <span className="text-xs uppercase tracking-[0.25em] text-neutral-500">{current?.label}</span>
             </div>
 
             {/* Header (Overview and Orders draw their own) */}
@@ -130,11 +79,11 @@ function AdminDashboard() {
                 className="mb-8"
                 initial={{ opacity: 0, y: -20 }}
                 animate={{ opacity: 1, y: 0 }}>
-                <h1 className="text-2xl md:text-4xl font-bold text-gray-800 mb-2">
-                  <FontAwesomeIcon icon={sections[activeSection].icon} className="mr-3 text-[#C40D2E]" />
-                  {sections[activeSection].label}
-                </h1>
-                <p className="text-gray-600">Manage your Segma platform</p>
+                <p className="text-[10px] uppercase tracking-[0.3em] text-[#C40D2E]">
+                  <FontAwesomeIcon icon={current?.icon} className="mr-2" />
+                  Admin
+                </p>
+                <h1 className="mt-1 text-3xl font-light tracking-wide text-neutral-900">{current?.label}</h1>
               </motion.div>
             )}
 
@@ -144,7 +93,7 @@ function AdminDashboard() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3 }}>
-              {sections[activeSection].component}
+              {components[activeSection]}
             </motion.div>
           </div>
         </motion.div>
