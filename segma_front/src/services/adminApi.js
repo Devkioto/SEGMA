@@ -5,7 +5,7 @@ const buildQuery = (values) =>
     Object.entries(values).filter(([, value]) => value !== "" && value != null)
   ).toString();
 
-export const getAdminDashboardStats = () => api.get("/api/admin/dashboard");
+export const getAdminDashboardStats = (range = 30) => api.get(`/api/admin/dashboard?range=${range}`);
 export const getAdminOrders = (page = 1, filters = {}) =>
   api.get(`/api/admin/orders?${buildQuery({ ...filters, page })}`);
 export const updateOrderFulfillment = (orderId, fulfillmentStatus) =>

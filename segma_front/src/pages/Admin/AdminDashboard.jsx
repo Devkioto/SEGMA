@@ -124,17 +124,19 @@ function AdminDashboard() {
               <span className="text-sm font-semibold text-gray-700">Admin Panel</span>
             </div>
 
-            {/* Header */}
-            <motion.div
-              className="mb-8"
-              initial={{ opacity: 0, y: -20 }}
-              animate={{ opacity: 1, y: 0 }}>
-              <h1 className="text-2xl md:text-4xl font-bold text-gray-800 mb-2">
-                <FontAwesomeIcon icon={sections[activeSection].icon} className="mr-3 text-[#C40D2E]" />
-                {sections[activeSection].label}
-              </h1>
-              <p className="text-gray-600">Manage your Segma platform</p>
-            </motion.div>
+            {/* Header (Overview and Orders draw their own) */}
+            {!["overview", "orders"].includes(activeSection) && (
+              <motion.div
+                className="mb-8"
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}>
+                <h1 className="text-2xl md:text-4xl font-bold text-gray-800 mb-2">
+                  <FontAwesomeIcon icon={sections[activeSection].icon} className="mr-3 text-[#C40D2E]" />
+                  {sections[activeSection].label}
+                </h1>
+                <p className="text-gray-600">Manage your Segma platform</p>
+              </motion.div>
+            )}
 
             {/* Section Content */}
             <motion.div
