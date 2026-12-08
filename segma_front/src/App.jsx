@@ -11,7 +11,6 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import AdminRoute from "./components/AdminRoute";
 import SmoothScrolling from "./components/SmouthScrolling";
 import SmoothCursor from "./components/SmoothCursor";
-import StripeProvider from "./components/PaymentComponents/StripeProvider";
 import ErrorBoundary from "./components/ErrorBoundary";
 import Loading from "./components/Loading";
 const Catalogue = React.lazy(() => import("./pages/Catalogue"));
@@ -161,11 +160,7 @@ function App() {
               />
               <Route
                 path="/payment"
-                element={
-                  <StripeProvider>
-                    <PaymentPage />
-                  </StripeProvider>
-                }
+                element={<PaymentPage />}
               />
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<SignUpForm />} />

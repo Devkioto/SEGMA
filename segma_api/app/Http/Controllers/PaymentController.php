@@ -26,6 +26,7 @@ class PaymentController extends Controller
             'amount' => $request->amount,
             'currency' => $request->currency,
             'receipt_email' => $request->email,
+            'payment_method_types' => ['card'],
         ]);
 
         Log::channel('payment')->info('Payment intent created', [
