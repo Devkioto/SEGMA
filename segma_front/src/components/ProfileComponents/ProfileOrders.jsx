@@ -98,7 +98,8 @@ function OrderStepper({ status }) {
 }
 
 function OrderCard({ order }) {
-  const paid = order.payment?.status === "succeeded";
+  const paid = order.status === "paid" || order.payment?.status === "succeeded";
+  const step = !order.fulfillment_status || order.fulfillment_status === "unfulfilled" ? "pending" : order.fulfillment_status;
 
   return (
     <motion.div
@@ -123,7 +124,7 @@ function OrderCard({ order }) {
             {paid ? "Paid" : "Unpaid"}
           </span>
           <span className="text-sm font-bold text-gray-800">
-            {formatCurrency(order.total)}
+            {formatCurrency(Number(order.total) || 0)}
           </span>
         </div>
       </div>
@@ -132,19 +133,20 @@ function OrderCard({ order }) {
       <div className="px-5 pt-4 space-y-3">
         {order.items.map((item) => (
           <div key={item.id} className="flex items-center gap-3">
-            {item.watch?.main_img && (
+            {item.main_img && (
               <img
-                src={item.watch.main_img}
-                alt={item.watch?.title}
+                src={item.main_img}
+                alt={item.title}
                 className="w-12 h-12 object-contain rounded-lg bg-gray-50 border border-gray-100 shrink-0"
               />
             )}
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold text-gray-800 truncate">
-                {item.watch?.title || "Watch"}
+                {item.title || "Watch"}
               </p>
+              {item.strap && <p className="text-xs text-gray-500 truncate">Strap: {item.strap}</p>}
               <p className="text-xs text-gray-400">
-                Qty: {item.quantity} · {formatCurrency(item.price)}
+                Qty: {item.quantity} · {formatCurrency(Number(item.price) || 0)}
               </p>
             </div>
           </div>
@@ -153,7 +155,7 @@ function OrderCard({ order }) {
 
       {/* Stepper */}
       <div className="px-5 pb-5">
-        <OrderStepper status={order.status} />
+        <OrderStepper status={step} />
       </div>
     </motion.div>
   );

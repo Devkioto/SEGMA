@@ -7,76 +7,54 @@ use Stripe\Stripe;
 use Stripe\PaymentIntent;
 use Stripe\Exception\ApiErrorException;
 use Stripe\Webhook;
+use App\Models\Order;
 use App\Models\Payment;
+use App\Services\CheckoutService;
 use Illuminate\Support\Facades\Log;
 
 class PaymentController extends Controller
 {
-    public function createIntent(Request $request)
-    {
-        Stripe::setApiKey(config('services.stripe.secret'));
-
-        $request->validate([
-            'amount' => 'required|integer|min:1',
-            'currency' => 'required|string|size:3',
-            'email' => 'required|email',
-        ]);
-
-        $intent = PaymentIntent::create([
-            'amount' => $request->amount,
-            'currency' => $request->currency,
-            'receipt_email' => $request->email,
-            'payment_method_types' => ['card'],
-        ]);
-
-        Log::channel('payment')->info('Payment intent created', [
-            'id' => $intent->id,
-            'amount' => $request->amount,
-            'currency' => $request->currency,
-        ]);
-
-        return response()->json($intent);
-    }
-
-    public function confirmPayment(Request $request)
+    /**
+     * Called by the payment page after Stripe accepted the card. The status and
+     * amount come from Stripe itself, never from the browser.
+     */
+    public function confirmPayment(Request $request, CheckoutService $checkout)
     {
         $validated = $request->validate([
-            'payment_id'      => 'required|string|unique:payments,stripe_id',
+            'payment_id'      => 'required|string|max:255',
             'billing_name'    => 'nullable|string|max:255',
             'billing_address' => 'nullable|string|max:500',
         ]);
 
-        // Verify the payment directly with Stripe — never trust client-supplied status/amount
         Stripe::setApiKey(config('services.stripe.secret'));
 
         try {
             $intent = PaymentIntent::retrieve($validated['payment_id']);
         } catch (ApiErrorException $e) {
             Log::channel('payment')->error('Stripe retrieve failed', ['error' => $e->getMessage()]);
-            return response()->json(['error' => 'Payment not found'], 404);
+            return response()->json(['message' => 'Payment not found'], 404);
         }
 
-        $payment = Payment::create([
-            'stripe_id'       => $intent->id,
-            'amount'          => $intent->amount,
-            'currency'        => $intent->currency,
-            'status'          => $intent->status,
-            'email'           => $intent->receipt_email ?? $request->user()?->email,
-            'billing_name'    => $validated['billing_name'] ?? null,
-            'billing_address' => $validated['billing_address'] ?? null,
-            'data'            => json_encode($intent),
-        ]);
+        $orderId = (int) ($intent->metadata->order_id ?? 0);
+        $order = $orderId ? Order::find($orderId) : null;
+        abort_unless($order && $order->user_id === $request->user()->id, 403);
+
+        if ($intent->status !== 'succeeded') {
+            return response()->json(['message' => 'The payment was not completed.', 'status' => $intent->status], 422);
+        }
+
+        $order = $checkout->markPaid($intent, $validated);
 
         Log::channel('payment')->info('Payment confirmed', [
-            'payment_id' => $payment->id,
-            'stripe_id'  => $intent->id,
-            'status'     => $intent->status,
+            'order_id' => $order?->id,
+            'stripe_id' => $intent->id,
+            'status' => $order?->status,
         ]);
 
-        return response()->json(['status' => 'success', 'payment' => $payment]);
+        return response()->json(['status' => $order?->status, 'order_id' => $order?->id]);
     }
 
-    public function handleWebhook(Request $request)
+    public function handleWebhook(Request $request, CheckoutService $checkout)
     {
         $payload = $request->getContent();
         $sigHeader = $request->header('Stripe-Signature');
@@ -105,16 +83,21 @@ class PaymentController extends Controller
         switch ($event->type) {
             case 'payment_intent.succeeded':
                 $paymentIntent = $event->data->object;
-                Payment::updateOrCreate(
-                    ['stripe_id' => $paymentIntent->id],
-                    [
-                        'amount' => $paymentIntent->amount,
-                        'currency' => $paymentIntent->currency,
-                        'status' => 'succeeded',
-                        'email' => $paymentIntent->receipt_email,
-                        'data' => json_encode($paymentIntent),
-                    ]
-                );
+                // Shop orders: completes the order even if the buyer closed the page after paying
+                if (!empty($paymentIntent->metadata->order_id)) {
+                    $checkout->markPaid($paymentIntent);
+                } else {
+                    Payment::updateOrCreate(
+                        ['stripe_id' => $paymentIntent->id],
+                        [
+                            'amount' => $paymentIntent->amount,
+                            'currency' => $paymentIntent->currency,
+                            'status' => 'succeeded',
+                            'email' => $paymentIntent->receipt_email ?? '',
+                            'data' => json_encode($paymentIntent),
+                        ]
+                    );
+                }
                 Log::channel('payment')->info('Payment succeeded via webhook', [
                     'stripe_id' => $paymentIntent->id,
                 ]);
@@ -128,7 +111,8 @@ class PaymentController extends Controller
                         'amount' => $paymentIntent->amount,
                         'currency' => $paymentIntent->currency,
                         'status' => 'failed',
-                        'email' => $paymentIntent->receipt_email,
+                        'email' => $paymentIntent->receipt_email ?? '',
+                        'order_id' => $paymentIntent->metadata->order_id ?? null,
                         'data' => json_encode($paymentIntent),
                     ]
                 );

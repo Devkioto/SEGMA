@@ -64,6 +64,13 @@ final class NotificationTypes
             'group' => 'Orders & account',
             'essential' => true,
         ],
+        'new_order' => [
+            'label' => 'New orders (admin)',
+            'description' => 'A customer paid for an order.',
+            'group' => 'Orders & account',
+            'essential' => true,
+            'admin_only' => true,
+        ],
         'identity_submitted' => [
             'label' => 'New identity checks (admin)',
             'description' => 'A user sent their ID card or passport for review.',

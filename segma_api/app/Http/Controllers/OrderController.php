@@ -10,6 +10,11 @@ use Illuminate\Http\Request;
 use App\Models\Order;
 use App\Models\Watch;
 use App\Services\AdminActivityLogger;
+use App\Services\CheckoutService;
+use Illuminate\Support\Facades\Log;
+use Stripe\Exception\ApiErrorException;
+use Stripe\PaymentIntent;
+use Stripe\Stripe;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -120,75 +125,64 @@ class OrderController extends Controller
         ]);
     }
 
-    // Create order with status 'pending' and order items
-    public function createOrder(Request $request)
+    private function cartRules(): array
     {
-        $request->validate([
-            'items' => 'required|array',
-            'items.*.watch_id' => 'required|exists:watches,id',
-            'items.*.quantity' => 'required|integer|min:1',
-            'shipping_address' => 'required|string',
-        ]);
+        return [
+            'items' => 'required|array|min:1|max:50',
+            'items.*.watch_id' => 'required|integer|distinct|exists:watches,id',
+            'items.*.quantity' => 'required|integer|min:1|max:10',
+            'items.*.strap_id' => 'nullable|integer',
+        ];
+    }
 
-        $items = collect($request->items);
-        $watches = Watch::whereIn('id', $items->pluck('watch_id'))->get();
-
-        // Attach requested quantity to each watch & check stock
-        foreach ($watches as $watch) {
-            $requestedQty = $items->firstWhere('watch_id', $watch->id)['quantity'] ?? 0;
-
-            if ($watch->stock < $requestedQty) {
-                return response()->json([
-                    'message' => "Not enough stock for watch: {$watch->name}. Available: {$watch->stock}, requested: {$requestedQty}"
-                ], 422);
-            }
-
-            $watch->requested_quantity = $requestedQty;
-        }
-
-        // Create order with status 'pending_payment'
-        $order = Order::create([
-            'user_id' => Auth::id(),
-            'status' => 'pending_payment',
-            'shipping_address' => $request->shipping_address,
-        ]);
-
-        // Attach watches with pivot data
-        foreach ($watches as $watch) {
-            $order->watches()->attach($watch->id, [
-                'quantity' => $watch->requested_quantity,
-                'price' => $watch->price * $watch->requested_quantity,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-        }
+    // Total of the cart, computed from database prices
+    public function checkoutQuote(Request $request, CheckoutService $checkout)
+    {
+        $validated = $request->validate($this->cartRules());
+        $quote = $checkout->price($validated['items']);
 
         return response()->json([
-            'order' => new OrderResource(
-                $order->load([
-                    'watches' => fn($q) => $q->withPivot('price', 'quantity'),
-                    'user',
-                    'payment',
-                ])
-            ),
-            'message' => 'Order created successfully',
+            'subtotal' => $quote['subtotal'],
+            'vat' => $quote['vat'],
+            'total' => $quote['total'],
+            'amount' => $quote['amount'],
+            'currency' => $quote['currency'],
         ]);
     }
 
-
-
-    // Mark order as paid
-    public function completeOrder($orderId)
+    // Creates the pending order and its Stripe PaymentIntent; the order becomes paid once Stripe confirms
+    public function checkout(Request $request, CheckoutService $checkout)
     {
-        $order = Order::where('user_id', Auth::id())->findOrFail($orderId);
+        $validated = $request->validate($this->cartRules() + [
+            'shipping_address' => 'required|string|max:500',
+            'billing_name' => 'required|string|max:255',
+            'email' => 'required|email|max:255',
+        ]);
 
-        $order->update(['status' => 'paid']);
+        [$order, $quote] = $checkout->createPendingOrder($request->user(), $validated['items'], $validated['shipping_address']);
 
-        $order->watches->each(function ($watch) {
-            $watch->decrement('stock', $watch->pivot->quantity);
-        });
+        Stripe::setApiKey(config('services.stripe.secret'));
+        try {
+            $intent = PaymentIntent::create([
+                'amount' => $quote['amount'],
+                'currency' => $quote['currency'],
+                'receipt_email' => $validated['email'],
+                'payment_method_types' => ['card'],
+                'description' => "SEGMA order #{$order->id}",
+                'metadata' => ['order_id' => $order->id, 'user_id' => $request->user()->id],
+            ]);
+        } catch (ApiErrorException $e) {
+            Log::channel('payment')->error('PaymentIntent create failed', ['order_id' => $order->id, 'error' => $e->getMessage()]);
+            $order->delete();
+            return response()->json(['message' => 'The payment could not be started. Please try again.'], 502);
+        }
 
-        return response()->json(['status' => 'success']);
+        return response()->json([
+            'order_id' => $order->id,
+            'client_secret' => $intent->client_secret,
+            'amount' => $quote['amount'],
+            'currency' => $quote['currency'],
+        ]);
     }
 
     // Get all orders of the authenticated user
@@ -200,7 +194,7 @@ class OrderController extends Controller
             },
             'user',
             'payment',
-        ])->where('user_id', Auth::id())->get();
+        ])->where('user_id', Auth::id())->latest()->get();
 
         return response()->json(OrderResource::collection($orders), 200);
     }

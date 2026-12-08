@@ -1,6 +1,5 @@
 import api from "./api";
 
-export const createOrder = (orderData) => api.post('/api/orders', orderData);
-export const completeOrder = (orderId) => api.put(`/api/orders/${orderId}/complete`);
-export const getUserOrders = () => api.get('/api/orders/user');
-
+export const checkoutQuote = (items) => api.post("/api/checkout/quote", { items });
+export const checkout = (data) => api.post("/api/checkout", data);
+export const getUserOrders = () => api.get("/api/user/orders");

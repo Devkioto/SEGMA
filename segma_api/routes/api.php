@@ -144,11 +144,10 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::delete('/posts/{post}/comments/{comment}', [PostController::class, 'deleteComment']);
 
     // ----------------------
-    Route::post('/orders', [OrderController::class, 'createOrder']);
-    Route::put('/orders/{order}/complete', [OrderController::class, 'completeOrder']);
+    Route::post('/checkout/quote', [OrderController::class, 'checkoutQuote']);
+    Route::post('/checkout', [OrderController::class, 'checkout'])->middleware('throttle:10,1');
     Route::get('/user/orders', [OrderController::class, 'getUserOrders']);
 
-    Route::post('/payment/intent', [PaymentController::class, 'createIntent']);
     Route::post('/payment/confirm', [PaymentController::class, 'confirmPayment']);
 
     // Notifications

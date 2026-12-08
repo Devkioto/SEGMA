@@ -1,0 +1,208 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Admin;
+use App\Models\Order;
+use App\Models\Payment;
+use App\Models\User;
+use App\Models\Watch;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Prices a cart from the database (never from the browser) and turns a
+ * succeeded Stripe PaymentIntent into a paid order. markPaid() is idempotent:
+ * the payment page and the Stripe webhook can both call it.
+ */
+class CheckoutService
+{
+    public const VAT_RATE = 0.20;
+    public const CURRENCY = 'usd';
+
+    public function __construct(private NotificationService $notifications)
+    {
+    }
+
+    /**
+     * @param array<int, array{watch_id:int, quantity:int, strap_id?:int|null}> $items
+     * @return array{lines: array, subtotal: float, vat: float, total: float, amount: int, currency: string}
+     */
+    public function price(array $items, bool $lock = false): array
+    {
+        $wanted = collect($items)->keyBy(fn ($i) => (int) $i['watch_id']);
+
+        $query = Watch::with('straps')->whereIn('id', $wanted->keys())->where('status', 'published');
+        if ($lock) {
+            $query->lockForUpdate();
+        }
+        $watches = $query->get()->keyBy('id');
+
+        $errors = [];
+        $lines = [];
+        foreach ($wanted as $watchId => $item) {
+            $watch = $watches->get($watchId);
+            $qty = (int) $item['quantity'];
+
+            if (!$watch) {
+                $errors[] = 'A watch in your cart is no longer available.';
+                continue;
+            }
+            if ($watch->stock < $qty) {
+                $errors[] = "Only {$watch->stock} left of {$watch->title}.";
+                continue;
+            }
+
+            $strap = !empty($item['strap_id']) ? $watch->straps->firstWhere('id', (int) $item['strap_id']) : null;
+
+            $lines[] = [
+                'watch' => $watch,
+                'quantity' => $qty,
+                'unit_price' => (float) $watch->price,
+                'line_total' => round((float) $watch->price * $qty, 2),
+                'strap_id' => $strap?->id,
+            ];
+        }
+
+        if ($errors) {
+            throw ValidationException::withMessages(['items' => $errors]);
+        }
+
+        $subtotal = round(array_sum(array_column($lines, 'line_total')), 2);
+        $vat = round($subtotal * self::VAT_RATE, 2);
+        $total = round($subtotal + $vat, 2);
+
+        return [
+            'lines' => $lines,
+            'subtotal' => $subtotal,
+            'vat' => $vat,
+            'total' => $total,
+            'amount' => (int) round($total * 100),
+            'currency' => self::CURRENCY,
+        ];
+    }
+
+    /** Pending order with its items, priced from the database. */
+    public function createPendingOrder(User $user, array $items, string $shippingAddress): array
+    {
+        return DB::transaction(function () use ($user, $items, $shippingAddress) {
+            $quote = $this->price($items, true);
+
+            $order = Order::create([
+                'user_id' => $user->id,
+                'status' => 'pending_payment',
+                'shipping_address' => $shippingAddress,
+            ]);
+
+            foreach ($quote['lines'] as $line) {
+                $order->watches()->attach($line['watch']->id, [
+                    'quantity' => $line['quantity'],
+                    'price' => $line['line_total'],
+                    'strap_id' => $line['strap_id'],
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+
+            return [$order, $quote];
+        });
+    }
+
+    /** Expected charge in cents for an order: its items plus VAT. */
+    public function orderAmount(Order $order): int
+    {
+        $subtotal = (float) DB::table('order_items')->where('order_id', $order->id)->sum('price');
+
+        return (int) round(round($subtotal * (1 + self::VAT_RATE), 2) * 100);
+    }
+
+    /**
+     * Marks the order of a succeeded PaymentIntent as paid, records the payment,
+     * takes the watches out of stock and notifies the buyer and the admins.
+     */
+    public function markPaid(object $intent, array $billing = []): ?Order
+    {
+        $orderId = (int) ($intent->metadata->order_id ?? 0);
+        if (!$orderId || ($intent->status ?? null) !== 'succeeded') {
+            return null;
+        }
+
+        $newlyPaid = false;
+
+        $order = DB::transaction(function () use ($intent, $orderId, $billing, &$newlyPaid) {
+            $order = Order::lockForUpdate()->find($orderId);
+            if (!$order) {
+                return null;
+            }
+
+            $payment = Payment::firstOrNew(['stripe_id' => $intent->id]);
+            $payment->fill(array_filter([
+                'user_id' => $order->user_id,
+                'order_id' => $order->id,
+                'amount' => $intent->amount,
+                'currency' => $intent->currency,
+                'status' => $intent->status,
+                'email' => $intent->receipt_email ?? $order->user?->email ?? '',
+                'billing_name' => $billing['billing_name'] ?? null,
+                'billing_address' => $billing['billing_address'] ?? null,
+                'data' => json_encode($intent),
+            ], fn ($v) => $v !== null));
+            $payment->save();
+
+            if ($order->status === 'paid') {
+                return $order;
+            }
+
+            if ((int) $intent->amount !== $this->orderAmount($order)) {
+                Log::channel('payment')->error('Paid amount does not match order total', [
+                    'order_id' => $order->id,
+                    'paid' => $intent->amount,
+                    'expected' => $this->orderAmount($order),
+                ]);
+                $order->update(['status' => 'amount_mismatch']);
+                return $order;
+            }
+
+            $order->update(['status' => 'paid', 'fulfillment_status' => $order->fulfillment_status ?? 'unfulfilled']);
+
+            foreach (DB::table('order_items')->where('order_id', $order->id)->get() as $item) {
+                Watch::whereKey($item->watch_id)->update([
+                    'stock' => DB::raw('GREATEST(stock - ' . (int) $item->quantity . ', 0)'),
+                ]);
+            }
+
+            $newlyPaid = true;
+            return $order;
+        });
+
+        if ($order && $newlyPaid) {
+            $total = number_format($intent->amount / 100, 2);
+            $watchList = $order->watches()->withPivot('quantity')->get()
+                ->map(fn ($w) => ($w->pivot->quantity > 1 ? "{$w->pivot->quantity} × " : '') . $w->title)
+                ->implode(', ');
+
+            $this->notifications->send(
+                $order->user_id,
+                'order_updated',
+                '✅ Order confirmed',
+                "Thank you for your purchase: {$watchList}. Your payment of \${$total} was received and order #{$order->id} is being prepared.",
+                ['order_id' => $order->id, 'status' => 'paid']
+            );
+
+            $buyer = $order->user ? trim("{$order->user->first_name} {$order->user->last_name}") : 'A customer';
+            $adminIds = User::whereIn('email', Admin::pluck('email'))->pluck('id');
+            foreach ($adminIds as $adminId) {
+                $this->notifications->send(
+                    $adminId,
+                    'new_order',
+                    '🛒 New order',
+                    "{$buyer} paid \${$total} for order #{$order->id}: {$watchList}.",
+                    ['order_id' => $order->id, 'admin' => true]
+                );
+            }
+        }
+
+        return $order;
+    }
+}

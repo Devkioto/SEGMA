@@ -32,6 +32,7 @@ export const useCart = () => {
     const data = items.map((item) => ({
       id: parseInt(item.id),
       quantity: parseInt(item.quantity),
+      strap_id: item.strap_id ?? item.selected_strap?.id ?? null,
     }));
 
     dispatch(verifyCartItems(data));

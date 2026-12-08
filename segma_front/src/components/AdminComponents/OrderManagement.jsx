@@ -212,6 +212,7 @@ function OrderManagement() {
                     )}
                     <div>
                       <p className="font-medium text-gray-800">{item.title}</p>
+                      {item.strap && <p className="text-gray-500">Strap: {item.strap}</p>}
                       <p className="text-gray-500">
                           Qty {item.quantity} · Line total {formatCurrency(Number(item.price) || 0)}
                       </p>
