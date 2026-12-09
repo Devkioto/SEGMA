@@ -493,7 +493,8 @@ const HeroSlider = () => {
               </svg>
             </Link>
 
-            <div className="mt-5 flex items-center gap-4">
+            {/* pr-12 keeps the arrows clear of the fixed chat button (bottom-right, 40px) */}
+            <div className="mt-5 pr-12 flex items-center gap-4">
               <span className="text-[11px] font-semibold tabular-nums text-[#111] w-10">
                 {String(currentSlide + 1).padStart(2, "0")}
                 <span className="text-[#aaa]"> / {String(slides.length).padStart(2, "0")}</span>
