@@ -1,12 +1,61 @@
 {
   "info": {
-    "name": "Segma API",
-    "description": "Segma API - Watch Auction Platform",
+    "name": "SEGMA API",
+    "description": "SEGMA luxury watch marketplace — Laravel 12 REST API.\n\n**Setup**\n1. Set `base_url` (local: `http://localhost:8000`, live: `https://segma.duckdns.org`).\n2. Run **Auth → Login**. Its test script saves the Sanctum token into `token`; every other request sends it as a Bearer token.\n3. Admin requests need an account with the admin role.\n\nRequests marked *public* need no token. File uploads use form-data: pick the files in the Body tab. Laravel only reads files on POST, so file updates are sent as POST with `_method=PUT` / `_method=PATCH`.\n\nGoogle/Facebook OAuth and the email-verification link are browser redirects (`/login/google`, `/login/facebook`, `/auth/verify-email/{id}/{hash}`) and are not in this collection.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "watch_id",
+      "value": "1"
+    },
+    {
+      "key": "auction_id",
+      "value": "1"
+    },
+    {
+      "key": "post_id",
+      "value": "1"
+    },
+    {
+      "key": "comment_id",
+      "value": "1"
+    },
+    {
+      "key": "order_id",
+      "value": "1"
+    },
+    {
+      "key": "user_id",
+      "value": "1"
+    },
+    {
+      "key": "notification_id",
+      "value": "1"
+    }
+  ],
   "item": [
     {
-      "name": "Authentication",
+      "name": "Auth",
+      "description": "Sign up, log in, password reset. Login stores the token automatically.",
       "item": [
         {
           "name": "Register",
@@ -14,23 +63,80 @@
             "method": "POST",
             "header": [
               {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
                 "key": "Accept",
                 "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john@example.com\",\n  \"password\": \"password123\",\n  \"password_confirmation\": \"password123\"\n}"
-            },
             "url": {
               "raw": "{{base_url}}/api/auth/register",
-              "host": ["{{base_url}}"],
-              "path": ["api", "auth", "register"]
-            }
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "first_name",
+                  "value": "John",
+                  "type": "text"
+                },
+                {
+                  "key": "last_name",
+                  "value": "Doe",
+                  "type": "text"
+                },
+                {
+                  "key": "title",
+                  "value": "Mr",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "john@example.com",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "password123",
+                  "type": "text"
+                },
+                {
+                  "key": "password_confirmation",
+                  "value": "password123",
+                  "type": "text"
+                },
+                {
+                  "key": "birth_date",
+                  "value": "1990-05-14",
+                  "type": "text"
+                },
+                {
+                  "key": "country_region",
+                  "value": "Morocco",
+                  "type": "text"
+                },
+                {
+                  "key": "language",
+                  "value": "English",
+                  "type": "text"
+                },
+                {
+                  "key": "profile_img",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "title: Mr, Mrs, Ms or Dr. profile_img is optional (max 4 MB)."
           }
         },
         {
@@ -39,68 +145,73 @@
             "method": "POST",
             "header": [
               {
-                "key": "Content-Type",
+                "key": "Accept",
                 "value": "application/json"
               },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"john@example.com\",\n  \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.token) {",
+                  "  pm.collectionVariables.set('token', body.token);",
+                  "}",
+                  "pm.test('logged in', () => pm.expect(body.token).to.be.a('string'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Current user",
+          "request": {
+            "method": "GET",
+            "header": [
               {
                 "key": "Accept",
                 "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"john@example.com\",\n  \"password\": \"password123\"\n}"
-            },
             "url": {
-              "raw": "{{base_url}}/api/auth/login",
-              "host": ["{{base_url}}"],
-              "path": ["api", "auth", "login"]
-            }
-          }
-        },
-        {
-          "name": "Google Login - Redirect",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{base_url}}/login/google",
-              "host": ["{{base_url}}"],
-              "path": ["login", "google"]
-            }
-          }
-        },
-        {
-          "name": "Google Callback",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{base_url}}/login/google/callback?code=CODE&state=STATE",
-              "host": ["{{base_url}}"],
-              "path": ["login", "google", "callback"],
-              "query": [
-                {
-                  "key": "code",
-                  "value": "CODE"
-                },
-                {
-                  "key": "state",
-                  "value": "STATE"
-                }
+              "raw": "{{base_url}}/api/user",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "user"
               ]
-            }
-          }
-        },
-        {
-          "name": "Facebook Login - Redirect",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{base_url}}/login/facebook",
-              "host": ["{{base_url}}"],
-              "path": ["login", "facebook"]
             }
           }
         },
@@ -110,177 +221,134 @@
             "method": "POST",
             "header": [
               {
-                "key": "Authorization",
-                "value": "Bearer {{token}}"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/logout",
-              "host": ["{{base_url}}"],
-              "path": ["api", "logout"]
-            }
-          }
-        }
-      ]
-    },
-    {
-      "name": "Watches",
-      "item": [
-        {
-          "name": "Get All Watches",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
                 "key": "Accept",
                 "value": "application/json"
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/watches",
-              "host": ["{{base_url}}"],
-              "path": ["api", "watches"]
+              "raw": "{{base_url}}/api/auth/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
             }
           }
         },
         {
-          "name": "Get Watch by ID",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/watches/1",
-              "host": ["{{base_url}}"],
-              "path": ["api", "watches", "1"]
-            }
-          }
-        },
-        {
-          "name": "Create Watch",
+          "name": "Forgot password",
           "request": {
             "method": "POST",
             "header": [
               {
-                "key": "Authorization",
-                "value": "Bearer {{token}}"
+                "key": "Accept",
+                "value": "application/json"
               },
               {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/forgot-password",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "forgot-password"
+              ]
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"brand\": \"Rolex\",\n  \"model\": \"Submariner\",\n  \"year\": 2023,\n  \"reference\": \"SUB001\",\n  \"price\": 5000,\n  \"description\": \"Luxury watch\"\n}"
+              "raw": "{\n  \"email\": \"john@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
-            "url": {
-              "raw": "{{base_url}}/api/watches",
-              "host": ["{{base_url}}"],
-              "path": ["api", "watches"]
-            }
-          }
-        }
-      ]
-    },
-    {
-      "name": "Auctions",
-      "item": [
-        {
-          "name": "Get All Auctions",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/auctions",
-              "host": ["{{base_url}}"],
-              "path": ["api", "auctions"]
+            "auth": {
+              "type": "noauth"
             }
           }
         },
         {
-          "name": "Get Auction by ID",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/auctions/1",
-              "host": ["{{base_url}}"],
-              "path": ["api", "auctions", "1"]
-            }
-          }
-        },
-        {
-          "name": "Create Auction",
+          "name": "Reset password",
           "request": {
             "method": "POST",
             "header": [
               {
-                "key": "Authorization",
-                "value": "Bearer {{token}}"
+                "key": "Accept",
+                "value": "application/json"
               },
               {
                 "key": "Content-Type",
                 "value": "application/json"
               }
             ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/reset-password",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "reset-password"
+              ]
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"watch_id\": 1,\n  \"start_price\": 1000,\n  \"start_date\": \"2026-02-01\",\n  \"end_date\": \"2026-02-08\",\n  \"status\": \"active\"\n}"
+              "raw": "{\n  \"token\": \"<token from the email>\",\n  \"email\": \"john@example.com\",\n  \"password\": \"newpassword123\",\n  \"password_confirmation\": \"newpassword123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
-            "url": {
-              "raw": "{{base_url}}/api/auctions",
-              "host": ["{{base_url}}"],
-              "path": ["api", "auctions"]
+            "auth": {
+              "type": "noauth"
             }
           }
         },
         {
-          "name": "Place Bid",
+          "name": "Resend verification email",
           "request": {
             "method": "POST",
             "header": [
               {
-                "key": "Authorization",
-                "value": "Bearer {{token}}"
-              },
-              {
-                "key": "Content-Type",
+                "key": "Accept",
                 "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"auction_id\": 1,\n  \"amount\": 1500\n}"
-            },
             "url": {
-              "raw": "{{base_url}}/api/auctions/1/bid",
-              "host": ["{{base_url}}"],
-              "path": ["api", "auctions", "1", "bid"]
-            }
+              "raw": "{{base_url}}/api/auth/email/verification-notification",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "email",
+                "verification-notification"
+              ]
+            },
+            "description": "Throttled: 6 per minute."
           }
         }
       ]
     },
     {
-      "name": "Community Posts",
+      "name": "Catalogue (public)",
+      "description": "Watches and the options used to describe them.",
       "item": [
         {
-          "name": "Get All Posts",
+          "name": "List watches",
           "request": {
             "method": "GET",
             "header": [
@@ -290,14 +358,45 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/posts",
-              "host": ["{{base_url}}"],
-              "path": ["api", "posts"]
-            }
+              "raw": "{{base_url}}/api/watches?search=seamaster&category_id=1&stock_status=available&page=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "watches"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "seamaster",
+                  "disabled": true
+                },
+                {
+                  "key": "category_id",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "stock_status",
+                  "value": "available",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "stock_status: available, low or out."
           }
         },
         {
-          "name": "Get Post by ID",
+          "name": "Get watch",
           "request": {
             "method": "GET",
             "header": [
@@ -307,146 +406,23 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/posts/1",
-              "host": ["{{base_url}}"],
-              "path": ["api", "posts", "1"]
+              "raw": "{{base_url}}/api/watches/{{watch_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "watches",
+                "{{watch_id}}"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
             }
           }
         },
         {
-          "name": "Create Post",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"My Watch Collection\",\n  \"content\": \"Here are some of my favorite watches...\",\n  \"tags\": [\"rolex\", \"vintage\"]\n}"
-            },
-            "url": {
-              "raw": "{{base_url}}/api/posts",
-              "host": ["{{base_url}}"],
-              "path": ["api", "posts"]
-            }
-          }
-        }
-      ]
-    },
-    {
-      "name": "Messages",
-      "item": [
-        {
-          "name": "Get All Messages",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}"
-              },
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/messages",
-              "host": ["{{base_url}}"],
-              "path": ["api", "messages"]
-            }
-          }
-        },
-        {
-          "name": "Send Message",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"recipient_id\": 2,\n  \"content\": \"Hello, I'm interested in your watch!\"\n}"
-            },
-            "url": {
-              "raw": "{{base_url}}/api/messages",
-              "host": ["{{base_url}}"],
-              "path": ["api", "messages"]
-            }
-          }
-        }
-      ]
-    },
-    {
-      "name": "User Profile",
-      "item": [
-        {
-          "name": "Get Profile",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}"
-              },
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/profile",
-              "host": ["{{base_url}}"],
-              "path": ["api", "profile"]
-            }
-          }
-        },
-        {
-          "name": "Update Profile",
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token}}"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"John Doe\",\n  \"bio\": \"Watch enthusiast\",\n  \"location\": \"New York\"\n}"
-            },
-            "url": {
-              "raw": "{{base_url}}/api/profile",
-              "host": ["{{base_url}}"],
-              "path": ["api", "profile"]
-            }
-          }
-        }
-      ]
-    },
-    {
-      "name": "Catalogue",
-      "item": [
-        {
-          "name": "Get All Categories",
+          "name": "Collections (categories)",
           "request": {
             "method": "GET",
             "header": [
@@ -457,13 +433,21 @@
             ],
             "url": {
               "raw": "{{base_url}}/api/categories",
-              "host": ["{{base_url}}"],
-              "path": ["api", "categories"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
             }
           }
         },
         {
-          "name": "Get Category by ID",
+          "name": "Brands with collections",
           "request": {
             "method": "GET",
             "header": [
@@ -473,31 +457,22 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/categories/1",
-              "host": ["{{base_url}}"],
-              "path": ["api", "categories", "1"]
+              "raw": "{{base_url}}/api/brands",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "brands"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
             }
           }
         },
         {
-          "name": "Get Watches by Category",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/categories/1/watches",
-              "host": ["{{base_url}}"],
-              "path": ["api", "categories", "1", "watches"]
-            }
-          }
-        },
-        {
-          "name": "Get All Case Materials",
+          "name": "Case materials",
           "request": {
             "method": "GET",
             "header": [
@@ -508,53 +483,176 @@
             ],
             "url": {
               "raw": "{{base_url}}/api/case_materials",
-              "host": ["{{base_url}}"],
-              "path": ["api", "case_materials"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "case_materials"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
             }
           }
         },
         {
-          "name": "Create Case Material",
+          "name": "Verify cart",
           "request": {
             "method": "POST",
             "header": [
               {
-                "key": "Authorization",
-                "value": "Bearer {{token}}"
+                "key": "Accept",
+                "value": "application/json"
               },
               {
                 "key": "Content-Type",
-                "value": "multipart/form-data"
+                "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "formdata",
-              "formdata": [
-                {
-                  "key": "material",
-                  "value": "Titanium",
-                  "type": "text"
-                },
-                {
-                  "key": "description",
-                  "value": "Lightweight and durable material",
-                  "type": "text"
-                },
-                {
-                  "key": "path",
-                  "type": "file"
-                }
+            "url": {
+              "raw": "{{base_url}}/api/cart/verify",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "cart",
+                "verify"
               ]
             },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"id\": 1,\n      \"quantity\": 1,\n      \"strap_id\": null\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Returns current price and stock for each cart line."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Checkout & orders",
+      "description": "Prices are always computed on the server (DB price + 20% VAT, USD).\n\nFlow: **Quote** → **Checkout** (creates a pending order and a Stripe PaymentIntent, returns its client_secret) → pay with Stripe.js on the front end → **Confirm payment**. The Stripe webhook also confirms payments, so confirming twice is safe.",
+      "item": [
+        {
+          "name": "Quote",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
-              "raw": "{{base_url}}/api/case_materials",
-              "host": ["{{base_url}}"],
-              "path": ["api", "case_materials"]
+              "raw": "{{base_url}}/api/checkout/quote",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "checkout",
+                "quote"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"watch_id\": 1,\n      \"quantity\": 1,\n      \"strap_id\": null\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           }
         },
         {
-          "name": "Search Watches",
+          "name": "Checkout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/checkout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "checkout"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"watch_id\": 1,\n      \"quantity\": 1,\n      \"strap_id\": null\n    }\n  ],\n  \"shipping_address\": \"12 Rue de la Paix, 75002 Paris, France\",\n  \"billing_name\": \"John Doe\",\n  \"email\": \"john@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Throttled: 10 per minute."
+          }
+        },
+        {
+          "name": "Confirm payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/payment/confirm",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "payment",
+                "confirm"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payment_id\": \"pi_...\",\n  \"billing_name\": \"John Doe\",\n  \"billing_address\": \"12 Rue de la Paix, 75002 Paris, France\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "payment_id is the Stripe PaymentIntent id. The server reads status and amount from Stripe itself."
+          }
+        },
+        {
+          "name": "My orders",
           "request": {
             "method": "GET",
             "header": [
@@ -564,36 +662,53 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/watches/search?q=rolex&category_id=1&material_id=1&min_price=1000&max_price=10000",
-              "host": ["{{base_url}}"],
-              "path": ["api", "watches", "search"],
-              "query": [
-                {
-                  "key": "q",
-                  "value": "rolex"
-                },
-                {
-                  "key": "category_id",
-                  "value": "1"
-                },
-                {
-                  "key": "material_id",
-                  "value": "1"
-                },
-                {
-                  "key": "min_price",
-                  "value": "1000"
-                },
-                {
-                  "key": "max_price",
-                  "value": "10000"
-                }
+              "raw": "{{base_url}}/api/user/orders",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "orders"
               ]
             }
           }
         },
         {
-          "name": "Get Watch Technical Data",
+          "name": "Stripe webhook",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/stripe/webhook",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "stripe",
+                "webhook"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Called by Stripe only. Requests without a valid Stripe-Signature header are rejected."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auctions",
+      "description": "Live auctions with bidding and chat (real-time via Pusher).",
+      "item": [
+        {
+          "name": "List auctions",
           "request": {
             "method": "GET",
             "header": [
@@ -603,25 +718,2588 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/watches/1/technical-data",
-              "host": ["{{base_url}}"],
-              "path": ["api", "watches", "1", "technical-data"]
+              "raw": "{{base_url}}/api/auctions",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auctions"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Top auctions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auctions/top",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auctions",
+                "top"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Get auction",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auctions/{{auction_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auctions",
+                "{{auction_id}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Place bid",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auctions/{{auction_id}}/bid",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auctions",
+                "{{auction_id}}",
+                "bid"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bid\": 15000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Requires an approved identity verification. Must be at least current bid + minimum increment."
+          }
+        },
+        {
+          "name": "Chat messages",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auctions/{{auction_id}}/messages",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "auctions",
+                "{{auction_id}}",
+                "messages"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Send chat message",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/messages",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "messages"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"auction_id\": 1,\n  \"content\": \"Beautiful piece!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           }
         }
       ]
-    }
-  ],
-  "variable": [
-    {
-      "key": "base_url",
-      "value": "http://localhost:8000",
-      "type": "string"
     },
     {
-      "key": "token",
-      "value": "",
-      "type": "string"
+      "name": "Identity verification",
+      "description": "Required before bidding.",
+      "item": [
+        {
+          "name": "My verification",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/identity-verification",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "identity-verification"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Submit verification",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/identity-verification",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "identity-verification"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "legal_first_name",
+                  "value": "John",
+                  "type": "text"
+                },
+                {
+                  "key": "legal_last_name",
+                  "value": "Doe",
+                  "type": "text"
+                },
+                {
+                  "key": "date_of_birth",
+                  "value": "1990-05-14",
+                  "type": "text"
+                },
+                {
+                  "key": "nationality",
+                  "value": "Moroccan",
+                  "type": "text"
+                },
+                {
+                  "key": "phone",
+                  "value": "+212 600 000 000",
+                  "type": "text"
+                },
+                {
+                  "key": "address_line",
+                  "value": "10 Avenue Hassan II",
+                  "type": "text"
+                },
+                {
+                  "key": "city",
+                  "value": "Casablanca",
+                  "type": "text"
+                },
+                {
+                  "key": "postal_code",
+                  "value": "20000",
+                  "type": "text"
+                },
+                {
+                  "key": "country",
+                  "value": "Morocco",
+                  "type": "text"
+                },
+                {
+                  "key": "document_type",
+                  "value": "passport",
+                  "type": "text"
+                },
+                {
+                  "key": "document_number",
+                  "value": "AB123456",
+                  "type": "text"
+                },
+                {
+                  "key": "document_expiry",
+                  "value": "2030-01-01",
+                  "type": "text"
+                },
+                {
+                  "key": "document_front",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "document_back",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "selfie",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "description": "Throttled: 5 per hour."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Community",
+      "description": "Posts (up to 3 images), likes, comments and replies.",
+      "item": [
+        {
+          "name": "List posts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/posts?search=rolex&page=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "posts"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "rolex",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Create post",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/posts",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "posts"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "title",
+                  "value": "My new Seamaster",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Just picked it up.",
+                  "type": "text"
+                },
+                {
+                  "key": "brand",
+                  "value": "Omega",
+                  "type": "text"
+                },
+                {
+                  "key": "watch_img",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "watch_img_2",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "watch_img_3",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "description": "watch_img is required; the other two are optional. Images are converted to WebP."
+          }
+        },
+        {
+          "name": "Delete post",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/posts/{{post_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "posts",
+                "{{post_id}}"
+              ]
+            },
+            "description": "Author or admin only."
+          }
+        },
+        {
+          "name": "Like / unlike post",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/posts/{{post_id}}/like",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "posts",
+                "{{post_id}}",
+                "like"
+              ]
+            }
+          }
+        },
+        {
+          "name": "My posts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/user/posts",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "user",
+                "posts"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Posts by user",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/users/{{user_id}}/posts",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{user_id}}",
+                "posts"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add comment or reply",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/posts/{{post_id}}/comments",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "posts",
+                "{{post_id}}",
+                "comments"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"comment\": \"Great watch!\",\n  \"parent_id\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Set parent_id to a comment id to reply to it."
+          }
+        },
+        {
+          "name": "Edit comment",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/posts/{{post_id}}/comments/{{comment_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "posts",
+                "{{post_id}}",
+                "comments",
+                "{{comment_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"comment\": \"Edited comment\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete comment",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/posts/{{post_id}}/comments/{{comment_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "posts",
+                "{{post_id}}",
+                "comments",
+                "{{comment_id}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "description": "",
+      "item": [
+        {
+          "name": "Unread / recent",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/notifications",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "notifications"
+              ]
+            }
+          }
+        },
+        {
+          "name": "History",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/notifications/history?status=unread&type=&page=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "history"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "unread",
+                  "disabled": true
+                },
+                {
+                  "key": "type",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Preferences",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/notifications/preferences",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "preferences"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update preferences",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/notifications/preferences",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "preferences"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"preferences\": {\n    \"post_like\": false,\n    \"comment_reply\": true\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Mark all read",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/notifications/read-all",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "read-all"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mark one read",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/notifications/{{notification_id}}/read",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "{{notification_id}}",
+                "read"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete notification",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/notifications/{{notification_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "{{notification_id}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "PRO membership",
+      "description": "Paid with Stripe: create an intent, pay on the front end, then confirm.",
+      "item": [
+        {
+          "name": "Create payment intent",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/pro/intent",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "pro",
+                "intent"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plan\": \"monthly\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "plan: monthly or yearly."
+          }
+        },
+        {
+          "name": "Confirm membership",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/pro/confirm",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "pro",
+                "confirm"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payment_intent_id\": \"pi_...\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "AI assistant",
+      "description": "",
+      "item": [
+        {
+          "name": "Status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/ask/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "ask",
+                "status"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Ask",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/ask",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "ask"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"Tell me about the Omega Seamaster\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "description": "Max 500 characters. Throttled: 30 per minute."
+          }
+        }
+      ]
+    },
+    {
+      "name": "System",
+      "description": "",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "description": "Every request here needs an admin account.",
+      "item": [
+        {
+          "name": "Dashboard & activity",
+          "description": "",
+          "item": [
+            {
+              "name": "Dashboard stats",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/dashboard?range=30",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "dashboard"
+                  ],
+                  "query": [
+                    {
+                      "key": "range",
+                      "value": "30",
+                      "disabled": false
+                    }
+                  ]
+                },
+                "description": "range: 7, 30, 90 or 365 days."
+              }
+            },
+            {
+              "name": "Activity log",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/activity?search=&action=order.fulfillment_updated&page=1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "activity"
+                  ],
+                  "query": [
+                    {
+                      "key": "search",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "action",
+                      "value": "order.fulfillment_updated",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Orders",
+          "description": "",
+          "item": [
+            {
+              "name": "List orders",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/orders?search=&payment_status=succeeded&fulfillment_status=unfulfilled&page=1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "orders"
+                  ],
+                  "query": [
+                    {
+                      "key": "search",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "payment_status",
+                      "value": "succeeded",
+                      "disabled": true
+                    },
+                    {
+                      "key": "fulfillment_status",
+                      "value": "unfulfilled",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Update fulfillment",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/orders/{{order_id}}/fulfillment",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "orders",
+                    "{{order_id}}",
+                    "fulfillment"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fulfillment_status\": \"processing\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "unfulfilled → processing → shipped → delivered. Each change emails the customer.\n\n`cancelled` on a paid order refunds it through Stripe and puts the watches back in stock. A cancelled order cannot be reopened; an unpaid order can only be cancelled."
+              }
+            }
+          ]
+        },
+        {
+          "name": "Watches",
+          "description": "",
+          "item": [
+            {
+              "name": "Create watch",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/watches",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "watches"
+                  ]
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "title",
+                      "value": "Seamaster Aqua Terra",
+                      "type": "text"
+                    },
+                    {
+                      "key": "subTitle",
+                      "value": "150M Co-Axial Master Chronometer",
+                      "type": "text"
+                    },
+                    {
+                      "key": "price",
+                      "value": "6400",
+                      "type": "text"
+                    },
+                    {
+                      "key": "color",
+                      "value": "Blue",
+                      "type": "text"
+                    },
+                    {
+                      "key": "made_in",
+                      "value": "Switzerland",
+                      "type": "text"
+                    },
+                    {
+                      "key": "warranty",
+                      "value": "5 years",
+                      "type": "text"
+                    },
+                    {
+                      "key": "stock",
+                      "value": "3",
+                      "type": "text"
+                    },
+                    {
+                      "key": "size",
+                      "value": "41 mm",
+                      "type": "text"
+                    },
+                    {
+                      "key": "release_date",
+                      "value": "2024-01-01",
+                      "type": "text"
+                    },
+                    {
+                      "key": "description",
+                      "value": "...",
+                      "type": "text"
+                    },
+                    {
+                      "key": "serial_number",
+                      "value": "SN-0001",
+                      "type": "text"
+                    },
+                    {
+                      "key": "gender",
+                      "value": "Men",
+                      "type": "text"
+                    },
+                    {
+                      "key": "dial_color",
+                      "value": "Blue",
+                      "type": "text"
+                    },
+                    {
+                      "key": "catalogue",
+                      "value": "1",
+                      "type": "text"
+                    },
+                    {
+                      "key": "case_materials[]",
+                      "value": "1",
+                      "type": "text"
+                    },
+                    {
+                      "key": "technicalData[movement]",
+                      "value": "Calibre 8900",
+                      "type": "text"
+                    },
+                    {
+                      "key": "features[]",
+                      "value": "Water resistant",
+                      "type": "text"
+                    },
+                    {
+                      "key": "main_img",
+                      "type": "file",
+                      "src": []
+                    },
+                    {
+                      "key": "moreImgs[]",
+                      "type": "file",
+                      "src": []
+                    },
+                    {
+                      "key": "video",
+                      "type": "file",
+                      "src": []
+                    }
+                  ]
+                },
+                "description": "catalogue is the collection (category) id."
+              }
+            },
+            {
+              "name": "Update watch",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/watches/{{watch_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "watches",
+                    "{{watch_id}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"price\": 6500,\n  \"stock\": 2\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Send only the fields to change. To replace images, use POST with _method=PUT and form-data."
+              }
+            },
+            {
+              "name": "Delete watch",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/watches/{{watch_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "watches",
+                    "{{watch_id}}"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Set showcase flags",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/watches/{{watch_id}}/showcase",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "watches",
+                    "{{watch_id}}",
+                    "showcase"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"is_exclusive\": true,\n  \"is_new_arrival\": false\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Showcase summary",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/watches/showcase",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "watches",
+                    "showcase"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Straps",
+          "description": "",
+          "item": [
+            {
+              "name": "List straps",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/straps",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "straps"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Create strap",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/straps",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "straps"
+                  ]
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "name",
+                      "value": "Blue alligator",
+                      "type": "text"
+                    },
+                    {
+                      "key": "description",
+                      "value": "",
+                      "type": "text"
+                    },
+                    {
+                      "key": "reference",
+                      "value": "",
+                      "type": "text"
+                    },
+                    {
+                      "key": "color_name",
+                      "value": "Blue",
+                      "type": "text"
+                    },
+                    {
+                      "key": "image",
+                      "type": "file",
+                      "src": []
+                    },
+                    {
+                      "key": "image_upper",
+                      "type": "file",
+                      "src": []
+                    },
+                    {
+                      "key": "image_lower",
+                      "type": "file",
+                      "src": []
+                    }
+                  ]
+                },
+                "description": "Give a photo, or both pieces (upper and lower)."
+              }
+            },
+            {
+              "name": "Update strap",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/straps/1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "straps",
+                    "1"
+                  ]
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "_method",
+                      "value": "PUT",
+                      "type": "text"
+                    },
+                    {
+                      "key": "name",
+                      "value": "Blue alligator",
+                      "type": "text"
+                    },
+                    {
+                      "key": "remove_image",
+                      "value": "0",
+                      "type": "text"
+                    },
+                    {
+                      "key": "remove_pieces",
+                      "value": "0",
+                      "type": "text"
+                    },
+                    {
+                      "key": "image",
+                      "type": "file",
+                      "src": []
+                    }
+                  ]
+                },
+                "description": "Sent as POST with _method=PUT so files can be uploaded."
+              }
+            },
+            {
+              "name": "Delete strap",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/straps/1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "straps",
+                    "1"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Catalogue options",
+          "description": "",
+          "item": [
+            {
+              "name": "Create brand",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/brands",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "brands"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Rolex\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Delete brand",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/brands/1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "brands",
+                    "1"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Create collection",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/categories",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "categories"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Submariner\",\n  \"brand_id\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Set collection brand",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/categories/1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "categories",
+                    "1"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"brand_id\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "brand_id may be null. Watches in the collection take the brand's name."
+              }
+            },
+            {
+              "name": "Delete collection",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/categories/1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "categories",
+                    "1"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Create case material",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/case-materials",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "case-materials"
+                  ]
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "material",
+                      "value": "Titanium",
+                      "type": "text"
+                    },
+                    {
+                      "key": "description",
+                      "value": "Grade 5 titanium",
+                      "type": "text"
+                    },
+                    {
+                      "key": "path",
+                      "type": "file",
+                      "src": []
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Delete case material",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/case-materials/1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "case-materials",
+                    "1"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Users & verifications",
+          "description": "",
+          "item": [
+            {
+              "name": "List users",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/users?search=&membership=pro&page=1&limit=20",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users"
+                  ],
+                  "query": [
+                    {
+                      "key": "search",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "membership",
+                      "value": "pro",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "disabled": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Delete user",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/users/{{user_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "users",
+                    "{{user_id}}"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Set PRO",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/users/{{user_id}}/pro",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "users",
+                    "{{user_id}}",
+                    "pro"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"is_pro\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Set bidding limit",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/users/{{user_id}}/bidding-limit",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "users",
+                    "{{user_id}}",
+                    "bidding-limit"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"bidding_limit\": 50000\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "null removes the limit."
+              }
+            },
+            {
+              "name": "List verifications",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/identity-verifications?status=pending&search=",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "identity-verifications"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "pending",
+                      "disabled": true
+                    },
+                    {
+                      "key": "search",
+                      "value": "",
+                      "disabled": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get verification",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/identity-verifications/1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "identity-verifications",
+                    "1"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Verification document",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/identity-verifications/1/document/front",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "identity-verifications",
+                    "1",
+                    "document",
+                    "front"
+                  ]
+                },
+                "description": "file: front, back or selfie."
+              }
+            },
+            {
+              "name": "Review verification",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/identity-verifications/1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "identity-verifications",
+                    "1"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"approved\",\n  \"rejection_reason\": null,\n  \"bidding_limit\": 50000,\n  \"grant_pro\": false\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "rejection_reason is required when status is rejected."
+              }
+            }
+          ]
+        },
+        {
+          "name": "Auctions",
+          "description": "",
+          "item": [
+            {
+              "name": "List auctions (admin)",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/auctions?search=&stream_status=live&verified=1&page=1",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "auctions"
+                  ],
+                  "query": [
+                    {
+                      "key": "search",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "stream_status",
+                      "value": "live",
+                      "disabled": true
+                    },
+                    {
+                      "key": "verified",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": true
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Create auction",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/auctions",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auctions"
+                  ]
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "watch_id",
+                      "value": "1",
+                      "type": "text"
+                    },
+                    {
+                      "key": "start_at",
+                      "value": "2026-12-20 18:00:00",
+                      "type": "text"
+                    },
+                    {
+                      "key": "ends_at",
+                      "value": "2026-12-20 20:00:00",
+                      "type": "text"
+                    },
+                    {
+                      "key": "starting_bid",
+                      "value": "10000",
+                      "type": "text"
+                    },
+                    {
+                      "key": "min_bid_increment",
+                      "value": "250",
+                      "type": "text"
+                    },
+                    {
+                      "key": "background_image",
+                      "type": "file",
+                      "src": []
+                    }
+                  ]
+                },
+                "description": "background_image: 16:9 or wider, max 4 MB. A watch can only be in one active auction."
+              }
+            },
+            {
+              "name": "Update auction",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/auctions/{{auction_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auctions",
+                    "{{auction_id}}"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"watch_id\": 1,\n  \"start_at\": \"2026-12-20 18:00:00\",\n  \"ends_at\": \"2026-12-20 21:00:00\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Get auction (admin)",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/auctions/{{auction_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "auctions",
+                    "{{auction_id}}"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Edit auction (admin)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/auctions/{{auction_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "auctions",
+                    "{{auction_id}}"
+                  ]
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "_method",
+                      "value": "PATCH",
+                      "type": "text"
+                    },
+                    {
+                      "key": "extend_minutes",
+                      "value": "30",
+                      "type": "text"
+                    },
+                    {
+                      "key": "min_bid_increment",
+                      "value": "500",
+                      "type": "text"
+                    },
+                    {
+                      "key": "background_image",
+                      "type": "file",
+                      "src": []
+                    }
+                  ]
+                },
+                "description": "Sent as POST with _method=PATCH so files can be uploaded."
+              }
+            },
+            {
+              "name": "Verify auction",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/auctions/{{auction_id}}/verify",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auctions",
+                    "{{auction_id}}",
+                    "verify"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Show / hide auction",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/auctions/{{auction_id}}/visibility",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "auctions",
+                    "{{auction_id}}",
+                    "visibility"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"visible\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Go live",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/auctions/{{auction_id}}/start",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auctions",
+                    "{{auction_id}}",
+                    "start"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ends_at\": null\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "End auction",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/auctions/{{auction_id}}/end",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "auctions",
+                    "{{auction_id}}",
+                    "end"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Delete auction",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/auctions/{{auction_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "auctions",
+                    "{{auction_id}}"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Bids",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/auctions/{{auction_id}}/bids",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "auctions",
+                    "{{auction_id}}",
+                    "bids"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Cancel bid",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/auctions/{{auction_id}}/bids/1/cancel",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "auctions",
+                    "{{auction_id}}",
+                    "bids",
+                    "1",
+                    "cancel"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"reason\": \"Bid placed by mistake\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Community moderation",
+          "description": "",
+          "item": [
+            {
+              "name": "List posts (admin)",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/posts",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "posts"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Delete post",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/posts/{{post_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "posts",
+                    "{{post_id}}"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Delete comment",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/posts/{{post_id}}/comments/{{comment_id}}",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "posts",
+                    "{{post_id}}",
+                    "comments",
+                    "{{comment_id}}"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

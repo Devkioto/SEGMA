@@ -1,309 +1,424 @@
-# SEGMA - Document pour MCD Creator
-
-==================================================
-# MIGRATIONS
-==================================================
-
-0001_01_01_000000_create_users_table.php
-  - users (id, first_name, last_name, title, birth_date, country_region, language, email, email_verified_at, password, profile_img, remember_token, created_at, updated_at)
-  - password_reset_tokens (email PK, token, created_at)
-  - sessions (id PK, user_id, ip_address, user_agent, payload, last_activity)
-
-0001_01_01_000001_create_cache_table.php
-  - cache (key PK, value, expiration)
-  - cache_locks (key PK, owner, expiration)
-
-0001_01_01_000002_create_jobs_table.php
-  - jobs (id, queue, payload, attempts, reserved_at, available_at, created_at)
-  - job_batches (id PK, name, total_jobs, pending_jobs, failed_jobs, failed_job_ids, options, cancelled_at, created_at, finished_at)
-  - failed_jobs (id, uuid, connection, queue, payload, exception, failed_at)
-
-2025_04_27_213512_create_categories_table.php
-  - categories (id, name, created_at, updated_at)
-
-2025_04_27_213523_create_watches_table.php
-  - watches (id, title, subTitle, price, review, color, made_in, warranty, stock, size, release_date, description, main_img, serial_number, gender, created_at, updated_at)
-
-2025_04_27_213550_create_auctions_table.php
-  - auctions (id, watch_id FK, current_bid, number_of_bids, hour_left, minute_left, verified, created_at, updated_at)
-
-2025_04_27_214440_create_posts_table.php
-  - posts (id, user_id FK, watch_img, title, likes, created_at, updated_at)
-
-2025_04_27_214921_create_orders_table.php
-  - orders (id, user_id FK, status, shipping_address, created_at, updated_at)
-
-2025_04_27_215228_create_events_table.php
-  - events (id, event_date, place, title, description, created_at, updated_at)
-
-2025_04_27_215242_create_admins_table.php
-  - admins (id, name, email, password, role, created_at, updated_at)
-
-2025_04_27_220036_create_case_materials_table.php
-  - case_materials (id, material, created_at, updated_at)
-
-2025_04_27_220143_create_watch_images_table.php
-  - watch_images (id, watch_id FK, image_path, created_at, updated_at)
-
-2025_04_27_220545_create_watch_videos_table.php
-  - watch_videos (id, watch_id FK, video_path, created_at, updated_at)
-
-2025_04_27_220823_create_order_items_table.php
-  - order_items (id, order_id FK, watch_id FK, quantity, price, created_at, updated_at)
-
-2025_04_27_225502_create_technical_data_table.php
-  - technical_data (id, watch_id FK, reference, case_diameter, case_thickness, water_resistance, movement, battery_life, crystal, weight, dial_color, features, created_at, updated_at)
-
-2025_04_27_225808_create_post_comments_table.php
-  - post_comments (id, user_id FK, post_id FK, comment, created_at, updated_at)
-
-2025_04_27_225849_create_event_registrations_table.php
-  - event_registrations (event_id FK, user_id FK, created_at, updated_at) PK(event_id, user_id)
-
-2025_04_28_154301_create_category_watch_table.php
-  - category_watch (category_id FK, watch_id FK, created_at, updated_at) PK(category_id, watch_id)
-
-2025_04_28_170030_create_case_material_watch_table.php
-  - case_material_watch (case_material_id FK, watch_id FK, created_at, updated_at) PK(case_material_id, watch_id)
-
-2025_04_29_213940_create_personal_access_tokens_table.php
-  - personal_access_tokens (id, tokenable_type, tokenable_id, name, token, abilities, last_used_at, expires_at, created_at, updated_at)
-
-2025_05_03_205419_add_social_columns_to_users_table.php
-  - users: + google_id, facebook_id
-
-2025_05_12_173613_add_fields_to_case_materials_table.php
-  - case_materials: + description, path
-
-2025_05_19_194331_add_brand_to_watches_table.php
-  - watches: + brand
-
-2025_05_19_210155_update_auctions_table_for_timing.php
-  - auctions: + start_at, ends_at, background_image, stream_url, stream_status ; - hour_left, minute_left
-
-2025_05_21_170930_add_winner_to_auctions_table.php
-  - auctions: + winner_id FK -> users
-
-2025_05_24_123954_create_messages_table.php
-  - messages (id, user_id FK, auction_id FK, content, created_at, updated_at)
-
-2025_05_25_143404_create_payments_table.php
-  - payments (id, user_id FK, order_id FK, stripe_id, amount, currency, status, email, billing_name, billing_address, data, created_at, updated_at)
-
-2025_05_28_082157_add_stream_key_to_auction_table.php
-  - auctions: + stream_key
-
-2025_05_28_193109_change_status_column_type_in_orders_table.php
-  - orders: status (integer -> string, default 'pending')
-
-2025_05_28_205023_add_description_to_posts_table.php
-  - posts: + description
-
-2025_12_21_192300_add_is_pro_to_users_table.php
-  - users: + is_pro (boolean, default false)
-
-
-==================================================
-# MODELS AVEC RELATIONS
-==================================================
-
-User (table: users)
-  - hasMany Order
-  - hasMany Post
-  - hasMany PostComment (postcomments)
-  - belongsToMany Event (event_registrations, user_id, event_id)
-  - hasMany Auction (via winner_id: winner())
-  - hasMany Message
-
-Admin (table: admins)
-  - (aucune relation définie)
-
-Category (table: categories)
-  - belongsToMany Watch (category_watch, category_id, watch_id)
-
-CaseMaterial (table: case_materials)
-  - belongsToMany Watch (case_material_watch, case_material_id, watch_id)
-
-Watch (table: watches)
-  - belongsToMany Category (category_watch, watch_id, category_id)
-  - belongsToMany CaseMaterial (case_material_watch, watch_id, case_material_id)
-  - hasMany Watch_image (watch_images)
-  - hasMany Watch_video (watch_videos)
-  - hasMany Auction
-  - hasOne Technical_data (technical_data)
-  - belongsToMany Order (order_items, watch_id, order_id)
-
-Watch_image (table: watch_images)
-  - belongsTo Watch
-
-Watch_video (table: watch_videos)
-  - belongsTo Watch
-
-Technical_data (table: technical_data)
-  - belongsTo Watch
-
-Auction (table: auctions)
-  - belongsTo Watch (watch)
-  - belongsTo User (winner, winner_id)
-  - hasMany Message
-
-Post (table: posts)
-  - belongsTo User
-  - hasMany PostComment (comments)
-
-PostComment (table: post_comments)
-  - belongsTo User
-  - belongsTo Post
-
-Order (table: orders)
-  - belongsTo User
-  - belongsToMany Watch (order_items, order_id, watch_id)
-  - hasOne Payment
-
-OrderItem (table: order_items)
-  - belongsTo Order
-  - belongsTo Watch
-
-Payment (table: payments)
-  - belongsTo User
-  - belongsTo Order
-
-Event (table: events)
-  - belongsToMany User (event_registrations, event_id, user_id)
-
-Message (table: messages)
-  - belongsTo User
-  - belongsTo Auction
-
-
-==================================================
-# CONTROLLERS API
-==================================================
-
-AIController
-  - ask (POST /ask)
-
-AuctionController
-  - index (GET /auctions)
-  - top_auctions (GET /auctions/top)
-  - show (GET /auctions/{id})
-  - store (POST /auctions)
-  - update (PUT /auctions/{id})
-  - bid (POST /auctions/{id}/bid)
-  - verify (POST /auctions/{id}/verify)
-  - setAuctionStreamLive (POST /auctions/{id}/start)
-
-CartController
-  - verify (POST /cart/verify)
-
-CaseMaterialController
-  - index (GET /case_materials)
-  - store (POST /case_materials)
-
-CategorieController
-  - index (GET /categories)
-  - store (POST /categories)
-
-MessageController
-  - index (GET /auctions/{auction}/messages)
-  - store (POST /messages)
-
-OrderController
-  - createOrder (POST /orders)
-  - completeOrder (PUT /orders/{order}/complete)
-  - getUserOrders (GET /user/orders)
-
-PaymentController
-  - createIntent (POST /payment/intent)
-  - confirmPayment (POST /payment/confirm)
-
-PostController
-  - index (GET /posts)
-  - store (POST /posts)
-  - userPosts (GET /user/posts)
-  - destroy (DELETE /posts/{post})
-  - like (POST /posts/{post}/like)
-  - addComment (POST /posts/{post}/comments)
-
-UserController
-  - destroy (DELETE /users/{user})
-
-WatchController
-  - index (GET /watches)
-  - show (GET /watches/{id})
-  - store (POST /watches)
-  - update (PUT /watches/{id})
-  - destroy (DELETE /watches/{id})
-
-Auth (inclus dans api via require auth.php)
-  - AuthenticatedSessionController: store (login), destroy (logout)
-  - RegisteredUserController: store (register)
-  - PasswordResetLinkController: store (forgot-password)
-  - NewPasswordController: store (reset-password)
-  - SocialAuthController: redirectToGoogle, handleGoogleCallback, redirectToFacebook, handleFacebookCallback
-  - VerifyEmailController, EmailVerificationNotificationController
-
-
-==================================================
-# ROUTES API (routes/api.php)
-==================================================
-
-# Sans middleware auth (publiques)
-GET  /user                    -> auth:sanctum -> UserResource (current user)
-GET  /watches                 -> WatchController@index
-GET  /watches/{id}            -> WatchController@show
-POST /ask                     -> AIController@ask
-POST /cart/verify             -> CartController@verify
-GET  /categories              -> CategorieController@index
-GET  /case_materials          -> CaseMaterialController@index
-GET  /auctions                -> AuctionController@index
-GET  /auctions/top            -> AuctionController@top_auctions
-GET  /posts                   -> PostController@index
-
-# Avec middleware auth:sanctum
-POST /categories              -> CategorieController@store
-POST /case_materials          -> CaseMaterialController@store
-POST /watches                 -> WatchController@store
-PUT  /watches/{id}            -> WatchController@update
-DELETE /watches/{id}          -> WatchController@destroy
-DELETE /users/{user}          -> UserController@destroy
-
-POST /auctions                -> AuctionController@store (middleware: watch.not.in.auction)
-POST /auctions/{id}/bid       -> AuctionController@bid
-POST /auctions/{id}/verify    -> AuctionController@verify
-GET  /auctions/{id}           -> AuctionController@show
-POST /auctions/{id}/start     -> AuctionController@setAuctionStreamLive
-PUT  /auctions/{id}           -> AuctionController@update
-
-GET  /auctions/{auction}/messages -> MessageController@index
-POST /messages                -> MessageController@store
-
-POST /posts                   -> PostController@store
-POST /posts/{post}/like       -> PostController@like
-GET  /user/posts              -> PostController@userPosts
-DELETE /posts/{post}          -> PostController@destroy
-POST /posts/{post}/comments   -> PostController@addComment
-
-POST /orders                  -> OrderController@createOrder
-PUT  /orders/{order}/complete -> OrderController@completeOrder
-GET  /user/orders             -> OrderController@getUserOrders
-
-POST /payment/intent          -> PaymentController@createIntent
-POST /payment/confirm        -> PaymentController@confirmPayment
-
-
-# Routes auth (routes/auth.php - préfixe selon config)
-# Préfixe /auth pour Laravel Breeze standard:
-POST /auth/register          -> RegisteredUserController@store
-POST /auth/login             -> AuthenticatedSessionController@store
-POST /auth/logout            -> AuthenticatedSessionController@destroy
-POST /auth/forgot-password   -> PasswordResetLinkController@store
-POST /auth/reset-password    -> NewPasswordController@store
-GET  /auth/verify-email/...  -> VerifyEmailController
-POST /auth/email/verification-notification -> EmailVerificationNotificationController@store
-
-# Social (sans préfixe /auth):
-GET  /login/google           -> SocialAuthController@redirectToGoogle
-GET  /login/google/callback  -> SocialAuthController@handleGoogleCallback
-GET  /login/facebook         -> SocialAuthController@redirectToFacebook
-GET  /login/facebook/callback -> SocialAuthController@handleFacebookCallback
+# SEGMA — Document pour MCD Creator
+
+Schéma de la base de données MySQL de SEGMA, généré à partir de la base en production le 2026-12-09.
+Il reflète l'état réel après toutes les migrations (`segma_api/database/migrations`).
+
+Légende : **PK** clé primaire · **FK → table** clé étrangère · **UQ** unique · `?` colonne facultative (NULL autorisé).
+
+## Entités
+
+### admin_activity_logs
+
+| Colonne | Type | Clé |
+|---|---|---|
+| id | bigint unsigned | PK |
+| actor_id? | bigint unsigned | FK → users |
+| action | varchar(100) |  |
+| subject_type | varchar(50) |  |
+| subject_id | bigint unsigned |  |
+| subject_label? | varchar(255) |  |
+| description | text |  |
+| properties? | json |  |
+| created_at? | timestamp |  |
+| updated_at? | timestamp |  |
+
+### admins
+
+| Colonne | Type | Clé |
+|---|---|---|
+| id | bigint unsigned | PK |
+| name | varchar(100) |  |
+| email | varchar(100) | UQ |
+| password | varchar(255) |  |
+| role | varchar(50) |  |
+| created_at? | timestamp |  |
+| updated_at? | timestamp |  |
+
+### auctions
+
+| Colonne | Type | Clé |
+|---|---|---|
+| id | bigint unsigned | PK |
+| watch_id | bigint unsigned | FK → watches |
+| current_bid | double |  |
+| number_of_bids | int |  |
+| verified | tinyint(1) |  |
+| created_at? | timestamp |  |
+| updated_at? | timestamp |  |
+| start_at? | timestamp |  |
+| ends_at? | timestamp |  |
+| background_image? | varchar(255) |  |
+| stream_url? | varchar(255) |  |
+| stream_key? | varchar(255) | UQ |
+| stream_status | enum('live','scheduled','ended') |  |
+| winner_id? | bigint unsigned | FK → users |
+| starting_bid | decimal(12,2) |  |
+| min_bid_increment | decimal(12,2) |  |
+
+### bids
+
+| Colonne | Type | Clé |
+|---|---|---|
+| id | bigint unsigned | PK |
+| auction_id | bigint unsigned | FK → auctions |
+| user_id | bigint unsigned | FK → users |
+| amount | decimal(12,2) |  |
+| previous_amount | decimal(12,2) |  |
+| ip? | varchar(45) |  |
+| user_agent? | varchar(255) |  |
+| status | varchar(20) |  |
+| cancelled_by? | bigint unsigned | FK → users |
+| cancelled_at? | timestamp |  |
+| cancel_reason? | varchar(500) |  |
+| created_at? | timestamp |  |
+| updated_at? | timestamp |  |
+
+### brands
+
+| Colonne | Type | Clé |
+|---|---|---|
+| id | bigint unsigned | PK |
+| name | varchar(100) | UQ |
+| created_at? | timestamp |  |
+| updated_at? | timestamp |  |
+
+### case_materials
+
+| Colonne | Type | Clé |
+|---|---|---|
+| id | bigint unsigned | PK |
+| material | varchar(255) |  |
+| description? | text |  |
+| path? | varchar(255) |  |
+| created_at? | timestamp |  |
+| updated_at? | timestamp |  |
+
+### categories
+
+| Colonne | Type | Clé |
+|---|---|---|
+| id | bigint unsigned | PK |
+| name | varchar(255) |  |
+| brand_id? | bigint unsigned | FK → brands |
+| created_at? | timestamp |  |
+| updated_at? | timestamp |  |
+
+### events
+
+| Colonne | Type | Clé |
+|---|---|---|
+| id | bigint unsigned | PK |
+| event_date | date |  |
+| place | varchar(100) |  |
+| title | varchar(200) |  |
+| description | text |  |
+| created_at? | timestamp |  |
+| updated_at? | timestamp |  |
+
+### identity_verifications
+
+| Colonne | Type | Clé |
+|---|---|---|
+| id | bigint unsigned | PK |
+| user_id | bigint unsigned | FK → users |
+| status | varchar(20) |  |
+| legal_first_name | varchar(100) |  |
+| legal_last_name | varchar(100) |  |
+| date_of_birth | date |  |
+| nationality | varchar(100) |  |
+| phone | varchar(40) |  |
+| address_line | varchar(255) |  |
+| city | varchar(100) |  |
+| postal_code? | varchar(20) |  |
+| country | varchar(100) |  |
+| document_type | varchar(20) |  |
+| document_number | text |  |
+| document_expiry? | date |  |
+| document_front_path | varchar(255) |  |
+| document_back_path? | varchar(255) |  |
+| selfie_path | varchar(255) |  |
+| terms_accepted_at | timestamp |  |
+| submitted_ip? | varchar(45) |  |
+| submitted_user_agent? | varchar(255) |  |
+| reviewed_by? | bigint unsigned | FK → users |
+| reviewed_at? | timestamp |  |
+| rejection_reason? | varchar(500) |  |
+| created_at? | timestamp |  |
+| updated_at? | timestamp |  |
+
+### messages
+
+| Colonne | Type | Clé |
+|---|---|---|
+| id | bigint unsigned | PK |
+| user_id | bigint unsigned | FK → users |
+| auction_id | bigint unsigned | FK → auctions |
+| content | text |  |
+| created_at? | timestamp |  |
+| updated_at? | timestamp |  |
+
+### order_items
+
+| Colonne | Type | Clé |
+|---|---|---|
+| id | bigint unsigned | PK |
+| order_id | bigint unsigned | FK → orders |
+| watch_id | bigint unsigned | FK → watches |
+| strap_id? | bigint unsigned | FK → straps |
+| quantity | int |  |
+| price | decimal(10,2) |  |
+| created_at? | timestamp |  |
+| updated_at? | timestamp |  |
+
+### orders
+
+| Colonne | Type | Clé |
+|---|---|---|
+| id | bigint unsigned | PK |
+| user_id | bigint unsigned | FK → users |
+| status | varchar(255) |  |
+| shipping_address | text |  |
+| created_at? | timestamp |  |
+| updated_at? | timestamp |  |
+| fulfillment_status | varchar(32) |  |
+
+### payments
+
+| Colonne | Type | Clé |
+|---|---|---|
+| id | bigint unsigned | PK |
+| user_id? | bigint unsigned | FK → users |
+| stripe_id | varchar(255) | UQ |
+| amount | int |  |
+| currency | varchar(3) |  |
+| status | varchar(255) |  |
+| email | varchar(255) |  |
+| billing_name? | varchar(255) |  |
+| billing_address? | text |  |
+| data? | json |  |
+| order_id? | bigint unsigned | FK → orders |
+| created_at? | timestamp |  |
+| updated_at? | timestamp |  |
+
+### post_comments
+
+| Colonne | Type | Clé |
+|---|---|---|
+| id | bigint unsigned | PK |
+| user_id | bigint unsigned | FK → users |
+| post_id | bigint unsigned | FK → posts |
+| parent_id? | bigint unsigned | FK → post_comments |
+| comment | text |  |
+| created_at? | timestamp |  |
+| updated_at? | timestamp |  |
+
+### posts
+
+| Colonne | Type | Clé |
+|---|---|---|
+| id | bigint unsigned | PK |
+| user_id | bigint unsigned | FK → users |
+| watch_img | varchar(255) |  |
+| watch_img_2? | varchar(255) |  |
+| watch_img_3? | varchar(255) |  |
+| title | varchar(200) |  |
+| brand? | varchar(100) |  |
+| likes | int |  |
+| created_at? | timestamp |  |
+| updated_at? | timestamp |  |
+| description | text |  |
+
+### segma_notifications
+
+| Colonne | Type | Clé |
+|---|---|---|
+| id | bigint unsigned | PK |
+| user_id | bigint unsigned | FK → users |
+| type | varchar(255) |  |
+| title | varchar(255) |  |
+| message | text |  |
+| data? | json |  |
+| read_at? | timestamp |  |
+| created_at? | timestamp |  |
+| updated_at? | timestamp |  |
+
+### straps
+
+| Colonne | Type | Clé |
+|---|---|---|
+| id | bigint unsigned | PK |
+| name | varchar(100) |  |
+| description? | varchar(255) |  |
+| reference? | varchar(100) |  |
+| material | varchar(30) |  |
+| color_name? | varchar(50) |  |
+| color_hex? | varchar(7) |  |
+| clasp? | varchar(30) |  |
+| image? | varchar(255) |  |
+| image_upper? | varchar(255) |  |
+| image_lower? | varchar(255) |  |
+| created_at? | timestamp |  |
+| updated_at? | timestamp |  |
+
+### technical_data
+
+| Colonne | Type | Clé |
+|---|---|---|
+| id | bigint unsigned | PK |
+| watch_id | bigint unsigned | FK → watches |
+| reference? | varchar(255) | UQ |
+| case_diameter? | varchar(100) |  |
+| case_thickness? | varchar(100) |  |
+| water_resistance? | varchar(100) |  |
+| movement? | varchar(100) |  |
+| battery_life? | varchar(100) |  |
+| crystal? | varchar(100) |  |
+| weight? | varchar(100) |  |
+| dial_color | varchar(100) |  |
+| features? | varchar(1000) |  |
+| created_at? | timestamp |  |
+| updated_at? | timestamp |  |
+
+### users
+
+| Colonne | Type | Clé |
+|---|---|---|
+| id | bigint unsigned | PK |
+| first_name | varchar(255) |  |
+| last_name? | varchar(255) |  |
+| title? | enum('Mr','Mrs','Ms','Dr') |  |
+| birth_date? | date |  |
+| country_region? | varchar(255) |  |
+| language | varchar(255) |  |
+| email | varchar(255) | UQ |
+| email_verified_at? | timestamp |  |
+| password? | varchar(255) |  |
+| profile_img | varchar(255) |  |
+| is_pro | tinyint(1) |  |
+| bidding_limit? | decimal(12,2) |  |
+| remember_token? | varchar(100) |  |
+| created_at? | timestamp |  |
+| updated_at? | timestamp |  |
+| google_id? | varchar(255) |  |
+| facebook_id? | varchar(255) |  |
+| notification_preferences? | json |  |
+
+### watch_images
+
+| Colonne | Type | Clé |
+|---|---|---|
+| id | bigint unsigned | PK |
+| watch_id | bigint unsigned | FK → watches |
+| image_path | varchar(255) |  |
+| created_at? | timestamp |  |
+| updated_at? | timestamp |  |
+
+### watch_strap
+
+| Colonne | Type | Clé |
+|---|---|---|
+| id | bigint unsigned | PK |
+| watch_id | bigint unsigned | FK → watches |
+| strap_id | bigint unsigned | FK → straps |
+| is_default | tinyint(1) |  |
+| worn_image? | varchar(255) |  |
+| sort_order | smallint unsigned |  |
+| created_at? | timestamp |  |
+| updated_at? | timestamp |  |
+
+Unique sur : (watch_id, strap_id)
+
+### watch_videos
+
+| Colonne | Type | Clé |
+|---|---|---|
+| id | bigint unsigned | PK |
+| watch_id | bigint unsigned | FK → watches |
+| video_path | varchar(255) |  |
+| created_at? | timestamp |  |
+| updated_at? | timestamp |  |
+
+### watches
+
+| Colonne | Type | Clé |
+|---|---|---|
+| id | bigint unsigned | PK |
+| title | varchar(200) |  |
+| subTitle | varchar(200) |  |
+| brand? | varchar(255) |  |
+| price | decimal(12,2) |  |
+| retail_price? | decimal(12,2) |  |
+| review? | double |  |
+| color | varchar(255) |  |
+| made_in | varchar(100) |  |
+| warranty | varchar(100) |  |
+| stock | int |  |
+| condition? | varchar(20) |  |
+| box_papers? | varchar(20) |  |
+| size | varchar(45) |  |
+| release_date | date |  |
+| production_year? | smallint unsigned |  |
+| movement_type? | varchar(20) |  |
+| calibre? | varchar(100) |  |
+| limited_edition? | varchar(50) |  |
+| description | text |  |
+| main_img | varchar(255) |  |
+| head_img? | varchar(255) |  |
+| serial_number | varchar(255) |  |
+| gender | tinyint |  |
+| created_at? | timestamp |  |
+| updated_at? | timestamp |  |
+| is_exclusive | tinyint(1) |  |
+| is_new_arrival | tinyint(1) |  |
+| status | varchar(20) |  |
+
+## Tables d'association (N:N)
+
+| Table | Relie | Colonnes en plus |
+|---|---|---|
+| case_material_watch | case_materials ⟷ watches | — |
+| category_watch | categories ⟷ watches | — |
+| event_registrations | events ⟷ users | — |
+| post_likes | posts ⟷ users | — |
+
+## Relations (1:N)
+
+Chaque ligne se lit : *une ligne de la table de droite peut avoir plusieurs lignes de la table de gauche*.
+
+| Table (N) | Colonne | Table (1) | Cardinalité côté N |
+|---|---|---|---|
+| admin_activity_logs | actor_id | users | 0,1 |
+| auctions | watch_id | watches | 1,1 |
+| auctions | winner_id | users | 0,1 |
+| bids | auction_id | auctions | 1,1 |
+| bids | cancelled_by | users | 0,1 |
+| bids | user_id | users | 1,1 |
+| categories | brand_id | brands | 0,1 |
+| identity_verifications | reviewed_by | users | 0,1 |
+| identity_verifications | user_id | users | 1,1 |
+| messages | auction_id | auctions | 1,1 |
+| messages | user_id | users | 1,1 |
+| order_items | order_id | orders | 1,1 |
+| order_items | watch_id | watches | 1,1 |
+| order_items | strap_id | straps | 0,1 |
+| orders | user_id | users | 1,1 |
+| payments | order_id | orders | 0,1 |
+| payments | user_id | users | 0,1 |
+| post_comments | parent_id | post_comments | 0,1 |
+| post_comments | post_id | posts | 1,1 |
+| post_comments | user_id | users | 1,1 |
+| posts | user_id | users | 1,1 |
+| segma_notifications | user_id | users | 1,1 |
+| technical_data | watch_id | watches | 1,1 |
+| watch_images | watch_id | watches | 1,1 |
+| watch_strap | strap_id | straps | 1,1 |
+| watch_strap | watch_id | watches | 1,1 |
+| watch_videos | watch_id | watches | 1,1 |
+
+## Tables techniques de Laravel (hors MCD)
+
+`cache`, `cache_locks`, `failed_jobs`, `job_batches`, `jobs`, `migrations`, `sessions`, `password_reset_tokens`, `personal_access_tokens` : cache, files d'attente (envoi des emails), sessions, réinitialisation de mot de passe et jetons Sanctum. Elles ne font pas partie du modèle métier.
+
+## Pour aller plus loin
+
+- Les routes de l'API sont documentées dans la collection Postman à la racine du dépôt : `Segma_API.postman_collection.json`.
