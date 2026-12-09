@@ -23,6 +23,7 @@ import BackButton from "./BackButton";
 import Loading from "./Loading";
 import { showToast } from "../utils/toast";
 import { StrapThumb, WatchOnStrap, canAssemble } from "./StrapVisual";
+import ScrollStrip from "./ScrollStrip";
 import {
   boxPapersLabel,
   conditionLabel,
@@ -494,7 +495,7 @@ function WatchDetails() {
             </motion.div>
 
             {Array.isArray(moreImgs) && moreImgs.length > 0 && (
-              <div className="flex gap-2 md:gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <ScrollStrip className="gap-2 md:gap-3 pb-1">
                 {[imageSrc, ...moreImgs].filter(Boolean).map((img, i) => {
                   const selected = (activeImg ?? imageSrc) === img;
                   return (
@@ -515,7 +516,7 @@ function WatchDetails() {
                     </button>
                   );
                 })}
-              </div>
+              </ScrollStrip>
             )}
 
             {/* Strap selector (only for watches with linked straps) */}
@@ -532,7 +533,8 @@ function WatchDetails() {
                 <p className="mt-1 text-xs text-gray-500">
                   The watch comes as shown in the photos. Pick another strap if you prefer.
                 </p>
-                <div className="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <div className="mt-3">
+                <ScrollStrip className="gap-2 pb-1">
                   {/* "As shown": the watch on the strap in its photos (no extra strap) */}
                   <button
                     type="button"
@@ -574,6 +576,7 @@ function WatchDetails() {
                       </div>
                     );
                   })}
+                </ScrollStrip>
                 </div>
                 {!selectedStrap && (
                   <p className="mt-3 border-t border-gray-100 pt-3 text-center text-xs text-gray-500">
