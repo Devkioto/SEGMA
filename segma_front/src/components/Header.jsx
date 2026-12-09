@@ -368,10 +368,10 @@ function Header() {
             </div>
 
             {/* Body */}
-            <div className="flex-1 overflow-y-auto">
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
               {!hasQuery ? (
                 /* ── Default: suggestions + featured ── */
-                <div className="flex flex-col md:flex-row h-full">
+                <div className="flex flex-col md:flex-row min-h-full">
 
                   {/* Left — Suggestions */}
                   <div className="md:w-64 lg:w-72 flex-shrink-0 px-6 md:px-10 py-8 border-b md:border-b-0 md:border-r border-gray-100">
@@ -401,7 +401,7 @@ function Header() {
 
                   {/* Right — suggestion preview (large screens) or Featured watches */}
                   {isLargeScreen && activeSuggestion ? (
-                    <div className="flex-1 px-10 py-8 flex flex-col">
+                    <div className="flex-1 px-10 pt-8 pb-16 flex flex-col">
                       <div className="flex items-baseline justify-between mb-6">
                         <p className="text-[11px] font-semibold tracking-[3px] uppercase text-gray-800">
                           {activeSuggestion}
@@ -436,9 +436,7 @@ function Header() {
                               onClick={handleSuggestionShowMore}
                               className="inline-flex items-center gap-2 rounded-full border border-gray-300 px-6 py-2.5 text-xs font-semibold tracking-[2px] uppercase text-gray-700 hover:border-[#C40D2E] hover:text-[#C40D2E] transition-colors"
                             >
-                              {suggestionMatches.length > suggestionPreview.length
-                                ? `View all ${suggestionMatches.length} ${activeSuggestion}`
-                                : `View in catalogue`}
+                              Show more
                               <FontAwesomeIcon icon={faArrowRight} className="w-2.5 h-2.5" />
                             </button>
                           </div>
@@ -446,7 +444,7 @@ function Header() {
                       )}
                     </div>
                   ) : (
-                  <div className="flex-1 px-6 md:px-10 py-8">
+                  <div className="flex-1 px-6 md:px-10 pt-8 pb-16">
                     <p className="text-[11px] font-semibold tracking-[3px] uppercase text-gray-400 mb-6">
                       Featured
                     </p>
@@ -511,7 +509,7 @@ function Header() {
                   </div>
 
                   {/* Right — watch cards */}
-                  <div className="flex-1 px-6 md:px-10 py-8">
+                  <div className="flex-1 px-6 md:px-10 pt-8 pb-16">
                     <p className="text-[11px] font-semibold tracking-[3px] uppercase text-gray-400 mb-6">
                       Watches
                     </p>
