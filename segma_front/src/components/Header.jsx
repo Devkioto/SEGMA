@@ -37,7 +37,7 @@ function Search_Card({ watch, onClick }) {
   return (
     <button
       onClick={onClick}
-      className="group text-left transition-opacity duration-300 [@media(hover:hover)]:opacity-80 hover:opacity-100!"
+      className="group flex flex-col text-left transition-opacity duration-300 [@media(hover:hover)]:opacity-80 hover:opacity-100!"
     >
       <div className="aspect-square bg-gray-50 rounded-lg overflow-hidden mb-3">
         {watch.main_img ? (
@@ -105,7 +105,7 @@ function Header() {
   // instead of leaving for the catalogue
   const isLargeScreen = useMediaQuery("(min-width: 1024px)");
   const [activeSuggestion, setActiveSuggestion] = useState(null);
-  const SUGGESTION_PREVIEW_LIMIT = 6;
+  const SUGGESTION_PREVIEW_LIMIT = 7; // + the "Show more" card = two full rows of 4
   const suggestionTerm = activeSuggestion?.toLowerCase() ?? "";
   const suggestionMatches = activeSuggestion
     ? watches.all.filter((w) =>
@@ -428,16 +428,29 @@ function Header() {
                             {suggestionPreview.map((watch) => (
                               <Search_Card key={watch.id} watch={watch} onClick={() => handleWatchClick(watch)} />
                             ))}
-                          </div>
 
-                          {/* Right under the watches: open the full list in the catalogue */}
-                          <div className="mt-10 flex justify-center">
+                            {/* Last card: same size as a watch card, opens the full list in the catalogue */}
                             <button
                               onClick={handleSuggestionShowMore}
-                              className="inline-flex items-center gap-2 rounded-full border border-gray-300 px-6 py-2.5 text-xs font-semibold tracking-[2px] uppercase text-gray-700 hover:border-[#C40D2E] hover:text-[#C40D2E] transition-colors"
+                              className="group flex flex-col text-left transition-opacity duration-300 [@media(hover:hover)]:opacity-80 hover:opacity-100!"
                             >
-                              Show more
-                              <FontAwesomeIcon icon={faArrowRight} className="w-2.5 h-2.5" />
+                              <div className="aspect-square rounded-lg mb-3 bg-[#f5f5f5] ring-1 ring-black/5 flex flex-col items-center justify-center gap-3 transition-colors duration-300 group-hover:bg-[#111]">
+                                {suggestionMatches.length > suggestionPreview.length && (
+                                  <span className="text-4xl font-light tabular-nums text-gray-900 transition-colors duration-300 group-hover:text-white">
+                                    +{suggestionMatches.length - suggestionPreview.length}
+                                  </span>
+                                )}
+                                <span className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[2px] uppercase text-gray-700 transition-colors duration-300 group-hover:text-white">
+                                  Show more
+                                  <FontAwesomeIcon icon={faArrowRight} className="w-2.5 h-2.5 transition-transform duration-300 group-hover:translate-x-1" />
+                                </span>
+                              </div>
+                              <p className="text-xs font-semibold text-gray-800 leading-snug group-hover:text-[#C40D2E] transition-colors">
+                                All {activeSuggestion} watches
+                              </p>
+                              <p className="text-[11px] text-gray-400 mt-0.5">
+                                {suggestionMatches.length} in the catalogue
+                              </p>
                             </button>
                           </div>
                         </>
