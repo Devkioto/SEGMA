@@ -29,6 +29,38 @@ const SUGGESTIONS = [
   "IWC", "Breitling", "Hublot", "Cartier",
 ];
 
+// Grid of watch cards in the search overlay. Hovering one card fades the others
+// (spotlight); devices without hover never dim anything.
+const SEARCH_GRID = "group/grid grid gap-4";
+
+function Search_Card({ watch, onClick }) {
+  return (
+    <button
+      onClick={onClick}
+      className="group text-left transition-opacity duration-300 group-has-[button:hover]/grid:opacity-60 hover:opacity-100!"
+    >
+      <div className="aspect-square bg-gray-50 rounded-lg overflow-hidden mb-3">
+        {watch.main_img ? (
+          <img
+            src={watch.main_img}
+            alt={watch.title}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          />
+        ) : (
+          <div className="w-full h-full bg-gray-100" />
+        )}
+      </div>
+      <p className="text-xs font-semibold text-gray-800 leading-snug line-clamp-2 group-hover:text-[#C40D2E] transition-colors">
+        {watch.title}
+      </p>
+      {watch.brand && <p className="text-[11px] text-gray-400 mt-0.5">{watch.brand}</p>}
+      <p className="text-xs text-[#C40D2E] font-medium mt-1 opacity-0 group-hover:opacity-100 transition-opacity">
+        Details →
+      </p>
+    </button>
+  );
+}
+
 function Header() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -391,47 +423,27 @@ function Header() {
                         <p className="text-sm text-gray-400">No {activeSuggestion} watches yet.</p>
                       ) : (
                         // Same grid and card size as "Featured": 4 per row
-                        <div className="grid grid-cols-4 gap-4">
-                          {suggestionPreview.map((watch) => (
-                            <button
-                              key={watch.id}
-                              onClick={() => handleWatchClick(watch)}
-                              className="text-left group"
-                            >
-                              <div className="aspect-square bg-gray-50 rounded-lg overflow-hidden mb-3">
-                                {watch.main_img ? (
-                                  <img
-                                    src={watch.main_img}
-                                    alt={watch.title}
-                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                                  />
-                                ) : (
-                                  <div className="w-full h-full bg-gray-100" />
-                                )}
-                              </div>
-                              <p className="text-xs font-semibold text-gray-800 leading-snug line-clamp-2 group-hover:text-[#C40D2E] transition-colors">
-                                {watch.title}
-                              </p>
-                              {watch.brand && (
-                                <p className="text-[11px] text-gray-400 mt-0.5">{watch.brand}</p>
-                              )}
-                              <p className="text-xs text-[#C40D2E] font-medium mt-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                Details →
-                              </p>
-                            </button>
-                          ))}
-                        </div>
-                      )}
+                        <>
+                          <div className={`${SEARCH_GRID} grid-cols-4`}>
+                            {suggestionPreview.map((watch) => (
+                              <Search_Card key={watch.id} watch={watch} onClick={() => handleWatchClick(watch)} />
+                            ))}
+                          </div>
 
-                      {/* Bottom centre: open the full list in the catalogue */}
-                      <div className="mt-auto pt-8 flex justify-center">
-                        <button
-                          onClick={handleSuggestionShowMore}
-                          className="inline-flex items-center gap-2 rounded-full border border-gray-300 px-6 py-2.5 text-xs font-semibold tracking-[2px] uppercase text-gray-700 hover:border-[#C40D2E] hover:text-[#C40D2E] transition-colors"
-                        >
-                          Show more <FontAwesomeIcon icon={faArrowRight} className="w-2.5 h-2.5" />
-                        </button>
-                      </div>
+                          {/* Right under the watches: open the full list in the catalogue */}
+                          <div className="mt-10 flex justify-center">
+                            <button
+                              onClick={handleSuggestionShowMore}
+                              className="inline-flex items-center gap-2 rounded-full border border-gray-300 px-6 py-2.5 text-xs font-semibold tracking-[2px] uppercase text-gray-700 hover:border-[#C40D2E] hover:text-[#C40D2E] transition-colors"
+                            >
+                              {suggestionMatches.length > suggestionPreview.length
+                                ? `View all ${suggestionMatches.length} ${activeSuggestion}`
+                                : `View in catalogue`}
+                              <FontAwesomeIcon icon={faArrowRight} className="w-2.5 h-2.5" />
+                            </button>
+                          </div>
+                        </>
+                      )}
                     </div>
                   ) : (
                   <div className="flex-1 px-6 md:px-10 py-8">
@@ -441,34 +453,9 @@ function Header() {
                     {featuredWatches.length === 0 ? (
                       <p className="text-sm text-gray-400">Loading…</p>
                     ) : (
-                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                      <div className={`${SEARCH_GRID} grid-cols-2 md:grid-cols-4`}>
                         {featuredWatches.map((watch) => (
-                          <button
-                            key={watch.id}
-                            onClick={() => handleWatchClick(watch)}
-                            className="text-left group"
-                          >
-                            <div className="aspect-square bg-gray-50 rounded-lg overflow-hidden mb-3">
-                              {watch.main_img ? (
-                                <img
-                                  src={watch.main_img}
-                                  alt={watch.title}
-                                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                                />
-                              ) : (
-                                <div className="w-full h-full bg-gray-100" />
-                              )}
-                            </div>
-                            <p className="text-xs font-semibold text-gray-800 leading-snug line-clamp-2 group-hover:text-[#C40D2E] transition-colors">
-                              {watch.title}
-                            </p>
-                            {watch.brand && (
-                              <p className="text-[11px] text-gray-400 mt-0.5">{watch.brand}</p>
-                            )}
-                            <p className="text-xs text-[#C40D2E] font-medium mt-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                              Details →
-                            </p>
-                          </button>
+                          <Search_Card key={watch.id} watch={watch} onClick={() => handleWatchClick(watch)} />
                         ))}
                       </div>
                     )}
@@ -531,34 +518,9 @@ function Header() {
                     {watchResults.length === 0 ? (
                       <p className="text-sm text-gray-400">No watches found for "{searchQuery}"</p>
                     ) : (
-                      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                      <div className={`${SEARCH_GRID} grid-cols-2 md:grid-cols-3 lg:grid-cols-4`}>
                         {watchResults.map((watch) => (
-                          <button
-                            key={watch.id}
-                            onClick={() => handleWatchClick(watch)}
-                            className="text-left group"
-                          >
-                            <div className="aspect-square bg-gray-50 rounded-lg overflow-hidden mb-3">
-                              {watch.main_img ? (
-                                <img
-                                  src={watch.main_img}
-                                  alt={watch.title}
-                                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                                />
-                              ) : (
-                                <div className="w-full h-full bg-gray-100" />
-                              )}
-                            </div>
-                            <p className="text-xs font-semibold text-gray-800 leading-snug line-clamp-2 group-hover:text-[#C40D2E] transition-colors">
-                              {watch.title}
-                            </p>
-                            {watch.brand && (
-                              <p className="text-[11px] text-gray-400 mt-0.5">{watch.brand}</p>
-                            )}
-                            <p className="text-xs text-[#C40D2E] font-medium mt-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                              Details →
-                            </p>
-                          </button>
+                          <Search_Card key={watch.id} watch={watch} onClick={() => handleWatchClick(watch)} />
                         ))}
                       </div>
                     )}
