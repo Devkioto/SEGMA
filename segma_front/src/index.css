@@ -12,6 +12,46 @@ body::-webkit-scrollbar {
   display: none;
 }
 
+/* Luxury scrollbar for inner panels (e.g. the catalogue filters): a hairline that
+   darkens when the panel is hovered and turns brand red when grabbed. */
+.luxury-scroll {
+  scrollbar-gutter: stable;
+}
+/* Firefox only: Chrome/Edge 121+ would ignore the ::-webkit-scrollbar styles
+   below if scrollbar-color / scrollbar-width were set for them too. */
+@supports not selector(::-webkit-scrollbar) {
+  .luxury-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(17, 17, 17, 0.12) transparent;
+  }
+  .luxury-scroll:hover {
+    scrollbar-color: rgba(17, 17, 17, 0.35) transparent;
+  }
+}
+.luxury-scroll::-webkit-scrollbar {
+  width: 9px;
+}
+.luxury-scroll::-webkit-scrollbar-track {
+  background: transparent;
+  margin-block: 12px;
+}
+.luxury-scroll::-webkit-scrollbar-thumb {
+  /* The transparent border keeps the visible line thin inside the 9px hit area */
+  border: 3.5px solid transparent;
+  border-radius: 9999px;
+  background-clip: padding-box;
+  background-color: rgba(17, 17, 17, 0.12);
+  transition: background-color 0.3s ease;
+}
+.luxury-scroll:hover::-webkit-scrollbar-thumb {
+  background-color: rgba(17, 17, 17, 0.35);
+}
+.luxury-scroll::-webkit-scrollbar-thumb:hover,
+.luxury-scroll::-webkit-scrollbar-thumb:active {
+  border-width: 2.5px;
+  background-color: #C40D2E;
+}
+
 /* General body styling */
 body {
   padding: 0;
