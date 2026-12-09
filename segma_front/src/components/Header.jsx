@@ -29,15 +29,15 @@ const SUGGESTIONS = [
   "IWC", "Breitling", "Hublot", "Cartier",
 ];
 
-// Grid of watch cards in the search overlay. Hovering one card fades the others
-// (spotlight); devices without hover never dim anything.
-const SEARCH_GRID = "group/grid grid gap-4";
+// Grid of watch cards in the search overlay. Cards rest at 80% opacity and the
+// hovered one goes to 100%; touch devices (no hover) always show them at 100%.
+const SEARCH_GRID = "grid gap-4";
 
 function Search_Card({ watch, onClick }) {
   return (
     <button
       onClick={onClick}
-      className="group text-left transition-opacity duration-300 group-has-[button:hover]/grid:opacity-60 hover:opacity-100!"
+      className="group text-left transition-opacity duration-300 [@media(hover:hover)]:opacity-80 hover:opacity-100!"
     >
       <div className="aspect-square bg-gray-50 rounded-lg overflow-hidden mb-3">
         {watch.main_img ? (
