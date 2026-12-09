@@ -380,6 +380,7 @@ const ChatBox = () => {
               onMouseLeave={handleMouseLeave}
               onMouseMove={handleMouseMove}
               onWheel={handleWheel}
+              data-lenis-prevent
               className={`flex-1 overflow-y-auto p-3 md:p-4 watch-chat-messages ${isDragging ? 'grabbing' : ''}`}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}

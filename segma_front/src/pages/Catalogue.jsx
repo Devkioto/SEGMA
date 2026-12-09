@@ -294,7 +294,10 @@ function Catalogue() {
       <Header />
       <div className="flex flex-col bg-[#f5f5f5] pt-12 lg:flex-row lg:items-start">
         {/* Filters sidebar */}
-        <aside className="z-10 w-full px-4 pt-4 lg:sticky lg:top-14 lg:max-h-[calc(100vh-3.5rem)] lg:w-80 lg:shrink-0 lg:overflow-y-auto lg:border-r lg:border-gray-200 lg:px-8 lg:pt-8">
+        <aside
+          // Lenis smooths the page; this lets the filter column scroll on its own
+          data-lenis-prevent
+          className="z-10 w-full px-4 pt-4 lg:sticky lg:top-14 lg:max-h-[calc(100vh-3.5rem)] lg:w-80 lg:shrink-0 lg:overflow-y-auto lg:border-r lg:border-gray-200 lg:px-8 lg:pt-8">
           <div className="flex items-center justify-between">
             {/* Mobile: show/hide the filters */}
             <button
