@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { matchPath, useLocation } from 'react-router-dom';
 import Lenis from 'lenis';
+import { isSmoothScrollPaused, subscribeToSmoothScroll } from '../utils/smoothScroll';
 
 const SmoothScrolling = ({ children }) => {
   const { pathname } = useLocation();
@@ -40,9 +41,16 @@ const SmoothScrolling = ({ children }) => {
       if (shouldStop) {
         lenisInstance.stop();
         window.clearTimeout(resumeTimer);
-        resumeTimer = window.setTimeout(() => lenisInstance.start(), 100);
+        resumeTimer = window.setTimeout(() => {
+          if (!isSmoothScrollPaused()) lenisInstance.start();
+        }, 100);
       }
     });
+
+    // Overlays (e.g. the search) pause Lenis so their own content can scroll
+    const applyPause = (paused) => (paused ? lenisInstance.stop() : lenisInstance.start());
+    if (isSmoothScrollPaused()) lenisInstance.stop();
+    const unsubscribePause = subscribeToSmoothScroll(applyPause);
 
     let animationFrameId;
     const animate = (time) => {
@@ -55,6 +63,7 @@ const SmoothScrolling = ({ children }) => {
     window.addEventListener('resize', handleResize);
 
     return () => {
+      unsubscribePause();
       cancelAnimationFrame(animationFrameId);
       window.clearTimeout(resumeTimer);
       lenisInstance.destroy();

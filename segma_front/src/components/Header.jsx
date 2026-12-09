@@ -22,6 +22,7 @@ import { useCart } from "../hooks/useCart";
 import { useUser } from "../hooks/useUser";
 import { useWatch } from "../hooks/useWatch";
 import { useAuction } from "../hooks/useAuction";
+import { pauseSmoothScroll } from "../utils/smoothScroll";
 
 const SUGGESTIONS = [
   "Rolex", "Patek Philippe", "Audemars Piguet",
@@ -131,6 +132,13 @@ function Header() {
     setIsSearchOpen(false);
     document.body.style.overflow = "auto";
   };
+
+  // While the search is open, Lenis is stopped so the overlay scrolls on its own;
+  // it starts again when the search closes (or the header unmounts)
+  useEffect(() => {
+    if (!isSearchOpen) return undefined;
+    return pauseSmoothScroll();
+  }, [isSearchOpen]);
 
   // Escape key closes overlay
   useEffect(() => {
@@ -368,7 +376,7 @@ function Header() {
             </div>
 
             {/* Body */}
-            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain" data-lenis-prevent>
               {!hasQuery ? (
                 /* ── Default: suggestions + featured ── */
                 <div className="flex flex-col md:flex-row min-h-full">
