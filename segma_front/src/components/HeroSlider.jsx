@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import { gsap } from "gsap";
+import { Link } from "react-router-dom";
 
 function useIsMobile(threshold = 800) {
   const [isMobile, setIsMobile] = useState(window.innerWidth <= threshold);
@@ -39,30 +40,30 @@ const HeroSlider = () => {
     {
       image: "/WatchImgs/SeaMaster.webp",
       title: "Seamaster",
-      // Mobile title colour, taken from the watch itself
-      accent: "#1F3D7A", // navy dial
-      outline: false,
+      // Mobile: one-line tagline and a soft glow tinted like the watch
+      tagline: "Ocean-born since 1948, built for depth and daily wear.",
+      glow: "rgba(31,61,122,0.22)", // navy dial
       desc: "Born in 1948, the Seamaster collection possess an exquisite range of timepiece designs, each with their own distinct style and purpose. From the classic elegance of the Aqua Terra to the ingenious functionality of the Diver 300M, there is a model to suit every taste and need. Celebrated for their exceptional craftsmanship and innovative technology...",
     },
     {
       image: "/WatchImgs/DeVilleRed.webp",
       title: "De Ville Red",
-      accent: "#8E1B2C", // burgundy dial and strap
-      outline: false,
+      tagline: "Quiet dress-watch refinement in deep burgundy.",
+      glow: "rgba(142,27,44,0.2)", // burgundy dial and strap
       desc: "The De Ville collection, OMEGA s prestigious range of luxurious, Swiss‑made dress watches, are a symbol of contemporary refinement. Celebrated for its sleek design and masterful craftsmanship, the De Ville line presents a diverse ensemble of swiss watch models, catering to every discerning taste. Discover the captivating charm of these...",
     },
     {
       image: "/WatchImgs/conseltation.webp",
       title: "Constellation",
-      accent: "#1B6B47", // emerald dial and strap
-      outline: false,
+      tagline: "Iconic claws and a starry heritage, in emerald.",
+      glow: "rgba(27,107,71,0.2)", // emerald dial and strap
       desc: "The Constellation collection, OMEGA s distinguished line of luxurious, Swiss‑made watches, are a symbol of classic sophistication. Admired for its elegant design and matchless artistry, the Constellation encompasses an impressive variety of designs that complement any style. Discover the heritage of these iconic Swiss watches and uncover your...",
     },
     {
       image: "/WatchImgs/Speedmaster38.webp",
       title: "Speedmaster",
-      accent: "#FFFFFF", // white watch: white text with a black outline
-      outline: true,
+      tagline: "The Moonwatch legend, sized at 38 mm.",
+      glow: "rgba(0,0,0,0.12)", // white dial: neutral shadow glow
       desc: "Discover the legendary Speedmaster collection, OMEGA s esteemed line of luxury, Swiss‑made watches. With a rich heritage in space exploration, the Speedmaster boasts unparalleled precision and style, with diverse models that each offer distinct features and designs. Unravel the captivating history behind these iconic timepieces and find your...",
     },
   ];
@@ -319,7 +320,7 @@ const HeroSlider = () => {
     <>
       <div
         ref={heroRef}
-        className="relative w-full h-[100vh] bg-[#f5f5f5] overflow-hidden touch-pan-y"
+        className={`relative w-full bg-[#f5f5f5] overflow-hidden touch-pan-y ${isMobile ? "h-[100svh] min-h-[600px]" : "h-[100vh]"}`}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
@@ -336,38 +337,42 @@ const HeroSlider = () => {
             >
               {isMobile ? (
                 /* ── Mobile: stacked layout ── */
-                <div className="absolute inset-0 flex flex-col">
-                  {/* Title block — same background as the image block so they read as one */}
-                  <div className="bg-[#ececec] flex flex-col items-center justify-end px-6 pt-12 pb-5 h-[22%] min-h-[130px] flex-shrink-0 text-center">
+                <div className="absolute inset-0 flex flex-col bg-[#f5f5f5] pt-11">
+                  {/* Text block */}
+                  <div className="px-6 pt-7 flex-shrink-0">
+                    <p className="text-[10px] font-semibold tracking-[0.3em] uppercase text-[#C40D2E]">
+                      Omega · Collection
+                    </p>
                     <h2
-                      className="content__title font-bold uppercase tracking-[0.12em] leading-tight"
-                      style={{
-                        // scales so one-word titles like CONSTELLATION fit small phones
-                        fontSize: "clamp(24px, 8vw, 34px)",
-                        color: slide.accent,
-                        ...(slide.outline && {
-                          WebkitTextStroke: "1.5px #111",
-                          paintOrder: "stroke fill",
-                        }),
-                      }}
+                      className="content__title mt-2 font-light text-[#111] leading-[1.05] tracking-tight"
+                      style={{ fontSize: "clamp(30px, 10vw, 42px)" }}
                     >
                       {slide.title}
                     </h2>
-                    <span
-                      aria-hidden="true"
-                      className="mt-3 block h-[2px] w-10 rounded-full"
-                      style={{ backgroundColor: slide.outline ? "#111" : slide.accent }}
-                    />
+                    <p className="mt-2 text-[13px] leading-relaxed text-[#666] max-w-[300px]">
+                      {slide.tagline}
+                    </p>
                   </div>
-                  {/* Image block */}
-                  <div className="flex-1 relative bg-[#ececec] overflow-hidden">
+
+                  {/* Image block: soft spotlight in the watch's own colour */}
+                  <div className="flex-1 relative min-h-0">
+                    <div
+                      aria-hidden="true"
+                      className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[78vw] h-[78vw] max-w-[420px] max-h-[420px] rounded-full"
+                      style={{
+                        background: `radial-gradient(circle, ${slide.glow} 0%, transparent 68%)`,
+                      }}
+                    />
                     <img
-                      className="absolute inset-0 w-full h-full object-contain object-center p-4"
+                      className="absolute inset-0 w-full h-full object-contain object-center px-6 py-2 drop-shadow-[0_18px_24px_rgba(0,0,0,0.18)]"
                       src={slide.image}
                       alt={slide.title}
                       loading={index === 0 ? "eager" : "lazy"}
                     />
                   </div>
+
+                  {/* Bottom spacer reserved for the CTA + navigation */}
+                  <div className="h-[132px] flex-shrink-0" />
                 </div>
               ) : (
                 /* ── Desktop: existing side-by-side layout ── */
@@ -475,49 +480,63 @@ const HeroSlider = () => {
           </div>
         )}
 
-        {/* Mobile navigation — arrows + dots at the image boundary */}
+        {/* Mobile footer — CTA, then counter + progress segments + arrows */}
         {isMobile && (
-          <div className="absolute bottom-5 left-0 right-0 flex items-center justify-center gap-4 z-20 px-6">
-            {/* Prev arrow */}
-            <button
-              onClick={prevSlide}
-              disabled={isAnimating}
-              className="w-9 h-9 rounded-full bg-white shadow-md flex items-center justify-center text-gray-700 hover:bg-gray-100 transition-all disabled:opacity-40"
-              aria-label="Previous slide"
+          <div className="absolute bottom-0 left-0 right-0 z-20 px-6 pb-6">
+            <Link
+              to={`/catalogue?search=${encodeURIComponent(slides[currentSlide].title.split(" ")[0])}`}
+              className="flex items-center justify-center gap-2 w-full h-12 rounded-full bg-[#111] text-white text-[11px] font-semibold tracking-[0.25em] uppercase active:scale-[0.98] transition-transform"
             >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+              Discover {slides[currentSlide].title.split(" ")[0]}
+              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14M13 6l6 6-6 6" />
               </svg>
-            </button>
+            </Link>
 
-            {/* Dots */}
-            <div className="flex items-center gap-2">
-              {slides.map((_, index) => (
-                <button
-                  key={`indicator-${index}`}
-                  onClick={() => goToSlide(index, index > currentSlide ? 1 : -1)}
-                  disabled={isAnimating}
-                  className={`rounded-full transition-all duration-300 ${
-                    index === currentSlide
-                      ? "w-5 h-2.5 bg-[#C40D2E]"
-                      : "w-2.5 h-2.5 bg-gray-300"
-                  }`}
-                  aria-label={`Go to slide ${index + 1}`}
-                />
-              ))}
+            <div className="mt-5 flex items-center gap-4">
+              <span className="text-[11px] font-semibold tabular-nums text-[#111] w-10">
+                {String(currentSlide + 1).padStart(2, "0")}
+                <span className="text-[#aaa]"> / {String(slides.length).padStart(2, "0")}</span>
+              </span>
+
+              <div className="flex-1 flex items-center gap-1.5">
+                {slides.map((slide, index) => (
+                  <button
+                    key={`indicator-${index}`}
+                    onClick={() => goToSlide(index, index > currentSlide ? 1 : -1)}
+                    disabled={isAnimating}
+                    className="flex-1 py-2"
+                    aria-label={`Go to slide ${index + 1}: ${slide.title}`}
+                    aria-current={index === currentSlide}
+                  >
+                    <span
+                      className={`block h-[2px] rounded-full transition-colors duration-500 ${
+                        index === currentSlide ? "bg-[#C40D2E]" : "bg-[#d4d4d4]"
+                      }`}
+                    />
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-2">
+                {[
+                  { onClick: prevSlide, label: "Previous slide", d: "M15 19l-7-7 7-7" },
+                  { onClick: nextSlide, label: "Next slide", d: "M9 5l7 7-7 7" },
+                ].map((b) => (
+                  <button
+                    key={b.label}
+                    onClick={b.onClick}
+                    disabled={isAnimating}
+                    className="w-9 h-9 rounded-full border border-[#d4d4d4] flex items-center justify-center text-[#111] active:bg-white transition-colors disabled:opacity-40"
+                    aria-label={b.label}
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d={b.d} />
+                    </svg>
+                  </button>
+                ))}
+              </div>
             </div>
-
-            {/* Next arrow */}
-            <button
-              onClick={nextSlide}
-              disabled={isAnimating}
-              className="w-9 h-9 rounded-full bg-white shadow-md flex items-center justify-center text-gray-700 hover:bg-gray-100 transition-all disabled:opacity-40"
-              aria-label="Next slide"
-            >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
           </div>
         )}
       </div>
