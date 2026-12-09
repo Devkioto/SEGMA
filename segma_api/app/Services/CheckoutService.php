@@ -24,7 +24,10 @@ class CheckoutService
     public const VAT_RATE = 0.20;
     public const CURRENCY = 'usd';
 
-    public function __construct(private NotificationService $notifications)
+    public function __construct(
+        private NotificationService $notifications,
+        private TelegramNotifier $telegram,
+    )
     {
     }
 
@@ -206,6 +209,9 @@ class CheckoutService
                     ['order_id' => $order->id, 'admin' => true]
                 );
             }
+
+            // Phone alert for the shop owner (queued; no-op until Telegram is configured)
+            $this->telegram->orderPaid($order, (int) $intent->amount);
         }
 
         return $order;
