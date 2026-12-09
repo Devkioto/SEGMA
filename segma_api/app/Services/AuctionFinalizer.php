@@ -16,8 +16,10 @@ use Illuminate\Support\Facades\Log;
  */
 class AuctionFinalizer
 {
-    public function __construct(private NotificationService $notifications)
-    {
+    public function __construct(
+        private NotificationService $notifications,
+        private TelegramNotifier $telegram,
+    ) {
     }
 
     /**
@@ -66,6 +68,9 @@ class AuctionFinalizer
                 ['auction_id' => $auction->id, 'winner_id' => $auction->winner_id, 'amount' => (float) $auction->current_bid, 'admin' => true]
             );
         }
+
+        // Phone alert for the owner when the auction has a winner (queued; no-op until configured)
+        $this->telegram->auctionWon($auction);
 
         Log::channel('auction')->info('Auction finalized', [
             'auction_id' => $auction->id,

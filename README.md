@@ -12,7 +12,7 @@ Live: <https://segma.duckdns.org>
 - **Community** — posts with up to 3 photos, likes, comments and threaded replies.
 - **Accounts** — email sign-up or Google / Facebook login, real-time notifications with per-type preferences, and a paid PRO membership.
 - **Admin dashboard** — sales charts, order fulfilment, catalogue, straps, auctions, users, identity checks, moderation and an activity log.
-- **Owner phone alerts** — a Telegram message to the shop owner the moment an order is paid: order number, total, customer, watches and shipping address, with a button to the admin.
+- **Owner phone alerts** — Telegram messages to the shop owner when an order is paid (total, customer, watches, shipping address), when someone submits an identity check to review, and when an auction ends with a winner. Each has a button to the admin.
 - **Watch Assistant** — answers watch questions, powered locally by Ollama (Qwen3:8b by default).
 
 ## Technology
@@ -76,7 +76,7 @@ Fill these in `segma_api/.env` with your own credentials:
 - **Stripe** — `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET` (use test keys locally).
 - **Pusher** — `PUSHER_APP_*` (and the matching `VITE_PUSHER_*` in the frontend).
 - **Mail** — `MAIL_*` SMTP settings.
-- **Telegram alerts** (optional) — create a bot with @BotFather, send it one message, then set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` (your chat id, from `https://api.telegram.org/bot<token>/getUpdates`). Leave them empty to turn alerts off.
+- **Telegram alerts** (optional, orders, identity checks, auction winners) — create a bot with @BotFather, send it one message, then set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` (your chat id, from `https://api.telegram.org/bot<token>/getUpdates`). Leave them empty to turn alerts off.
 - **AI assistant** — install Ollama, run `ollama pull qwen3:8b`, and set `OLLAMA_BASE_URL` / `OLLAMA_MODEL` if yours differ.
 - **Live streams** — see [stream_server/README.md](stream_server/README.md).
 

@@ -6,6 +6,7 @@ use App\Models\IdentityVerification;
 use App\Models\User;
 use App\Services\AdminActivityLogger;
 use App\Services\NotificationService;
+use App\Services\TelegramNotifier;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Crypt;
@@ -27,7 +28,8 @@ class IdentityVerificationController extends Controller
 {
     public function __construct(
         private NotificationService $notifications,
-        private AdminActivityLogger $activityLogger
+        private AdminActivityLogger $activityLogger,
+        private TelegramNotifier $telegram,
     ) {
     }
 
@@ -121,6 +123,9 @@ class IdentityVerificationController extends Controller
                 ['verification_id' => $verification->id, 'user_id' => $user->id, 'admin' => true]
             );
         }
+
+        // Phone alert for the owner (queued; no-op until Telegram is configured)
+        $this->telegram->identitySubmitted($verification, $user);
 
         return response()->json([
             'message' => 'Thank you. Your identity is being reviewed. We will notify you.',
