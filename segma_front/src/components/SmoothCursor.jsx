@@ -3,14 +3,19 @@ import React, { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { useLocation } from 'react-router-dom'; // Import useLocation
 
+// Pages that keep the normal system cursor (the payment form is a Stripe
+// iframe the custom cursor can't follow into)
+const NO_CUSTOM_CURSOR = ['/payment'];
+
 const SmoothCursor = () => {
   const cursorRef = useRef(null);
   const followerRef = useRef(null);
   const location = useLocation(); // Get current location
-  
+  const disabled = NO_CUSTOM_CURSOR.includes(location.pathname);
+
   useEffect(() => {
-    // Skip on touch devices
-    if ('ontouchstart' in window || navigator.maxTouchPoints) {
+    // Skip on touch devices and on pages without the custom cursor
+    if (disabled || 'ontouchstart' in window || navigator.maxTouchPoints) {
       return;
     }
 
@@ -138,8 +143,10 @@ const SmoothCursor = () => {
     resetCursorPosition();
     
     return cleanup;
-  }, [location.pathname]); // Add location.pathname as dependency
-  
+  }, [location.pathname, disabled]);
+
+  if (disabled) return null;
+
   return (
     <>
       <div

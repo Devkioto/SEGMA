@@ -103,6 +103,7 @@ The site is **live** at <https://segma.duckdns.org> with real users. The repo ha
 ## Recent work (keep this short, newest first)
 
 - **2026-12-09**:
+  - Payment page redesigned (two-column checkout, styled Stripe form, prefilled email/name); custom cursor turned off on `/payment`.
   - Telegram owner alerts (paid orders, identity checks, auction winners).
   - Search overlay polish (spotlight hover, Show more, Lenis paused while open).
   - Scroll fixes inside Lenis pages.

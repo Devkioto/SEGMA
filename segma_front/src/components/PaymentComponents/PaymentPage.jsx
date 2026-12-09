@@ -1,11 +1,11 @@
 import { PaymentElement, useStripe, useElements } from "@stripe/react-stripe-js";
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { Link, useNavigate } from "react-router-dom";
 import { checkout, checkoutQuote } from "../../services/OrderApi";
 import { confirmPayment } from "../../services/PaymentApi";
 import { useCart } from "../../hooks/useCart";
 import { formatCurrency } from "../../utils/cartUtils";
-import BackButton from "../BackButton";
 import Loading from "../Loading";
 import StripeProvider from "./StripeProvider";
 
@@ -14,6 +14,123 @@ const errorText = (err) => {
   const firstFieldError = data?.errors && Object.values(data.errors).flat()[0];
   return firstFieldError || data?.message || err?.message || "Something went wrong";
 };
+
+// Stripe's card form lives in an iframe: these settings make it match the page
+const stripeAppearance = {
+  theme: "stripe",
+  variables: {
+    colorPrimary: "#111111",
+    colorText: "#111111",
+    colorTextSecondary: "#6b7280",
+    colorDanger: "#C40D2E",
+    colorBackground: "#ffffff",
+    fontFamily: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+    fontSizeBase: "15px",
+    borderRadius: "6px",
+    spacingUnit: "4px",
+  },
+  rules: {
+    ".Input": { border: "1px solid #e5e7eb", boxShadow: "none", padding: "13px 14px" },
+    ".Input:focus": { border: "1px solid #111111", boxShadow: "none" },
+    ".Label": {
+      fontSize: "11px",
+      fontWeight: "500",
+      textTransform: "uppercase",
+      letterSpacing: "0.12em",
+      color: "#6b7280",
+      marginBottom: "8px",
+    },
+  },
+};
+
+/* ---------- small building blocks ---------- */
+
+const LockIcon = ({ className = "h-4 w-4" }) => (
+  <svg viewBox="0 0 20 20" fill="currentColor" className={className} aria-hidden="true">
+    <path
+      fillRule="evenodd"
+      d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z"
+      clipRule="evenodd"
+    />
+  </svg>
+);
+
+const TopBar = ({ backTo = "/mycart", backLabel = "Back to cart" }) => {
+  const navigate = useNavigate();
+  return (
+    <div className="border-b border-black/5 bg-white">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 md:px-8">
+        <button
+          type="button"
+          onClick={() => navigate(backTo)}
+          className="inline-flex cursor-pointer items-center gap-2 text-sm text-gray-600 transition-colors hover:text-black"
+        >
+          <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true">
+            <path
+              fillRule="evenodd"
+              d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z"
+              clipRule="evenodd"
+            />
+          </svg>
+          {backLabel}
+        </button>
+        <Link to="/" className="text-sm font-light uppercase tracking-[0.45em] text-black">
+          Segma
+        </Link>
+        <span className="inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.15em] text-gray-500">
+          <LockIcon className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">Secure checkout</span>
+        </span>
+      </div>
+    </div>
+  );
+};
+
+const Section = ({ step, title, children }) => (
+  <section className="rounded-xl bg-white p-6 ring-1 ring-black/5 md:p-8">
+    <div className="mb-6 flex items-center gap-3">
+      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black text-xs font-medium text-white">
+        {step}
+      </span>
+      <h2 className="text-sm font-medium uppercase tracking-[0.18em] text-gray-900">{title}</h2>
+    </div>
+    <div className="space-y-5">{children}</div>
+  </section>
+);
+
+const Field = ({ label, ...props }) => (
+  <label className="block">
+    <span className="mb-2 block text-[11px] font-medium uppercase tracking-[0.12em] text-gray-500">
+      {label}
+    </span>
+    <input
+      {...props}
+      className="h-12 w-full rounded-md border border-gray-200 bg-white px-3.5 text-[15px] text-gray-900 outline-none transition-colors placeholder:text-gray-400 focus:border-black"
+    />
+  </label>
+);
+
+/** Full-page message (empty cart, error, success) */
+const Notice = ({ icon, title, children, actions }) => (
+  <div className="min-h-screen bg-[#f5f5f5]">
+    <TopBar />
+    <div className="flex min-h-[calc(100vh-3.5rem)] items-center justify-center p-6">
+      <div className="w-full max-w-md rounded-xl bg-white p-10 text-center ring-1 ring-black/5">
+        {icon}
+        <h1 className="text-2xl font-light tracking-tight text-gray-900">{title}</h1>
+        <div className="mt-3 text-sm leading-relaxed text-gray-600">{children}</div>
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">{actions}</div>
+      </div>
+    </div>
+  </div>
+);
+
+const primaryBtn =
+  "inline-flex h-12 items-center justify-center rounded-md bg-[#C40D2E] px-6 text-sm font-medium uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#a50b27]";
+const secondaryBtn =
+  "inline-flex h-12 items-center justify-center rounded-md border border-gray-300 px-6 text-sm font-medium uppercase tracking-[0.12em] text-gray-800 transition-colors hover:border-black";
+
+/* ---------- page ---------- */
 
 // The total always comes from the server (database prices), never from the cart in the browser.
 export default function PaymentPage() {
@@ -47,36 +164,117 @@ export default function PaymentPage() {
 
   if (!cartLoading && cartLines.length === 0 && !quote) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center">
-        <h1 className="text-2xl font-bold">Your cart is empty</h1>
-        <p className="text-gray-600">Add a watch to your cart, then click "Proceed to payment".</p>
-        <Link to="/catalogue" className="bg-[#C40D2E] px-6 py-2 text-white">Browse watches</Link>
-      </div>
+      <Notice
+        title="Your cart is empty"
+        actions={<Link to="/catalogue" className={primaryBtn}>Browse watches</Link>}
+      >
+        Add a watch to your cart, then choose “Proceed to payment”.
+      </Notice>
     );
   }
 
   if (quoteError) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center">
-        <h1 className="text-2xl font-bold">We can't take this payment yet</h1>
-        <p className="max-w-md text-gray-600">{quoteError}</p>
-        <Link to="/cart" className="bg-[#C40D2E] px-6 py-2 text-white">Back to cart</Link>
-      </div>
+      <Notice
+        title="We can't take this payment yet"
+        actions={<Link to="/mycart" className={primaryBtn}>Back to cart</Link>}
+      >
+        {quoteError}
+      </Notice>
     );
   }
 
   if (!quote) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
+      <div className="flex min-h-screen items-center justify-center bg-[#f5f5f5]">
         <Loading />
       </div>
     );
   }
 
   return (
-    <StripeProvider options={{ mode: "payment", amount: quote.amount, currency: quote.currency, paymentMethodTypes: ["card"] }}>
+    <StripeProvider
+      options={{
+        mode: "payment",
+        amount: quote.amount,
+        currency: quote.currency,
+        paymentMethodTypes: ["card"],
+        appearance: stripeAppearance,
+      }}
+    >
       <PaymentForm quote={quote} cartLines={cartLines} items={items} />
     </StripeProvider>
+  );
+}
+
+function OrderSummary({ items, quote }) {
+  const count = items.reduce((n, i) => n + (Number(i.quantity) || 1), 0);
+  return (
+    <aside className="rounded-xl bg-white p-6 ring-1 ring-black/5 md:p-8 lg:sticky lg:top-8">
+      <div className="mb-6 flex items-baseline justify-between">
+        <h2 className="text-sm font-medium uppercase tracking-[0.18em] text-gray-900">Your order</h2>
+        <span className="text-xs text-gray-500">
+          {count} {count === 1 ? "item" : "items"}
+        </span>
+      </div>
+
+      <ul className="divide-y divide-gray-100">
+        {items.map((item) => {
+          const qty = Number(item.quantity) || 1;
+          const strap = item.selected_strap;
+          return (
+            <li key={item.id} className="flex gap-4 py-4 first:pt-0">
+              <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-lg bg-[#f5f5f5]">
+                {item.main_img && (
+                  <img
+                    src={item.main_img}
+                    alt={item.title}
+                    onError={(e) => {
+                      e.currentTarget.style.display = "none";
+                    }}
+                    className="h-full w-full object-contain p-1.5"
+                  />
+                )}
+                {qty > 1 && (
+                  <span className="absolute right-1 top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-black px-1 text-[10px] font-medium text-white">
+                    {qty}
+                  </span>
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium text-gray-900">{item.title}</p>
+                {item.technical_data?.reference && (
+                  <p className="mt-0.5 text-xs text-gray-500">Ref. {item.technical_data.reference}</p>
+                )}
+                {strap && (
+                  <p className="mt-0.5 truncate text-xs text-gray-500">
+                    Strap: {strap.description || strap.name}
+                  </p>
+                )}
+              </div>
+              <p className="text-sm font-medium text-gray-900">
+                {formatCurrency((Number(item.price) || 0) * qty)}
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+
+      <dl className="mt-6 space-y-3 border-t border-gray-100 pt-6 text-sm">
+        <div className="flex justify-between text-gray-600">
+          <dt>Subtotal</dt>
+          <dd>{formatCurrency(quote.subtotal)}</dd>
+        </div>
+        <div className="flex justify-between text-gray-600">
+          <dt>VAT (20%)</dt>
+          <dd>{formatCurrency(quote.vat)}</dd>
+        </div>
+        <div className="flex items-baseline justify-between border-t border-gray-100 pt-4">
+          <dt className="text-sm font-medium uppercase tracking-[0.12em] text-gray-900">Total</dt>
+          <dd className="text-2xl font-light tracking-tight text-gray-900">{formatCurrency(quote.total)}</dd>
+        </div>
+      </dl>
+    </aside>
   );
 }
 
@@ -84,9 +282,12 @@ function PaymentForm({ quote, cartLines, items }) {
   const stripe = useStripe();
   const elements = useElements();
   const { clearAll } = useCart();
+  const user = useSelector((state) => state.user.user);
 
-  const [email, setEmail] = useState("");
-  const [billingName, setBillingName] = useState("");
+  const [email, setEmail] = useState(user?.email || "");
+  const [billingName, setBillingName] = useState(
+    [user?.first_name, user?.last_name].filter(Boolean).join(" ")
+  );
   const [address, setAddress] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -137,84 +338,114 @@ function PaymentForm({ quote, cartLines, items }) {
 
   if (paidOrderId) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center">
-        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-green-100 text-2xl text-green-700">✓</div>
-        <h1 className="text-2xl font-bold">Payment successful</h1>
-        <p className="text-gray-600">
-          Thank you. Order #{paidOrderId} is confirmed and a receipt has been sent to {email}.
-        </p>
-        <div className="flex gap-3">
-          <Link to="/orders" className="bg-[#C40D2E] px-6 py-2 text-white">View my orders</Link>
-          <Link to="/catalogue" className="border border-gray-300 px-6 py-2 text-gray-800">Continue shopping</Link>
-        </div>
-      </div>
+      <Notice
+        icon={
+          <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-full bg-black text-white">
+            <svg viewBox="0 0 20 20" fill="currentColor" className="h-6 w-6" aria-hidden="true">
+              <path
+                fillRule="evenodd"
+                d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z"
+                clipRule="evenodd"
+              />
+            </svg>
+          </div>
+        }
+        title="Thank you for your order"
+        actions={
+          <>
+            <Link to="/orders" className={primaryBtn}>View my orders</Link>
+            <Link to="/catalogue" className={secondaryBtn}>Continue shopping</Link>
+          </>
+        }
+      >
+        Order <span className="font-medium text-gray-900">#{paidOrderId}</span> is confirmed. A receipt has
+        been sent to <span className="font-medium text-gray-900">{email}</span>.
+      </Notice>
     );
   }
 
   return (
-    <>
-      <BackButton />
+    <div className="min-h-screen bg-[#f5f5f5]">
+      <TopBar />
 
-      <div className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[92%] max-w-md mx-auto p-4 bg-[#f5f5f5] shadow-md max-h-[92vh] overflow-y-auto">
-        <h1 className="text-2xl font-bold mb-4">Complete Payment</h1>
+      <div className="mx-auto max-w-6xl px-4 py-8 md:px-8 md:py-12">
+        <h1 className="mb-8 text-3xl font-light tracking-tight text-gray-900 md:mb-10 md:text-4xl">Checkout</h1>
 
-        <ul className="mb-3 space-y-1 text-sm text-gray-700">
-          {items.map((item) => (
-            <li key={item.id} className="flex justify-between gap-3">
-              <span className="truncate">
-                {item.quantity > 1 ? `${item.quantity} × ` : ""}
-                {item.title}
-              </span>
-            </li>
-          ))}
-        </ul>
-        <div className="mb-6 space-y-1 border-t border-gray-300 pt-3 text-sm">
-          <p className="flex justify-between"><span>Subtotal</span><span>{formatCurrency(quote.subtotal)}</span></p>
-          <p className="flex justify-between"><span>VAT (20%)</span><span>{formatCurrency(quote.vat)}</span></p>
-          <p className="flex justify-between text-lg font-semibold"><span>Total</span><span>{formatCurrency(quote.total)}</span></p>
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-10">
+          {/* Summary first on mobile, on the right on desktop */}
+          <div className="lg:order-2">
+            <OrderSummary items={items} quote={quote} />
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-6 lg:order-1">
+            <Section step="1" title="Contact">
+              <Field
+                label="Email"
+                type="email"
+                autoComplete="email"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </Section>
+
+            <Section step="2" title="Delivery">
+              <Field
+                label="Full name"
+                type="text"
+                autoComplete="name"
+                placeholder="First and last name"
+                value={billingName}
+                onChange={(e) => setBillingName(e.target.value)}
+                required
+              />
+              <Field
+                label="Shipping address"
+                type="text"
+                autoComplete="street-address"
+                placeholder="Street, city, postcode, country"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                required
+              />
+            </Section>
+
+            <Section step="3" title="Payment">
+              <PaymentElement />
+            </Section>
+
+            {error && (
+              <p role="alert" className="rounded-md border border-[#C40D2E]/20 bg-[#C40D2E]/5 px-4 py-3 text-sm text-[#C40D2E]">
+                {error}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={!stripe || loading}
+              className="inline-flex h-14 w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-[#C40D2E] text-sm font-medium uppercase tracking-[0.15em] text-white transition-colors hover:bg-[#a50b27] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {loading ? (
+                <>
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                  Processing…
+                </>
+              ) : (
+                <>
+                  <LockIcon />
+                  Pay {formatCurrency(quote.total)}
+                </>
+              )}
+            </button>
+
+            <p className="flex items-center justify-center gap-1.5 text-center text-xs text-gray-500">
+              <LockIcon className="h-3 w-3" />
+              Payments are encrypted and processed by Stripe. SEGMA never sees your card number.
+            </p>
+          </form>
         </div>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <input
-            type="email"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="w-full p-2 border rounded"
-            required
-          />
-
-          <input
-            type="text"
-            placeholder="Full name"
-            value={billingName}
-            onChange={(e) => setBillingName(e.target.value)}
-            className="w-full p-2 border rounded"
-            required
-          />
-
-          <input
-            type="text"
-            placeholder="Shipping address"
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-            className="w-full p-2 border rounded"
-            required
-          />
-
-          <PaymentElement />
-
-          {error && <p className="text-red-500">{error}</p>}
-
-          <button
-            type="submit"
-            disabled={!stripe || loading}
-            className="w-full bg-[#C40D2E] text-white p-2 rounded disabled:opacity-50"
-          >
-            {loading ? "Processing..." : `Pay ${formatCurrency(quote.total)}`}
-          </button>
-        </form>
       </div>
-    </>
+    </div>
   );
 }
