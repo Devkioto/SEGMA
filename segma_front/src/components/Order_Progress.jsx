@@ -44,7 +44,7 @@ function Order_Progress({ fulfillment, onSelect, disabled = false }) {
                 {done && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
               </Dot>
               <span
-                className={`mt-2.5 text-[10px] uppercase tracking-[0.18em] ${
+                className={`mt-2.5 text-[9px] uppercase tracking-[0.06em] sm:text-[10px] sm:tracking-[0.18em] ${
                   current ? "font-semibold text-neutral-900" : done ? "text-neutral-600" : "text-neutral-400"
                 }`}
               >

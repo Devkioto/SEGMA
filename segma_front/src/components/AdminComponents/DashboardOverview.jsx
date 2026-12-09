@@ -47,7 +47,7 @@ function Kpi({ title, value, delta, spark, index }) {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay: index * 0.06 }}
-      className={`${card} flex flex-col justify-between p-5`}
+      className={`${card} flex min-w-0 flex-col justify-between p-5`}
     >
       <div>
         <p className={eyebrow}>{title}</p>
@@ -61,8 +61,8 @@ function Kpi({ title, value, delta, spark, index }) {
 
 function Panel({ title, action, children, className = "" }) {
   return (
-    <section className={`${card} p-6 ${className}`}>
-      <div className="mb-6 flex items-center justify-between gap-3">
+    <section className={`${card} min-w-0 p-5 sm:p-6 ${className}`}>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h3 className="text-sm font-medium uppercase tracking-[0.15em] text-neutral-900">{title}</h3>
         {action}
       </div>
@@ -129,7 +129,7 @@ function DashboardOverview() {
             {errorMessage}
           </p>
         ) : (
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
             {[1, 2, 3, 4].map((i) => <div key={i} className={`${card} h-40 animate-pulse`} />)}
             <div className={`${card} h-80 animate-pulse md:col-span-2 xl:col-span-4`} />
           </div>
@@ -148,7 +148,7 @@ function DashboardOverview() {
       {header}
 
       {/* KPI tiles */}
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
         <Kpi
           index={0}
           title={`Revenue · ${rangeLabel}`}
@@ -180,12 +180,12 @@ function DashboardOverview() {
       </div>
 
       {/* Trend + pipeline */}
-      <div className="grid gap-4 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <Panel
           title="Performance"
           className="xl:col-span-2"
           action={
-            <div className="flex items-center gap-1">
+            <div className="flex flex-wrap items-center gap-1">
               {Object.entries(METRICS).map(([key, def]) => (
                 <button
                   key={key}
@@ -249,7 +249,7 @@ function DashboardOverview() {
               { key: "delivered", label: "Delivered", value: pipeline.delivered, color: "#4a0512" },
             ]}
           />
-          <div className="mt-6 flex justify-between border-t border-neutral-100 pt-4 text-xs text-neutral-500">
+          <div className="mt-6 flex flex-wrap justify-between gap-x-4 gap-y-1 border-t border-neutral-100 pt-4 text-xs text-neutral-500">
             <span>Refunded · {pipeline.refunded}</span>
             <span>Awaiting payment (24h) · {pipeline.awaiting_payment}</span>
           </div>
@@ -257,7 +257,7 @@ function DashboardOverview() {
       </div>
 
       {/* Best sellers, inventory, stock */}
-      <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
         <Panel title="Best sellers">
           <BarList
             rows={(stats.top_watches ?? []).map((w) => ({
@@ -307,10 +307,38 @@ function DashboardOverview() {
       </div>
 
       {/* Recent orders + restock */}
-      <div className="grid gap-4 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <Panel title="Recent orders" className="xl:col-span-2">
           {stats.recent_orders?.length ? (
-            <div className="-mx-6 overflow-x-auto">
+            <>
+            {/* Phones: one compact row per order */}
+            <ul className="divide-y divide-neutral-100 sm:hidden">
+              {stats.recent_orders.map((o) => {
+                const state = orderState(o);
+                const first = o.items?.[0];
+                return (
+                  <li key={o.id} className="flex items-center gap-3 py-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center bg-[#f5f5f5]">
+                      {first?.main_img && <img src={first.main_img} alt="" className="h-9 w-9 object-contain" />}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm text-neutral-900">
+                        <span className="font-medium">#{o.id}</span>
+                        <span className="text-neutral-500"> · {o.user?.full_name?.trim() || o.user?.email || "Customer"}</span>
+                      </p>
+                      <p className="mt-0.5 flex items-center gap-2 text-xs text-neutral-400">
+                        {formatOrderDate(o.created_at)}
+                        <span className={`px-1.5 py-px text-[9px] uppercase tracking-[0.12em] ${state.tone}`}>
+                          {state.key === "paid" ? (o.fulfillment_status === "unfulfilled" || !o.fulfillment_status ? "To prepare" : o.fulfillment_status) : state.label}
+                        </span>
+                      </p>
+                    </div>
+                    <span className="shrink-0 text-sm tabular-nums text-neutral-900">{compactMoney(orderTotals(o).total)}</span>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="-mx-6 hidden overflow-x-auto sm:block">
               <table className="w-full min-w-[560px] text-sm">
                 <thead className="text-left text-[10px] uppercase tracking-[0.2em] text-neutral-400">
                   <tr>
@@ -352,6 +380,7 @@ function DashboardOverview() {
                 </tbody>
               </table>
             </div>
+            </>
           ) : (
             <p className="py-10 text-center text-sm text-neutral-400">No orders yet.</p>
           )}

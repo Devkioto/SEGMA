@@ -246,18 +246,18 @@ function AdminOrderCard({ order, busy, onStatus, onCancel }) {
   return (
     <article className={`bg-white ring-1 ring-black/5 transition-opacity ${busy ? "opacity-70" : ""}`}>
       {/* Header */}
-      <header className="flex flex-wrap items-start justify-between gap-4 border-b border-neutral-100 px-6 py-5">
-        <div className="flex items-start gap-4">
+      <header className="flex flex-wrap items-start justify-between gap-3 border-b border-neutral-100 px-4 py-4 sm:gap-4 sm:px-6 sm:py-5">
+        <div className="flex min-w-0 flex-1 items-start gap-3 sm:gap-4">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center bg-neutral-900 text-sm font-light text-white">
             {customerName.charAt(0).toUpperCase()}
           </div>
-          <div>
-            <p className="text-base text-neutral-900">
+          <div className="min-w-0">
+            <p className="text-sm text-neutral-900 sm:text-base">
               <span className="font-medium">Order #{order.id}</span>
               <span className="mx-2 text-neutral-300">·</span>
               <span className="font-light">{customerName}</span>
             </p>
-            <p className="mt-0.5 text-sm text-neutral-500">{order.user?.email ?? order.payment?.email ?? "No email"}</p>
+            <p className="mt-0.5 break-all text-sm text-neutral-500">{order.user?.email ?? order.payment?.email ?? "No email"}</p>
             <p className="mt-1 text-xs text-neutral-400">
               {formatOrderDate(order.created_at)} at {formatOrderTime(order.created_at)}
             </p>
@@ -269,10 +269,10 @@ function AdminOrderCard({ order, busy, onStatus, onCancel }) {
       </header>
 
       {/* Body: items | shipping & totals */}
-      <div className="grid md:grid-cols-[1fr_300px]">
-        <ul className="divide-y divide-neutral-100 px-6">
+      <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_300px]">
+        <ul className="min-w-0 divide-y divide-neutral-100 px-4 sm:px-6">
           {(order.items ?? []).map((item) => (
-            <li key={item.id} className="flex items-center gap-4 py-4">
+            <li key={item.id} className="flex items-center gap-3 py-4 sm:gap-4">
               <div className="shrink-0 bg-[#f5f5f5] p-2">
                 {item.main_img ? (
                   <img src={item.main_img} alt={item.title} className="h-14 w-14 object-contain" />
@@ -281,7 +281,7 @@ function AdminOrderCard({ order, busy, onStatus, onCancel }) {
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-neutral-900">{item.title}</p>
+                <p className="line-clamp-2 text-sm font-medium text-neutral-900 sm:truncate">{item.title}</p>
                 {item.strap && <p className="truncate text-xs text-neutral-500">Strap · {item.strap}</p>}
                 <p className="mt-0.5 text-xs text-neutral-400">Quantity {item.quantity}</p>
               </div>
@@ -290,7 +290,7 @@ function AdminOrderCard({ order, busy, onStatus, onCancel }) {
           ))}
         </ul>
 
-        <aside className="space-y-5 border-t border-neutral-100 bg-[#f5f5f5] px-6 py-5 md:border-l md:border-t-0">
+        <aside className="space-y-5 border-t border-neutral-100 bg-[#f5f5f5] px-4 py-5 sm:px-6 md:border-l md:border-t-0">
           <div>
             <p className="text-[10px] uppercase tracking-[0.25em] text-neutral-400">Ship to</p>
             <p className="mt-2 text-sm leading-relaxed text-neutral-700">
@@ -321,7 +321,7 @@ function AdminOrderCard({ order, busy, onStatus, onCancel }) {
       </div>
 
       {/* Progress + actions */}
-      <footer className="flex flex-col gap-5 border-t border-neutral-100 px-6 py-5 lg:flex-row lg:items-center">
+      <footer className="flex flex-col gap-5 border-t border-neutral-100 px-4 py-5 sm:px-6 lg:flex-row lg:items-center">
         <div className="min-w-0 flex-1">
           {closed ? (
             <p className="text-sm text-neutral-500">
@@ -339,12 +339,12 @@ function AdminOrderCard({ order, busy, onStatus, onCancel }) {
         </div>
 
         {!closed && (
-          <div className="flex shrink-0 items-center justify-end gap-4">
+          <div className="flex shrink-0 items-center justify-between gap-4 sm:justify-end">
             <button
               type="button"
               onClick={onCancel}
               disabled={busy}
-              className="text-xs uppercase tracking-[0.15em] text-neutral-400 underline-offset-4 transition-colors hover:text-[#C40D2E] hover:underline disabled:opacity-40"
+              className="whitespace-nowrap text-[11px] uppercase tracking-[0.1em] text-neutral-400 sm:text-xs sm:tracking-[0.15em] underline-offset-4 transition-colors hover:text-[#C40D2E] hover:underline disabled:opacity-40"
             >
               {state.key === "unpaid" ? "Cancel order" : "Cancel & refund"}
             </button>
@@ -353,7 +353,7 @@ function AdminOrderCard({ order, busy, onStatus, onCancel }) {
                 type="button"
                 onClick={() => onStatus(next.to)}
                 disabled={busy}
-                className="flex h-11 items-center gap-2 bg-[#C40D2E] px-6 text-xs uppercase tracking-[0.15em] text-white transition-colors hover:bg-[#a00a26] disabled:opacity-60"
+                className="flex h-11 items-center gap-2 whitespace-nowrap bg-[#C40D2E] px-4 text-[11px] uppercase tracking-[0.1em] sm:px-6 sm:text-xs sm:tracking-[0.15em] text-white transition-colors hover:bg-[#a00a26] disabled:opacity-60"
               >
                 {busy ? (
                   <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/40 border-t-white" />

@@ -74,7 +74,7 @@ function AdminDashboard() {
             </div>
 
             {/* Header (Overview and Orders draw their own) */}
-            {!["overview", "orders"].includes(activeSection) && (
+            {!["overview", "orders", "catalogueOptions"].includes(activeSection) && (
               <motion.div
                 className="mb-8"
                 initial={{ opacity: 0, y: -20 }}

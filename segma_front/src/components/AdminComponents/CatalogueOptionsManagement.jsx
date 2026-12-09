@@ -19,6 +19,18 @@ const getErrorMessage = (error) =>
   error.message ||
   "Something went wrong.";
 
+const Panel = ({ title, count, loading, children }) => (
+  <article className="min-w-0 space-y-5 bg-white p-5 ring-1 ring-black/5 sm:p-6">
+    <div className="flex items-baseline justify-between gap-3">
+      <h3 className="text-sm font-medium uppercase tracking-[0.15em] text-neutral-900">{title}</h3>
+      {!loading && <span className="text-xs tabular-nums text-neutral-400">{count}</span>}
+    </div>
+    {children}
+  </article>
+);
+
+const Loading = () => <p className="py-6 text-center text-sm text-neutral-400">Loading…</p>;
+
 function CatalogueOptionsManagement() {
   const [categories, setCategories] = useState([]);
   const [materials, setMaterials] = useState([]);
@@ -184,27 +196,35 @@ function CatalogueOptionsManagement() {
     }
   };
 
+  const field =
+    "h-11 w-full min-w-0 border border-neutral-200 bg-white px-3 text-sm text-neutral-800 outline-none transition-colors focus:border-neutral-900";
+  const addButton =
+    "h-11 shrink-0 bg-neutral-900 px-5 text-xs uppercase tracking-[0.15em] text-white transition-colors hover:bg-black disabled:opacity-50";
+  const deleteButton =
+    "shrink-0 text-[11px] uppercase tracking-[0.12em] text-neutral-400 transition-colors hover:text-[#C40D2E]";
+
+
   return (
     <section className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-gray-800">Catalogue options</h2>
-        <p className="mt-1 text-sm text-gray-500">
+        <p className="text-[10px] uppercase tracking-[0.3em] text-[#C40D2E]">Admin</p>
+        <h2 className="mt-1 text-3xl font-light tracking-wide text-neutral-900">Catalogue options</h2>
+        <p className="mt-1 max-w-2xl text-sm text-neutral-500">
           Manage brands, their collections (e.g. Omega → Seamaster) and watch case materials. Options already used by watches are protected from deletion.
         </p>
       </div>
       {errorMessage && (
-        <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+        <p role="alert" className="border-l-2 border-[#C40D2E] bg-white px-4 py-3 text-sm text-[#C40D2E] ring-1 ring-black/5">
           {errorMessage}
         </p>
       )}
       {successMessage && (
-        <p role="status" className="rounded-lg bg-green-50 p-3 text-sm text-green-700">
+        <p role="status" className="border-l-2 border-emerald-600 bg-white px-4 py-3 text-sm text-emerald-700 ring-1 ring-black/5">
           {successMessage}
         </p>
       )}
-      <div className="grid gap-6 xl:grid-cols-2">
-        <article className="space-y-5 rounded-xl bg-white p-6 shadow">
-          <h3 className="text-lg font-semibold text-gray-800">Brands</h3>
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+        <Panel title="Brands" count={brands.length} loading={loading}>
           <form onSubmit={handleCreateBrand} className="flex gap-2">
             <input
               value={brandName}
@@ -212,102 +232,93 @@ function CatalogueOptionsManagement() {
               placeholder="Brand name (e.g. Rolex)"
               maxLength={100}
               required
-              className="min-w-0 flex-1 rounded border border-gray-300 p-3"
+              className={`${field} flex-1`}
             />
-            <button disabled={saving} className="rounded bg-[#C40D2E] px-4 font-semibold text-white disabled:opacity-50">
-              Add
-            </button>
+            <button disabled={saving} className={addButton}>Add</button>
           </form>
-          {loading ? <p className="text-gray-500">Loading...</p> : (
-            <ul className="divide-y">
+          {loading ? <Loading /> : (
+            <ul className="divide-y divide-neutral-100">
               {brands.map((brand) => (
                 <li key={brand.id} className="flex items-center justify-between gap-3 py-3">
                   <div className="min-w-0">
-                    <p className="font-medium">{brand.name}</p>
-                    <p className="truncate text-sm text-gray-500">
+                    <p className="text-sm font-medium text-neutral-900">{brand.name}</p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-neutral-500">
                       {brand.collections?.length
                         ? brand.collections.map((c) => c.name).join(", ")
                         : "No collections yet"}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteBrand(brand)}
-                    className="shrink-0 text-sm font-medium text-red-700 hover:underline"
-                  >
+                  <button type="button" onClick={() => handleDeleteBrand(brand)} className={deleteButton}>
                     Delete
                   </button>
                 </li>
               ))}
-              {brands.length === 0 && <li className="py-3 text-sm text-gray-500">No brands yet.</li>}
+              {brands.length === 0 && <li className="py-3 text-sm text-neutral-400">No brands yet.</li>}
             </ul>
           )}
-        </article>
+        </Panel>
 
-        <article className="space-y-5 rounded-xl bg-white p-6 shadow">
-          <h3 className="text-lg font-semibold text-gray-800">Collections</h3>
-          <form onSubmit={handleCreateCategory} className="flex flex-wrap gap-2">
+        <Panel title="Collections" count={categories.length} loading={loading}>
+          <form onSubmit={handleCreateCategory} className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
             <input
               value={categoryName}
               onChange={(event) => setCategoryName(event.target.value)}
               placeholder="Collection name (e.g. Seamaster)"
               maxLength={255}
               required
-              className="min-w-0 flex-1 rounded border border-gray-300 p-3"
+              className={field}
             />
-            <select
-              value={categoryBrandId}
-              onChange={(event) => setCategoryBrandId(event.target.value)}
-              aria-label="Brand of the new collection"
-              className="rounded border border-gray-300 p-3">
-              <option value="">No brand</option>
-              {brands.map((brand) => (
-                <option key={brand.id} value={brand.id}>{brand.name}</option>
-              ))}
-            </select>
-            <button disabled={saving} className="rounded bg-[#C40D2E] px-4 font-semibold text-white disabled:opacity-50">
-              Add
-            </button>
+            <div className="flex gap-2">
+              <select
+                value={categoryBrandId}
+                onChange={(event) => setCategoryBrandId(event.target.value)}
+                aria-label="Brand of the new collection"
+                className={`${field} flex-1 sm:w-40`}
+              >
+                <option value="">No brand</option>
+                {brands.map((brand) => (
+                  <option key={brand.id} value={brand.id}>{brand.name}</option>
+                ))}
+              </select>
+              <button disabled={saving} className={`${addButton} sm:hidden`}>Add</button>
+            </div>
+            <button disabled={saving} className={`${addButton} hidden sm:block`}>Add</button>
           </form>
-          {loading ? <p className="text-gray-500">Loading...</p> : (
-            <ul className="divide-y">
+          {loading ? <Loading /> : (
+            <ul className="divide-y divide-neutral-100">
               {categories.map((category) => (
-                <li key={category.id} className="flex items-center justify-between gap-3 py-3">
-                  <span className="min-w-0 flex-1 truncate">{category.name}</span>
+                <li key={category.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
+                  <span className="min-w-0 flex-1 basis-full text-sm text-neutral-900 sm:basis-0 sm:truncate">{category.name}</span>
                   <select
                     value={category.brand_id ?? ""}
                     onChange={(event) => handleCollectionBrand(category, event.target.value)}
                     aria-label={`Brand of ${category.name}`}
-                    className="rounded border border-gray-300 px-2 py-1 text-sm">
+                    className="h-9 min-w-0 flex-1 border border-neutral-200 bg-white px-2 text-sm text-neutral-700 outline-none focus:border-neutral-900 sm:w-40 sm:flex-none"
+                  >
                     <option value="">No brand</option>
                     {brands.map((brand) => (
                       <option key={brand.id} value={brand.id}>{brand.name}</option>
                     ))}
                   </select>
-                  <button
-                    type="button"
-                    onClick={() => handleDelete("category", category)}
-                    className="shrink-0 text-sm font-medium text-red-700 hover:underline"
-                  >
+                  <button type="button" onClick={() => handleDelete("category", category)} className={deleteButton}>
                     Delete
                   </button>
                 </li>
               ))}
-              {categories.length === 0 && <li className="py-3 text-sm text-gray-500">No collections yet.</li>}
+              {categories.length === 0 && <li className="py-3 text-sm text-neutral-400">No collections yet.</li>}
             </ul>
           )}
-        </article>
+        </Panel>
 
-        <article className="space-y-5 rounded-xl bg-white p-6 shadow">
-          <h3 className="text-lg font-semibold text-gray-800">Case materials</h3>
-          <form onSubmit={handleCreateMaterial} className="space-y-3">
+        <Panel title="Case materials" count={materials.length} loading={loading}>
+          <form onSubmit={handleCreateMaterial} className="space-y-2">
             <input
               value={materialName}
               onChange={(event) => setMaterialName(event.target.value)}
               placeholder="Material name"
               maxLength={255}
               required
-              className="w-full rounded border border-gray-300 p-3"
+              className={field}
             />
             <textarea
               value={materialDescription}
@@ -316,45 +327,41 @@ function CatalogueOptionsManagement() {
               maxLength={5000}
               required
               rows={3}
-              className="w-full rounded border border-gray-300 p-3"
+              className={`${field} h-auto py-2.5`}
             />
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp,image/gif"
-              onChange={(event) => setMaterialImage(event.target.files?.[0] ?? null)}
-              required
-              className="w-full rounded border border-gray-300 p-3"
-            />
-            <button disabled={saving} className="rounded bg-[#C40D2E] px-4 py-3 font-semibold text-white disabled:opacity-50">
-              Add case material
-            </button>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                onChange={(event) => setMaterialImage(event.target.files?.[0] ?? null)}
+                required
+                className="min-w-0 flex-1 border border-dashed border-neutral-300 bg-[#fafafa] px-3 py-2.5 text-xs text-neutral-600 file:mr-3 file:border-0 file:bg-neutral-200 file:px-3 file:py-1.5 file:text-xs file:text-neutral-800"
+              />
+              <button disabled={saving} className={addButton}>Add material</button>
+            </div>
           </form>
-          {loading ? <p className="text-gray-500">Loading...</p> : (
-            <ul className="divide-y">
+          {loading ? <Loading /> : (
+            <ul className="divide-y divide-neutral-100">
               {materials.map((material) => (
                 <li key={material.id} className="flex items-center justify-between gap-3 py-3">
                   <div className="flex min-w-0 items-center gap-3">
                     {material.image_path && (
-                      <img src={material.image_path} alt="" className="h-12 w-12 rounded object-cover" />
+                      <img src={material.image_path} alt="" className="h-12 w-12 shrink-0 bg-[#f5f5f5] object-cover" />
                     )}
                     <div className="min-w-0">
-                      <p className="font-medium">{material.material}</p>
-                      <p className="truncate text-sm text-gray-500">{material.description}</p>
+                      <p className="text-sm font-medium text-neutral-900">{material.material}</p>
+                      <p className="line-clamp-2 text-xs leading-relaxed text-neutral-500">{material.description}</p>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => handleDelete("material", material)}
-                    className="shrink-0 text-sm font-medium text-red-700 hover:underline"
-                  >
+                  <button type="button" onClick={() => handleDelete("material", material)} className={deleteButton}>
                     Delete
                   </button>
                 </li>
               ))}
-              {materials.length === 0 && <li className="py-3 text-sm text-gray-500">No case materials yet.</li>}
+              {materials.length === 0 && <li className="py-3 text-sm text-neutral-400">No case materials yet.</li>}
             </ul>
           )}
-        </article>
+        </Panel>
       </div>
     </section>
   );
