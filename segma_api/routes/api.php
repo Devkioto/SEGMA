@@ -8,6 +8,7 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\WatchController;
+use App\Http\Controllers\WatchRatingController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AIController;
@@ -66,6 +67,7 @@ Route::middleware(['auth:sanctum'])->get(
 
 Route::get('/watches', [WatchController::class, 'index']);
 Route::get('/watches/{id}', [WatchController::class, 'show']);
+Route::get('/watches/{id}/ratings', [WatchRatingController::class, 'index'])->whereNumber('id');
 Route::get('/ask/status', [AIController::class, 'status']);
 Route::post('/ask', [AIController::class, 'ask'])->middleware('throttle:30,1');
 Route::post('/cart/verify', [CartController::class, 'verify']);
@@ -82,6 +84,8 @@ Route::post('/stripe/webhook', [PaymentController::class, 'handleWebhook']);
 
 Route::group(['middleware' => ['auth:sanctum']], function () {
     Route::post('auctions/{id}/bid', [AuctionController::class, 'bid']);
+    // Only verified buyers of the watch (checked in the controller)
+    Route::post('/watches/{id}/ratings', [WatchRatingController::class, 'store'])->whereNumber('id')->middleware('throttle:10,1');
     Route::get('identity-verification', [IdentityVerificationController::class, 'mine']);
     Route::post('identity-verification', [IdentityVerificationController::class, 'store'])->middleware('throttle:5,60');
     Route::get('auctions/{id}', [AuctionController::class, 'show']);

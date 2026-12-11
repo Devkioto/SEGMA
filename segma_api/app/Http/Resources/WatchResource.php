@@ -54,7 +54,16 @@ class WatchResource extends JsonResource
             'gender' => $this->gender,
             'size' => $this->size,
             'quantity' => $this->quantity ?? 1,
-            'in_auction'=> $this->auctions ? true : false,
+            'in_auction' => (bool) $this->activeAuction(),
+            // The auction this watch is in right now (shown on the site, not ended), if any
+            'auction' => ($a = $this->activeAuction()) ? [
+                'id' => $a->id,
+                'stream_status' => $a->stream_status,
+                'current_bid' => $a->current_bid,
+                'starting_bid' => $a->starting_bid,
+                'start_at' => $a->start_at,
+                'ends_at' => $a->ends_at,
+            ] : null,
             'is_exclusive' => (bool) $this->is_exclusive,
             'is_new_arrival' => (bool) $this->is_new_arrival,
             // Luxury-listing details
@@ -89,5 +98,22 @@ class WatchResource extends JsonResource
             'selected_strap' => $this->when(isset($this->selected_strap), fn () => $this->selected_strap),
 
         ];
+    }
+
+    private $activeAuctionCache = false;
+
+    /** A visible auction for this watch that hasn't ended yet */
+    private function activeAuction()
+    {
+        if ($this->activeAuctionCache === false) {
+            $this->activeAuctionCache = collect($this->auctions)
+                ->filter(fn ($a) => $a->verified
+                    && $a->stream_status !== 'ended'
+                    && (!$a->ends_at || now()->lt($a->ends_at)))
+                ->sortBy('start_at')
+                ->first();
+        }
+
+        return $this->activeAuctionCache;
     }
 }
