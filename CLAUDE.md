@@ -102,6 +102,11 @@ The site is **live** at <https://segma.duckdns.org> with real users. The repo ha
 
 ## Recent work (keep this short, newest first)
 
+- **2026-12-11**:
+  - Watch page: `ImageLightbox` full-screen zoom; long-form sections in `WatchSections.jsx` (auction banner, key numbers, story, gallery, specs, what's included, reviews, you may also like, recently viewed, sticky cart bar).
+  - Verified-buyer ratings: `watch_ratings` table, `WatchRatingController` (GET public, POST only with a paid, non-cancelled order for that watch), tests in `WatchRatingTest`.
+  - `WatchResource` now exposes the real active `auction` (`in_auction` was always true).
+  - Tests: no `.env.testing` exists, so run them with `DB_CONNECTION=sqlite DB_DATABASE=:memory:` or they wipe the local DB.
 - **2026-12-09**:
   - Payment page redesigned (two-column checkout, styled Stripe form, prefilled email/name); custom cursor turned off on `/payment`.
   - Watch details: photo and strap strips use `ScrollStrip` (no scrollbar, edge fades, hover arrows).

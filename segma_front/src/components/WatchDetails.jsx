@@ -1,15 +1,11 @@
-import React, { useEffect, useLayoutEffect, useState, useRef } from "react";
-import { useParams, useLocation, Link, useNavigate } from "react-router-dom";
+import React, { useCallback, useEffect, useLayoutEffect, useState, useRef } from "react";
+import { useParams, useLocation, Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faCheck,
-  faStar,
-  faStarHalfStroke,
   faHeart as faSolidHeart,
 } from "@fortawesome/free-solid-svg-icons";
 import { motion, AnimatePresence } from "framer-motion";
-import { gsap } from "gsap";
-import AccordionItem from "./AccordionItem";
 import Layout from "../components/Layout";
 import PageMeta from "./PageMeta";
 import KeyMaterials from "./KeyMaterials";
@@ -24,11 +20,26 @@ import Loading from "./Loading";
 import { showToast } from "../utils/toast";
 import { StrapThumb, WatchOnStrap, canAssemble } from "./StrapVisual";
 import ScrollStrip from "./ScrollStrip";
+import ImageLightbox from "./ImageLightbox";
+import {
+  AuctionBanner,
+  IncludedSection,
+  KeyNumbers,
+  PhotoMosaic,
+  RatingSummary,
+  RatingsSection,
+  SpecsSection,
+  StickyCartBar,
+  StorySection,
+  WatchRow,
+  swissMade,
+  useWatchRatings,
+} from "./WatchSections";
+import { useRecentlyViewed } from "../hooks/useRecentlyViewed";
 import {
   boxPapersLabel,
   conditionLabel,
   dialColorName,
-  featureLabel,
   movementLabel,
   strapClaspLabel,
   strapMaterialLabel,
@@ -52,47 +63,10 @@ const preloadImage = (url) => {
   });
 };
 
-// Helper function to render star ratings
-const renderStars = (rating) => {
-  const fullStars = Math.floor(rating);
-  const hasHalfStar = rating % 1 >= 0.5;
-  const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
-
-  const stars = [];
-
-  for (let i = 0; i < fullStars; i++) {
-    stars.push(
-      <span key={`full-${i}`} className="text-yellow-500">
-        <FontAwesomeIcon icon={faStar} />
-      </span>
-    );
-  }
-
-  if (hasHalfStar) {
-    stars.push(
-      <span key="half" className="text-yellow-500">
-        <FontAwesomeIcon icon={faStarHalfStroke} />
-      </span>
-    );
-  }
-
-  for (let i = 0; i < emptyStars; i++) {
-    stars.push(
-      <span key={`empty-${i}`} className="text-gray-400">
-        <FontAwesomeIcon icon={faStar} />
-      </span>
-    );
-  }
-
-  return stars;
-};
-
 function WatchDetails() {
-  const navigate = useNavigate();
   const { id } = useParams();
   const { state } = useLocation();
-  const { watch: storedWatch, error, watchFetched } = useWatch();
-  const { watches } = useWatch();
+  const { watch: storedWatch, error, watchFetched, watches, allWatchesFetched } = useWatch();
   const watch = String(storedWatch?.id) === String(id) ? storedWatch : null;
 
   // Specifications: readable labels, empty values hidden
@@ -113,10 +87,8 @@ function WatchDetails() {
   const [transitionTarget, setTransitionTarget] = useState(null);
   const [mainImageLoaded, setMainImageLoaded] = useState(false);
   const [additionalImagesLoaded, setAdditionalImagesLoaded] = useState(0);
-  const [zoomedImage, setZoomedImage] = useState(null);
-  const [isZoomed, setIsZoomed] = useState(false);
-  const zoomContainerRef = useRef(null);
-  const zoomImageRef = useRef(null);
+  // Full-screen photo viewer: the photos it shows and which one is open (null = closed)
+  const [lightbox, setLightbox] = useState({ images: [], index: null });
   const mainImageContainerRef = useRef(null);
   const mainImageRef = useRef(null);
   const measuredForRef = useRef(null);
@@ -266,62 +238,54 @@ function WatchDetails() {
     setShowAnimatedImage(false);
   };
 
+  // Open the photo viewer on the clicked photo; arrows browse the watch's photos
   const handleImageClick = (imgSrc) => {
-    setZoomedImage(imgSrc);
-    setIsZoomed(true);
-    
-    // Store original position and size
-    const clickedImg = document.querySelector(`img[src="${imgSrc}"]`);
-    const rect = clickedImg.getBoundingClientRect();
-    
-    // Create zoom overlay
-    const zoomOverlay = document.createElement('div');
-    zoomOverlay.className = 'fixed inset-0 bg-white z-50 flex items-center justify-center';
-    zoomOverlay.id = 'zoom-overlay';
-    document.body.appendChild(zoomOverlay);
-    
-    // Create zoom image
-    const zoomImg = document.createElement('img');
-    zoomImg.src = imgSrc;
-    zoomImg.className = 'max-h-screen max-w-screen object-contain cursor-zoom-out';
-    zoomImg.style.position = 'absolute';
-    zoomImg.style.top = `${rect.top}px`;
-    zoomImg.style.left = `${rect.left}px`;
-    zoomImg.style.width = `${rect.width}px`;
-    zoomImg.style.height = 'auto';
-    zoomOverlay.appendChild(zoomImg);
-    zoomImg.style.cursor = 'zoom-out';
-    
-    // Animate to full screen
-    gsap.to(zoomImg, {
-      top: '50%',
-      left: '50%',
-      x: '-50%',
-      y: '-50%',
-      width: '80vw',
-      height: '80vh',
-      duration: 1.5,
-      ease: 'power2.out'
-    });
-    
-    // Add click handler to close
-    zoomOverlay.onclick = () => {
-      gsap.to(zoomImg, {
-        top: rect.top,
-        left: rect.left,
-        x: 0,
-        y: 0,
-        width: rect.width,
-        height: rect.height,
-        duration: 0.7,
-        ease: 'power2.in',
-        onComplete: () => {
-          document.body.removeChild(zoomOverlay);
-          setIsZoomed(false);
-        }
-      });
-    };
+    const gallery = [watch?.main_img, ...(watch?.watch_images || [])].filter(Boolean);
+    const images = gallery.includes(imgSrc) ? gallery : [imgSrc];
+    setLightbox({ images, index: images.indexOf(imgSrc) });
   };
+  const closeLightbox = useCallback(() => setLightbox((lb) => ({ ...lb, index: null })), []);
+
+  // Ratings from verified buyers
+  const { data: ratings, reload: reloadRatings } = useWatchRatings(watch?.id);
+
+  // Recently viewed: remember this watch, show the others
+  const { recentlyViewed, track } = useRecentlyViewed(id);
+  useEffect(() => {
+    if (watch?.id) track(watch);
+  }, [watch?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // "You may also like" needs the full list: load it if the visitor came straight here
+  useEffect(() => {
+    if (!watches?.all?.length) allWatchesFetched();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const related = (() => {
+    if (!watch || !watches?.all?.length) return [];
+    const others = watches.all.filter((w) => w.id !== watch.id);
+    const catIds = new Set((watch.categories || []).map((c) => c.id));
+    const sameCollection = others.filter((w) => w.categories?.some((c) => catIds.has(c.id)));
+    const sameBrand = others.filter((w) => w.brand && w.brand === watch.brand && !sameCollection.includes(w));
+    const rest = others.filter((w) => !sameCollection.includes(w) && !sameBrand.includes(w));
+    return [...sameCollection, ...sameBrand, ...rest].slice(0, 4);
+  })();
+
+  // Sticky add-to-cart bar: shown once the main button has scrolled out of view
+  const addButtonRef = useRef(null);
+  const [showStickyBar, setShowStickyBar] = useState(false);
+  useEffect(() => {
+    const el = addButtonRef.current;
+    if (!el) return undefined;
+    const io = new IntersectionObserver(([entry]) => {
+      setShowStickyBar(!entry.isIntersecting && entry.boundingClientRect.top < 0);
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [watch?.id]);
+  const setLightboxIndex = useCallback(
+    (update) => setLightbox((lb) => ({ ...lb, index: typeof update === "function" ? update(lb.index) : update })),
+    []
+  );
 
   if (error && !watch)
     return (
@@ -644,15 +608,14 @@ function WatchDetails() {
                 )}
               </div>
             )}
-            {watch?.review ? (
-              <div className="mt-2 flex items-center gap-2 text-[13px]">
-                <span className="flex gap-0.5">{renderStars(watch.review)}</span>
-                <span className="text-[#6B7280]">{watch.review} / 5</span>
-              </div>
-            ) : null}
+            {/* Average rating from verified buyers */}
+            <div>
+              <RatingSummary data={ratings} />
+            </div>
 
             {/* "Add to Cart" Button */}
             <motion.button
+              ref={addButtonRef}
               initial={{ y: 20, scale: 0.8 }}
               animate={{ y: 0, scale: 1 }}
               exit={{ y: 20, scale: 0.8 }}
@@ -681,7 +644,7 @@ function WatchDetails() {
                   <span className="w-7 h-7 flex-shrink-0 rounded-full bg-gray-100 flex items-center justify-center">
                     <FontAwesomeIcon icon={faCheck} className="text-[#C40D2E] text-xs" />
                   </span>
-                  Made in {watch.made_in}
+                  {swissMade(watch.made_in)}
                 </div>
               )}
               {watch?.movement_type && (
@@ -707,43 +670,20 @@ function WatchDetails() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.3 }}
-              className="mx-auto mt-5">
-              <AccordionItem
-                title="Description"
-                content={watch?.description}
-                iconClass="plus-icon"
-              />
-              <AccordionItem
-                title="Case Material"
-                content={watch?.case_materials?.map((item) => String(item.material).replace(/TM(?=\s|$)/g, "™"))}
-                iconClass="plus-icon"
-              />
-              {specRows.length > 0 && (
-                <AccordionItem
-                  title="Specifications"
-                  content={
-                    <dl className="divide-y divide-gray-100">
-                      {specRows.map(([label, value]) => (
-                        <div key={label} className="flex justify-between gap-4 py-2 text-sm">
-                          <dt className="text-[#6B7280]">{label}</dt>
-                          <dd className="text-right font-medium text-gray-900">{value}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  }
-                  iconClass="plus-icon"
-                />
-              )}
-              {Array.isArray(watch?.features) && watch.features.filter(Boolean).length > 0 && (
-                <AccordionItem
-                  title="Features"
-                  className="flex flex-row flex-wrap gap-3"
-                  content={watch.features.filter(Boolean).map((value) => (
-                    <p className="bg-gray-200 text-black font-medium px-4 py-2 rounded-[15px]" key={value}>{featureLabel(value)}</p>
-                  ))}
-                  iconClass="plus-icon"
-                />
-              )}
+              className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-xs uppercase tracking-[0.2em]">
+              {/* Jump to the full sections further down */}
+              {[
+                watch?.description && ["#story", "The story"],
+                specRows.length > 0 && ["#specifications", "Specifications"],
+                ["#reviews", ratings?.count ? `Reviews (${ratings.count})` : "Reviews"],
+              ]
+                .filter(Boolean)
+                .map(([href, label]) => (
+                  <a key={href} href={href} className="group inline-flex items-center gap-1.5 py-1 text-gray-500 transition-colors hover:text-[#C40D2E]">
+                    {label}
+                    <span aria-hidden="true" className="transition-transform group-hover:translate-y-0.5">↓</span>
+                  </a>
+                ))}
             </motion.div>
           </motion.div>
           </div>
@@ -827,7 +767,18 @@ function WatchDetails() {
         </AnimatePresence>
 
         {/* Additional Sections */}
-        {!showAnimatedImage && watch?.case_materials && (
+        {watch && !showAnimatedImage && (
+          <>
+            <div className="mt-6 md:mt-10">
+              <AuctionBanner auction={watch.auction} />
+            </div>
+            <KeyNumbers watch={watch} />
+            <StorySection watch={watch} onOpenImage={handleImageClick} />
+            <PhotoMosaic watch={watch} onOpenImage={handleImageClick} />
+            <SpecsSection watch={watch} specRows={specRows} />
+          </>
+        )}
+        {!showAnimatedImage && watch?.case_materials?.length > 0 && (
           <KeyMaterials caseMaterial={watch.case_materials} />
         )}
         {videoSrc && videoSrc.length !== 0 && (
@@ -849,85 +800,27 @@ function WatchDetails() {
           </motion.div>
         )}
 
-        {/* Similar Watches Section */}
-        {watch?.categories && watch.categories.length > 0 && watches?.all?.filter((w) => w.id !== watch.id && w.categories?.some((cat) => watch.categories.some((wc) => wc.id === cat.id))).length > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="w-full my-20 px-4 md:px-10">
-            <div className="max-w-7xl mx-auto">
-              <motion.h2
-                className="text-2xl md:text-3xl font-bold mb-2"
-                initial={{ opacity: 0 }}
-                whileInView={{ opacity: 1 }}
-                transition={{ duration: 0.6 }}>
-                Similar Timepieces
-              </motion.h2>
-              <motion.p
-                className="text-sm md:text-base text-gray-600 mb-8 md:mb-10"
-                initial={{ opacity: 0 }}
-                whileInView={{ opacity: 1 }}
-                transition={{ duration: 0.6, delay: 0.1 }}>
-                Other watches from {watch.categories[0]?.name || 'this collection'}
-              </motion.p>
-
-              <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6 lg:gap-8">
-                {watches?.all
-                  ?.filter(
-                    (w) =>
-                      w.id !== watch.id &&
-                      w.categories?.some((cat) =>
-                        watch.categories.some((wc) => wc.id === cat.id)
-                      )
-                  )
-                  ?.slice(0, 8)
-                  ?.map((similarWatch, index) => (
-                    <motion.div
-                      key={similarWatch.id}
-                      className="cursor-pointer h-auto group"
-                      initial={{ opacity: 0, y: 20 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, amount: 0.3 }}
-                      transition={{ duration: 0.5, delay: index * 0.1 }}
-                      onClick={(e) => {
-                        const img = e.currentTarget.querySelector('img');
-                        const rect = img.getBoundingClientRect();
-                        navigate(`/details/${similarWatch.id}`, {
-                          state: {
-                            rect: {
-                              top: rect.top,
-                              left: rect.left,
-                              width: rect.width,
-                              height: rect.height,
-                            },
-                            src: similarWatch.main_img,
-                            name: similarWatch.title,
-                            price: similarWatch.price
-                          }
-                        });
-                      }}>
-                      <div className="relative overflow-hidden rounded-lg bg-[#f5f5f5] flex items-center justify-center mb-3 aspect-square md:mb-4">
-                        <img
-                          src={similarWatch.main_img}
-                          alt={similarWatch.title}
-                          className="max-w-[90%] max-h-[90%] object-contain transition duration-300 ease-in-out group-hover:scale-110"
-                          loading="lazy"
-                        />
-                      </div>
-                      <h3 className="font-semibold text-gray-800 text-sm md:text-base truncate group-hover:text-[#C40D2E] transition duration-300 line-clamp-2">
-                        {similarWatch.title}
-                      </h3>
-                      <p className="text-[#C40D2E] font-bold text-sm md:text-lg mt-2">
-                        {formatCurrency(similarWatch.price)}
-                      </p>
-                    </motion.div>
-                  ))}
-              </div>
-            </div>
-          </motion.div>
+        {watch && !showAnimatedImage && (
+          <>
+            <IncludedSection watch={watch} />
+            <RatingsSection watchId={watch.id} data={ratings} reload={reloadRatings} />
+            <WatchRow eyebrow="Discover more" title="You may also like" items={related} />
+            <WatchRow eyebrow="Your history" title="Recently viewed" items={recentlyViewed} />
+            {/* Room for the sticky add-to-cart bar */}
+            <div className="h-20" />
+          </>
         )}
       </motion.div>
+
+      {watch && <StickyCartBar watch={watch} visible={showStickyBar} onAdd={handleAddToCart} />}
+
+      <ImageLightbox
+        images={lightbox.images}
+        index={lightbox.index}
+        onIndexChange={setLightboxIndex}
+        onClose={closeLightbox}
+        alt={watch?.title || "Watch photo"}
+      />
     </Layout>
   );
 }
