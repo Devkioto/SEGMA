@@ -107,6 +107,8 @@ The site is **live** at <https://segma.duckdns.org> with real users. The repo ha
   - Verified-buyer ratings: `watch_ratings` table, `WatchRatingController` (GET public, POST only with a paid, non-cancelled order for that watch), tests in `WatchRatingTest`.
   - `WatchResource` now exposes the real active `auction` (`in_auction` was always true).
   - `KeyMaterials` redesign: wide dark card (material photos are 1600×700 banners, subject on the left), numbered index that auto-advances every 7s, "TM" shown as ™.
+  - `WatchFilm`: the watch video as a dark "The film" section with custom controls (plays muted on screen, pauses off screen).
+  - Watch-colour circle in `WatchDetails`: a quarter disc clipped just under the nav, top-right, only from 1400px wide.
   - Tests: no `.env.testing` exists, so run them with `DB_CONNECTION=sqlite DB_DATABASE=:memory:` or they wipe the local DB.
 - **2026-12-09**:
   - Payment page redesigned (two-column checkout, styled Stripe form, prefilled email/name); custom cursor turned off on `/payment`.

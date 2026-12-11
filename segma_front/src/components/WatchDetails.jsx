@@ -9,6 +9,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Layout from "../components/Layout";
 import PageMeta from "./PageMeta";
 import KeyMaterials from "./KeyMaterials";
+import WatchFilm from "./WatchFilm";
 import { useWatch } from "../hooks/useWatch";
 import "./WatchDetails.css";
 import { formatCurrency } from "../utils/cartUtils";
@@ -368,13 +369,26 @@ function WatchDetails() {
         transition={{ duration: 0.4 }}>
 
         <div className="relative overflow-x-clip">
-          <motion.div
-            className="absolute -top-40 -right-40 w-[500px] h-[500px] rounded-full opacity-60 hidden md:block pointer-events-none"
-            style={{ backgroundColor: watch?.color }}
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ duration: 1, ease: "easeInOut" }}
-          />
+          {/* The watch's colour: a quarter disc in the top-right corner with a
+              thin bezel ring around it. The box starts just under the nav bar
+              (which ends 12px into this container) and clips the disc there and
+              at the right edge, so only the quarter on the page shows. */}
+          <div className="pointer-events-none absolute right-0 top-6 hidden h-[230px] w-[230px] overflow-hidden min-[1400px]:block" aria-hidden="true">
+            <motion.div
+              className="absolute -right-[170px] -top-[170px] h-[340px] w-[340px] rounded-full opacity-80"
+              style={{ backgroundColor: watch?.color }}
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
+            />
+            <motion.div
+              className="absolute -right-[220px] -top-[220px] h-[440px] w-[440px] rounded-full border opacity-30"
+              style={{ borderColor: watch?.color }}
+              initial={{ scale: 0.6, opacity: 0 }}
+              animate={{ scale: 1, opacity: 0.3 }}
+              transition={{ duration: 1.4, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            />
+          </div>
 
           <div className="relative max-w-7xl mx-auto px-4 md:px-8 py-6 md:py-12 grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-14">
           {/* Left Column - Image Gallery */}
@@ -781,23 +795,8 @@ function WatchDetails() {
         {!showAnimatedImage && watch?.case_materials?.length > 0 && (
           <KeyMaterials caseMaterial={watch.case_materials} />
         )}
-        {videoSrc && videoSrc.length !== 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="w-full max-w-5xl mx-auto my-10 md:my-16 px-4">
-            <video
-              controls
-              className="w-full aspect-video object-cover rounded-xl md:rounded-2xl bg-black shadow-lg"
-              autoPlay
-              loop
-              muted
-              playsInline
-              preload="auto">
-              <source src={videoSrc} />
-            </video>
-          </motion.div>
+        {!showAnimatedImage && videoSrc && videoSrc.length !== 0 && (
+          <WatchFilm src={videoSrc} title={watch?.title} joined={watch?.case_materials?.length > 0} />
         )}
 
         {watch && !showAnimatedImage && (
