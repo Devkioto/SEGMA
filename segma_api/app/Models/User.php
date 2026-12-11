@@ -25,6 +25,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'title',
         'birth_date',
         'country_region',
+        'phone',
         'language',
         'email',
         'password',
@@ -76,7 +77,9 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function getProfileImgUrlAttribute()
     {
-        if ($this->google_id || $this->facebook_id) {
+        // A full URL is the Google/Facebook photo; anything else is an upload
+        // (social users can upload their own photo too)
+        if (str_starts_with((string) $this->profile_img, 'http')) {
             $url = $this->profile_img;
             // Request larger Gmail/Google profile image (default is 96px; 400px looks better in UI)
             if ($url && $this->google_id && str_contains((string) $url, 'googleusercontent.com')) {

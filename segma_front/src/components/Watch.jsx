@@ -184,6 +184,13 @@ function Watch({ WatchList, title, subtitle, revealImagesSequentially = false, m
               <p className="text-gray-500 text-sm text-center">
                 {formatCurrency(item.price)}
               </p>
+              {item.seller?.type === "member" && (
+                <p className="mt-1.5 text-center">
+                  <span className="inline-block rounded-full border border-neutral-300 px-2.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.18em] text-neutral-500">
+                    Private seller
+                  </span>
+                </p>
+              )}
             </div>
           </motion.div>
         );

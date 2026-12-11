@@ -42,14 +42,43 @@ class Watch extends Model
         'limited_edition',
         'retail_price',
         'status',
-        'head_img', // watch without strap (transparent PNG)
+        'head_img',
+        // Member listings (NULL = sold by SEGMA)
+        'seller_id',
+        'listing_status',
+        'listing_note',
+        'listing_reviewed_at',
+        'payout_amount',
+        'payout_status',
+        'paid_out_at', // watch without strap (transparent PNG)
     ];
 
     protected $casts = [
         'is_exclusive' => 'boolean',
         'is_new_arrival' => 'boolean',
         'production_year' => 'integer',
+        'listing_reviewed_at' => 'datetime',
+        'paid_out_at' => 'datetime',
     ];
+
+    /** The member selling this watch (null = sold by SEGMA). */
+    public function seller()
+    {
+        return $this->belongsTo(User::class, 'seller_id');
+    }
+
+    /** True for a watch a member listed (even if their account is gone). */
+    public function isMemberListing(): bool
+    {
+        return $this->listing_status !== null;
+    }
+
+    /** What the member receives when it sells: price minus SEGMA's commission. */
+    public static function payoutFor(float $price): float
+    {
+        $commission = (float) config('services.marketplace.commission_percent', 10);
+        return round($price * (1 - $commission / 100), 2);
+    }
 
     protected $appends = ['main_img_url'];
 

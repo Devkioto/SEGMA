@@ -80,6 +80,19 @@ class TelegramNotifier
         });
     }
 
+    /** "Member listed a watch" alert: something for the admins to review. */
+    public function listingSubmitted(\App\Models\Watch $watch, User $seller): void
+    {
+        $this->safely('listing', $watch->id, fn () => [
+            '⌚ <b>New watch to review</b>',
+            '',
+            $this->e($watch->title) . ' · $' . number_format((float) $watch->price, 2),
+            'Seller: ' . $this->e($this->fullName($seller)) . ' · ' . $this->e($seller->email),
+            '',
+            'Review it: Dashboard → Member listings.',
+        ]);
+    }
+
     /** "Auction won" alert, sent once when an auction with a winner is finalized. */
     public function auctionWon(Auction $auction): void
     {

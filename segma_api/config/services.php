@@ -62,4 +62,10 @@ return [
         'model' => env('OLLAMA_MODEL', 'qwen3:8b'),
     ],
 
+    // Members selling their own watches through SEGMA
+    'marketplace' => [
+        'commission_percent' => (float) env('MARKETPLACE_COMMISSION_PERCENT', 10),
+        'max_photos' => 8,
+    ],
+
 ];

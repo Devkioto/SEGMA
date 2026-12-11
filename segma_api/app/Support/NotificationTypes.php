@@ -78,6 +78,19 @@ final class NotificationTypes
             'essential' => true,
             'admin_only' => true,
         ],
+        'listing_update' => [
+            'label' => 'My watches for sale',
+            'description' => 'Your listing is approved, needs changes or is sold.',
+            'group' => 'Orders & account',
+            'essential' => true,
+        ],
+        'listing_submitted' => [
+            'label' => 'Member listings to review (admin)',
+            'description' => 'A member listed a watch for sale.',
+            'group' => 'Orders & account',
+            'essential' => true,
+            'admin_only' => true,
+        ],
         'pro_activated' => [
             'label' => 'Membership & billing',
             'description' => 'Changes to your SEGMA Pro membership.',

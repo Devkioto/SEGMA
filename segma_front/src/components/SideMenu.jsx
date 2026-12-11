@@ -6,6 +6,7 @@ import {
   faTimes,
   faHouse,
   faClock,
+  faTag,
   faGavel,
   faUsers,
   faCircleInfo,
@@ -30,6 +31,7 @@ import { getBrands } from "../services/BrandApi";
 const EXPLORE = [
   { label: "Home", to: "/", icon: faHouse },
   { label: "Catalogue", to: "/catalogue", icon: faClock },
+  { label: "From our members", to: "/catalogue?seller=members", icon: faTag },
   { label: "Auctions", to: "/auctions", icon: faGavel, live: true },
   { label: "Community", to: "/community", icon: faUsers },
   { label: "About Us", to: "/about_us", icon: faCircleInfo },

@@ -87,6 +87,15 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     // Only verified buyers of the watch (checked in the controller)
     Route::post('/watches/{id}/ratings', [WatchRatingController::class, 'store'])->whereNumber('id')->middleware('throttle:10,1');
     Route::get('identity-verification', [IdentityVerificationController::class, 'mine']);
+    // Members selling their own watches (identity check required to create)
+    Route::get('/my/listings', [\App\Http\Controllers\MemberListingController::class, 'mine']);
+    Route::post('/my/listings', [\App\Http\Controllers\MemberListingController::class, 'store'])->middleware('throttle:10,60');
+    Route::patch('/my/listings/{id}/price', [\App\Http\Controllers\MemberListingController::class, 'updatePrice'])->whereNumber('id')->middleware('throttle:20,1');
+    Route::post('/my/listings/{id}/withdraw', [\App\Http\Controllers\MemberListingController::class, 'withdraw'])->whereNumber('id');
+    // The user's own account
+    Route::patch('/user/profile', [\App\Http\Controllers\AccountController::class, 'update'])->middleware('throttle:20,1');
+    Route::post('/user/avatar', [\App\Http\Controllers\AccountController::class, 'updateAvatar'])->middleware('throttle:10,1');
+    Route::put('/user/password', [\App\Http\Controllers\AccountController::class, 'updatePassword'])->middleware('throttle:6,1');
     Route::post('identity-verification', [IdentityVerificationController::class, 'store'])->middleware('throttle:5,60');
     Route::get('auctions/{id}', [AuctionController::class, 'show']);
     Route::get('/auctions/{auction}/messages', [MessageController::class, 'index']);
@@ -131,6 +140,9 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::get('admin/auctions/{id}/bids', [AuctionController::class, 'adminBids']);
         Route::post('admin/auctions/{id}/bids/{bid}/cancel', [AuctionController::class, 'cancelBid']);
         Route::patch('admin/users/{user}/bidding-limit', [UserController::class, 'setBiddingLimit']);
+        Route::get('admin/listings', [\App\Http\Controllers\MemberListingController::class, 'adminIndex']);
+        Route::patch('admin/listings/{id}', [\App\Http\Controllers\MemberListingController::class, 'review'])->whereNumber('id');
+        Route::post('admin/listings/{id}/paid-out', [\App\Http\Controllers\MemberListingController::class, 'markPaidOut'])->whereNumber('id');
         Route::get('admin/identity-verifications', [IdentityVerificationController::class, 'adminIndex']);
         Route::get('admin/identity-verifications/{verification}', [IdentityVerificationController::class, 'adminShow']);
         Route::get('admin/identity-verifications/{verification}/document/{file}', [IdentityVerificationController::class, 'document'])

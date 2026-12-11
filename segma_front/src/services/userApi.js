@@ -15,3 +15,12 @@ export const getUsers = (params = {}) => {
   );
   return api.get(`/api/users?${query.toString()}`);
 };
+
+// The signed-in user's own account
+export const updateProfile = (data) => api.patch("/api/user/profile", data);
+export const updatePassword = (data) => api.put("/api/user/password", data);
+export const uploadAvatar = (file) => {
+  const form = new FormData();
+  form.append("avatar", file);
+  return api.post("/api/user/avatar", form);
+};

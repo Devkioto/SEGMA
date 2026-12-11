@@ -15,6 +15,8 @@ export const NOTIFICATION_ICONS = {
   identity_update: "🪪",
   identity_submitted: "🪪", // admin: a user sent their ID
   new_order: "🛒", // admin: a customer paid for an order
+  listing_update: "⌚", // a member's watch was approved, rejected or sold
+  listing_submitted: "⌚", // admin: a member listed a watch
 };
 
 export const notificationIcon = (type) => NOTIFICATION_ICONS[type] ?? "🔔";
@@ -25,6 +27,8 @@ export const notificationRoute = (notification) => {
   // Admin auction results open the dashboard (Auctions → Manage shows the winner)
   if (notification?.type === "auction_result" || notification?.type === "identity_submitted" || notification?.type === "new_order") return "/dashboard";
   if (notification?.type === "identity_update") return "/verification";
+  if (notification?.type === "listing_update") return "/watches";
+  if (notification?.type === "listing_submitted") return "/dashboard";
   if (data.auction_id) return `/auctions/${data.auction_id}`;
   if (data.order_id) return "/orders";
   if (data.post_id) return "/community";

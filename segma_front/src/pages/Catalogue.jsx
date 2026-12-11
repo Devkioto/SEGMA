@@ -45,6 +45,7 @@ const SORTS = [
 ];
 
 const EMPTY_FILTERS = {
+  seller: "", // "segma" | "members"
   brand: "",
   catalogue: "",
   minPrice: null,
@@ -55,6 +56,13 @@ const EMPTY_FILTERS = {
   material: "",
   dial: "",
 };
+
+/** Who sells the watch: SEGMA, or a verified member */
+const SELLERS = [
+  { value: "segma", label: "SEGMA" },
+  { value: "members", label: "Private sellers" },
+];
+const sellerOf = (watch) => (watch.seller?.type === "member" ? "members" : "segma");
 
 /** "SednaTM Gold" → "Sedna™ Gold" */
 const prettyMaterial = (name = "") => name.replace(/TM(?=\s|$)/g, "™");
@@ -70,6 +78,7 @@ const niceCeil = (value) => {
 function passes(watch, filters, searchTerm, skip) {
   const price = parseFloat(watch.price) || 0;
   if (searchTerm && ![watch.title, watch.brand].some((v) => typeof v === "string" && v.toLowerCase().includes(searchTerm))) return false;
+  if (skip !== "seller" && filters.seller && sellerOf(watch) !== filters.seller) return false;
   if (skip !== "brand" && filters.brand && watch.brand?.toLowerCase() !== filters.brand.toLowerCase()) return false;
   if (skip !== "catalogue" && filters.catalogue && !watch.categories?.some((c) => String(c.id) === String(filters.catalogue))) return false;
   if (skip !== "price" && filters.minPrice !== null && price < filters.minPrice) return false;
@@ -159,8 +168,9 @@ function Catalogue() {
   const [searchParams, setSearchParams] = useSearchParams();
   const searchTerm = (searchParams.get("search") ?? "").trim().toLowerCase();
   const brandParam = searchParams.get("brand") ?? "";
+  const sellerParam = ["segma", "members"].includes(searchParams.get("seller")) ? searchParams.get("seller") : "";
 
-  const [filters, setFilters] = useState({ ...EMPTY_FILTERS, brand: brandParam });
+  const [filters, setFilters] = useState({ ...EMPTY_FILTERS, brand: brandParam, seller: sellerParam });
   const [sortBy, setSortBy] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false); // mobile only
   const [materials, setMaterials] = useState([]);
@@ -187,6 +197,11 @@ function Catalogue() {
   useEffect(() => {
     setFilters((prev) => (prev.brand === brandParam ? prev : { ...prev, brand: brandParam, catalogue: "" }));
   }, [brandParam]);
+
+  // ...and the "Sold by" filter with ?seller= (menu link to members' watches)
+  useEffect(() => {
+    setFilters((prev) => (prev.seller === sellerParam ? prev : { ...prev, seller: sellerParam }));
+  }, [sellerParam]);
 
   const all = watches.all;
   const priceCeiling = useMemo(() => niceCeil(Math.max(0, ...all.map((w) => parseFloat(w.price) || 0))), [all]);
@@ -216,6 +231,8 @@ function Catalogue() {
     ...c,
     count: countWhere("catalogue", (w) => w.categories?.some((wc) => wc.id === c.id)),
   }));
+  const sellerOptions = SELLERS.map((s) => ({ ...s, count: countWhere("seller", (w) => sellerOf(w) === s.value) }));
+  const hasMemberWatches = all.some((w) => sellerOf(w) === "members");
   const conditionOptions = CONDITIONS.map((c) => ({ ...c, count: countWhere("condition", (w) => w.condition === c.value) }));
   const hasConditions = all.some((w) => w.condition);
   const genderOptions = GENDERS.map((g) => ({ ...g, count: countWhere("gender", (w) => String(w.gender) === g.value) }));
@@ -243,6 +260,7 @@ function Catalogue() {
   // Active filter chips
   const chips = [];
   if (searchTerm) chips.push({ key: "search", label: `“${searchParams.get("search")}”` });
+  if (filters.seller) chips.push({ key: "seller", label: filters.seller === "members" ? "Private sellers" : "Sold by SEGMA" });
   if (filters.brand) chips.push({ key: "brand", label: filters.brand });
   if (filters.catalogue) chips.push({ key: "catalogue", label: categories.find((c) => String(c.id) === String(filters.catalogue))?.name ?? "Collection" });
   if (filters.minPrice !== null || filters.maxPrice !== null) {
@@ -263,7 +281,7 @@ function Catalogue() {
   if (filters.dial) chips.push({ key: "dial", label: `${DIAL_COLORS[filters.dial.toUpperCase()] ?? "Dial"} dial` });
 
   const removeChip = (key) => {
-    if (key === "search" || key === "brand") {
+    if (key === "search" || key === "brand" || key === "seller") {
       const next = new URLSearchParams(searchParams);
       next.delete(key);
       setSearchParams(next, { replace: true });
@@ -275,7 +293,7 @@ function Catalogue() {
 
   const clearAll = () => {
     setFilters(EMPTY_FILTERS);
-    if (searchParams.get("search") || searchParams.get("brand")) setSearchParams({}, { replace: true });
+    if (searchParams.get("search") || searchParams.get("brand") || searchParams.get("seller")) setSearchParams({}, { replace: true });
   };
 
   const activeCount = chips.length;
@@ -330,6 +348,23 @@ function Catalogue() {
           </div>
 
           <div id="catalogue__filters" className={`${filtersOpen ? "block" : "hidden"} lg:block pb-6`}>
+            {/* Sold by: SEGMA or verified members */}
+            {(hasMemberWatches || filters.seller) && (
+              <Section title="Sold by" activeCount={filters.seller ? 1 : 0} defaultOpen>
+                <div className="space-y-0.5">
+                  {sellerOptions.map((s) => (
+                    <OptionRow
+                      key={s.value}
+                      label={s.label}
+                      count={s.count}
+                      active={filters.seller === s.value}
+                      onClick={() => toggle("seller", s.value)}
+                    />
+                  ))}
+                </div>
+              </Section>
+            )}
+
             {/* Brand */}
             {brandOptions.length > 0 && (
               <Section title="Brand" activeCount={filters.brand ? 1 : 0}>

@@ -19,6 +19,25 @@ class ImageService
      */
 
     /**
+     * Crops the image to a centred square (no stretching) and saves it as
+     * WebP. Used for profile photos.
+     */
+    public function uploadCoverWebp(UploadedFile $file, string $folder, int $size = 512, int $quality = 85): string
+    {
+        $filename = Str::uuid() . '.webp';
+        $path = storage_path('app/public/' . $folder);
+        File::ensureDirectoryExists($path);
+
+        $manager = new ImageManager(new Driver());
+        $manager->read($file)
+            ->cover($size, $size)
+            ->toWebp($quality)
+            ->save($path . '/' . $filename);
+
+        return $folder . '/' . $filename;
+    }
+
+    /**
      * Like uploadAndConvertToWebp, but keeps the image's proportions (fits
      * inside maxWidth x maxHeight, never stretches or upscales) and keeps
      * transparency. Used for straps and "watch without strap" PNGs.

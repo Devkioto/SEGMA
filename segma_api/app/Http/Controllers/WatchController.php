@@ -33,6 +33,8 @@ class WatchController extends Controller
             'search' => 'sometimes|nullable|string|max:200',
             'category_id' => 'sometimes|nullable|integer|exists:categories,id',
             'stock_status' => 'sometimes|nullable|in:available,low,out',
+            // segma = SEGMA's own watches, members = watches members sell
+            'seller' => 'sometimes|nullable|in:segma,members',
         ]);
         // Drafts are hidden from the public; admins can ask for them (?include_drafts=1)
         $filters['published_only'] = !($request->boolean('include_drafts') && $this->canSeeDrafts($request));
@@ -211,6 +213,14 @@ class WatchController extends Controller
 
     private function applyListFilters(Builder $query, array $filters): void
     {
+        $query->with('seller:id,first_name,last_name');
+
+        if (($filters['seller'] ?? null) === 'members') {
+            $query->whereNotNull('listing_status');
+        } elseif (($filters['seller'] ?? null) === 'segma') {
+            $query->whereNull('listing_status');
+        }
+
         if ($filters['published_only'] ?? true) {
             $query->where('status', 'published');
         }
@@ -320,9 +330,10 @@ class WatchController extends Controller
 
     public function show($id)
     {
-        $watch = Watch::with(['categories', 'case_materials', 'watch_images', 'watch_videos', 'auctions', 'technical_data', 'straps'])->findOrFail($id);
-        // Draft watches are only visible to admins
-        if ($watch->status === 'draft' && !$this->canSeeDrafts(request())) {
+        $watch = Watch::with(['categories', 'case_materials', 'watch_images', 'watch_videos', 'auctions', 'technical_data', 'straps', 'seller:id,first_name,last_name'])->findOrFail($id);
+        // Draft watches are only visible to admins, and to the member selling it
+        $isSeller = $watch->seller_id && (int) auth('sanctum')->id() === (int) $watch->seller_id;
+        if ($watch->status === 'draft' && !$isSeller && !$this->canSeeDrafts(request())) {
             abort(404);
         }
         return response()->json(new WatchResource($watch));

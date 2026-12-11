@@ -13,6 +13,7 @@ import CatalogueOptionsManagement from "../../components/AdminComponents/Catalog
 import CommunityModeration from "../../components/AdminComponents/CommunityModeration";
 import AdminActivityLog from "../../components/AdminComponents/AdminActivityLog";
 import IdentityVerifications from "../../components/AdminComponents/IdentityVerifications";
+import MemberListings from "../../components/AdminComponents/MemberListings";
 import "./AdminDashboard.css";
 
 function AdminDashboard() {
@@ -30,6 +31,7 @@ function AdminDashboard() {
     activity: <AdminActivityLog />,
     users: <UserManagement />,
     verifications: <IdentityVerifications />,
+    listings: <MemberListings />,
   };
   const current = ADMIN_MENU.flatMap((g) => g.items).find((i) => i.id === activeSection);
 

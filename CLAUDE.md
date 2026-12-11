@@ -103,6 +103,9 @@ The site is **live** at <https://segma.duckdns.org> with real users. The repo ha
 ## Recent work (keep this short, newest first)
 
 - **2026-12-11**:
+  - Real profile: `AccountController` (`PATCH /user/profile`, `POST /user/avatar`, `PUT /user/password`), new nullable `users.phone`; `UserResource` exposes first/last name, phone, `has_password`, `signed_in_with`, `member_since`. `ProfileInfo` and `ProfileFavorites` redesigned. Tests in `AccountTest`.
+  - Member selling: `MemberListingController` (`/my/listings` for sellers with an approved identity check, `/admin/listings` to approve/reject and mark payouts). A listing is a draft `Watch` with `seller_id` and `listing_status` (pending → approved → sold, or rejected/withdrawn) until approved. `CheckoutService::markPaid` sets sold + `payout_status=due` (price minus `services.marketplace.commission_percent`, default 10%). Catalogue "Sold by" filter (`?seller=members`), seller block on the watch page, admin page `MemberListings`. Tests in `MemberListingTest`.
+  - 9 older tests (auth, webhook, dashboard counts, bid increment) already failed before this work.
   - Watch page: `ImageLightbox` full-screen zoom; long-form sections in `WatchSections.jsx` (auction banner, key numbers, story, gallery, specs, what's included, reviews, you may also like, recently viewed, sticky cart bar).
   - Verified-buyer ratings: `watch_ratings` table, `WatchRatingController` (GET public, POST only with a paid, non-cancelled order for that watch), tests in `WatchRatingTest`.
   - `WatchResource` now exposes the real active `auction` (`in_auction` was always true).

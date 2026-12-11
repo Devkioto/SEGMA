@@ -138,8 +138,14 @@ function WatchDetails() {
     };
   }, [strapViewIndex, straps.length]);
 
+  // The seller looking at their own listing before it is on sale
+  const isPreview = watch?.status === "draft";
+  const isMemberWatch = watch?.seller?.type === "member";
+
   const handleAddToCart = () =>
-    addItem(
+    isPreview
+      ? showToast({ icon: "👀", title: "This is a preview", message: "Your watch can be bought once our team approves it." })
+      : addItem(
       selectedStrap
         ? {
             ...watch,
@@ -643,6 +649,39 @@ function WatchDetails() {
               whileTap={{ scale: 0.98 }}>
               Add to Cart
             </motion.button>
+
+            {/* The seller previewing their own listing */}
+            {isPreview && (
+              <div className="mb-5 rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-800 ring-1 ring-amber-200">
+                <span className="font-semibold">Preview.</span>{" "}
+                {watch?.listing_status === "rejected"
+                  ? "This listing needs changes before it can go on sale. See My watches."
+                  : watch?.listing_status === "withdrawn"
+                    ? "You withdrew this watch. Only you can see this page."
+                    : "Only you can see this page until our team approves your watch."}
+              </div>
+            )}
+
+            {/* A watch sold by a verified member */}
+            {isMemberWatch && (
+              <div className="mb-5 flex items-start gap-3 rounded-2xl bg-[#f5f5f5] p-4">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#C40D2E] ring-1 ring-black/5">
+                  <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
+                    <path d="M12 3 5 6v5c0 4.4 3 8.4 7 9.5 4-1.1 7-5.1 7-9.5V6l-7-3Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+                    <path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-gray-900">
+                    Sold by {watch.seller.name}
+                    <span className="ml-2 rounded-full bg-white px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.15em] text-gray-500 ring-1 ring-black/5">Verified member</span>
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-gray-500">
+                    The seller's identity is verified and our team reviewed this listing. You pay SEGMA securely; the seller is paid after the sale.
+                  </p>
+                </div>
+              </div>
+            )}
 
             <div className="grid grid-cols-2 gap-3 py-5 border-y border-gray-200">
               {watch?.warranty && (

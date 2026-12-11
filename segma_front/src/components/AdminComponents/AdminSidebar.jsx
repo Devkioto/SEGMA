@@ -11,6 +11,7 @@ import {
   faClipboardList,
   faLink,
   faIdCard,
+  faHandHoldingDollar,
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import { motion } from "framer-motion";
@@ -28,6 +29,7 @@ export const ADMIN_MENU = [
     items: [
       { id: "orders", label: "Orders", icon: faReceipt },
       { id: "auctions", label: "Auctions", icon: faGavel },
+      { id: "listings", label: "Member listings", icon: faHandHoldingDollar },
     ],
   },
   {

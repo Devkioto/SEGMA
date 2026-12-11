@@ -178,6 +178,19 @@ class CheckoutService
                 ]);
             }
 
+            // A member's watch: it is sold, and SEGMA owes the seller its share
+            $soldListings = Watch::whereIn('id', DB::table('order_items')->where('order_id', $order->id)->pluck('watch_id'))
+                ->whereNotNull('listing_status')
+                ->where('listing_status', '!=', 'sold')
+                ->get();
+            foreach ($soldListings as $listing) {
+                $listing->update([
+                    'listing_status' => 'sold',
+                    'payout_amount' => Watch::payoutFor((float) $listing->price),
+                    'payout_status' => 'due',
+                ]);
+            }
+
             $newlyPaid = true;
             return $order;
         });
@@ -207,6 +220,21 @@ class CheckoutService
                     '🛒 New order',
                     "{$buyer} paid \${$total} for order #{$order->id}: {$watchList}.",
                     ['order_id' => $order->id, 'admin' => true]
+                );
+            }
+
+            // Tell members whose watch just sold
+            $sold = Watch::whereIn('id', DB::table('order_items')->where('order_id', $order->id)->pluck('watch_id'))
+                ->where('listing_status', 'sold')
+                ->whereNotNull('seller_id')
+                ->get();
+            foreach ($sold as $listing) {
+                $this->notifications->send(
+                    $listing->seller_id,
+                    'listing_update',
+                    '🎉 Your watch is sold',
+                    "\"{$listing->title}\" was bought on SEGMA. Our team will contact you about shipping. You will receive \$" . number_format((float) $listing->payout_amount, 2) . '.',
+                    ['watch_id' => $listing->id, 'status' => 'sold', 'order_id' => $order->id]
                 );
             }
 

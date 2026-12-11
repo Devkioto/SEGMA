@@ -29,7 +29,21 @@ class WatchResource extends JsonResource
             'release_date' => $this->release_date,
             'description' => $this->description,
             'main_img' => $this->main_img_url,
-            'serial_number' => $this->serial_number,
+            // A member's serial number stays private (admins and the seller only)
+            'serial_number' => $this->resource->isMemberListing() && !$this->canSeePrivate()
+                ? null
+                : $this->serial_number,
+            // Who sells it: SEGMA, or a verified member
+            'seller' => $this->resource->isMemberListing()
+                ? [
+                    'type' => 'member',
+                    'name' => $this->seller
+                        ? trim($this->seller->first_name . ' ' . mb_substr((string) $this->seller->last_name, 0, 1) . ($this->seller->last_name ? '.' : ''))
+                        : 'Private seller',
+                    'verified' => true, // only identity-verified members can list
+                ]
+                : ['type' => 'segma'],
+            'listing_status' => $this->when($this->resource->isMemberListing() && $this->canSeePrivate(), fn () => $this->listing_status),
             'categories' => $this->categories->map(function ($category) {
                 return [
                     'id' => $category->id,
@@ -98,6 +112,22 @@ class WatchResource extends JsonResource
             'selected_strap' => $this->when(isset($this->selected_strap), fn () => $this->selected_strap),
 
         ];
+    }
+
+    private ?bool $canSeePrivateCache = null;
+
+    /** Admins and the member selling this watch */
+    private function canSeePrivate(): bool
+    {
+        if ($this->canSeePrivateCache === null) {
+            $user = auth('sanctum')->user();
+            $this->canSeePrivateCache = $user && (
+                (int) $user->id === (int) $this->seller_id
+                || \App\Models\Admin::where('email', $user->email)->exists()
+            );
+        }
+
+        return $this->canSeePrivateCache;
     }
 
     private $activeAuctionCache = false;
